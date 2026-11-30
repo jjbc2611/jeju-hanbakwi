@@ -391,6 +391,7 @@ class LocalDrink(BaseModel):
     id: str
     name: str
     kind: str
+    icon: str       # 화면이 고를 그림 이름. 모르는 이름이면 화면이 기본 그림을 씁니다
     strength: str
     story: str
     taste: str
@@ -405,6 +406,7 @@ class LocalProduct(BaseModel):
     months: list[int]
     note: str
     in_season: bool
+    shops: list[str]    # 이 특산품을 파는 시장(LocalShop 의 id)
 
 
 class Brewery(BaseModel):
@@ -415,6 +417,20 @@ class Brewery(BaseModel):
     lat: float
     lng: float
     drinks: list[str]
+    icon: str       # 양조장의 특징을 보여 줄 그림 이름(지도 위 표시)
+    note: str
+
+
+class LocalShop(BaseModel):
+    """특산품을 살 수 있는 시장. 위치는 마을 수준의 대략 값입니다."""
+    id: str
+    name: str
+    area: str
+    town: str
+    lat: float
+    lng: float
+    days: str           # 여는 날 — "매일" 또는 오일장의 날짜 끝자리("2 · 7일")
+    kinds: list[str]    # 주로 파는 특산품 종류
     note: str
 
 
@@ -430,6 +446,7 @@ class LocalCompany(BaseModel):
     name_story: str
     history: list[str]
     lineup: list[LocalLineup]
+    shop_url: str = ""   # 회사가 알려 준 공식 구매처. 확인 전이면 빈 글자
     source: str
     confirm: str    # 여기 적지 않은 것(도수 · 원료 · 판매처)은 회사에 확인하라는 안내
 
@@ -439,6 +456,7 @@ class LocalFlower(BaseModel):
     name: str
     months: list[int]
     story: str
+    aragil: str | None = None   # 이 꽃으로 빚은 탐라아라길 꽃술의 이름
     in_bloom: bool
 
 
@@ -449,4 +467,5 @@ class LocalGuide(BaseModel):
     flowers: list[LocalFlower]
     drinks: list[LocalDrink]
     products: list[LocalProduct]   # 제철인 것이 앞에 옵니다
+    shops: list[LocalShop]
     breweries: list[Brewery]

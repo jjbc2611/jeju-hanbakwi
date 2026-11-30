@@ -1,7 +1,8 @@
 """기업 주제 샘플 기능 — 해안 한 바퀴(coast), 외국인용 소개(global), 술 · 특산품(local)."""
 
 from services import topics
-from services.topics import bearing, coast_kind, coast_section, coast_tour, global_guide, load_data, local_guide
+from services.topics import (bearing, coast_kind, coast_section, coast_tour, global_guide, load_data, local_guide,
+                             shops_for)
 
 
 # ---------- 주제 목록 ----------
@@ -190,6 +191,37 @@ def test_local_data_is_consistent():
     assert all(33.1 < b["lat"] < 33.6 and 126.1 < b["lng"] < 127.0 for b in data["breweries"])   # 제주 안
     assert "19세" in data["notice"] and "학습용" in data["notice"] and "운전" in data["notice"]
     assert all(set(flower["months"]) <= set(range(1, 13)) for flower in data["flowers"])
+    assert all(33.1 < s["lat"] < 33.6 and 126.1 < s["lng"] < 127.0 for s in data["shops"])        # 시장도 제주 안
+    assert all(drink["icon"] for drink in data["drinks"]) and all(b["icon"] for b in data["breweries"])
+
+
+def test_local_flowers_cover_every_month_and_tie_to_flower_sul():
+    """알기 화면은 "이 달의 꽃"을 보여 줍니다. 어느 달을 골라도 피는 꽃이 하나는 있어야 합니다."""
+    data = load_data("topic_local.json")
+    for month in range(1, 13):
+        assert any(month in flower["months"] for flower in data["flowers"]), month
+    flower_sul = next(group["items"] for group in data["company"]["lineup"] if group["group"].startswith("꽃술"))
+    assert sorted(f["aragil"] for f in data["flowers"] if f["aragil"]) == sorted(flower_sul)   # 꽃술 세 가지와 빠짐없이 짝
+
+
+def test_local_every_product_has_a_shop():
+    """특산품을 누르면 판매처가 나옵니다. 어느 시장도 팔지 않는 종류가 생기면 여기서 걸립니다."""
+    guide = local_guide(1)
+    shop_ids = {shop["id"] for shop in guide["shops"]}
+    for product in guide["products"]:
+        assert product["shops"], product["name"]
+        assert set(product["shops"]) <= shop_ids
+    bangeo = next(p for p in guide["products"] if p["name"] == "방어")
+    assert "daejeong" in bangeo["shops"]          # 수산물 → 모슬포의 오일장
+    carrot = next(p for p in guide["products"] if p["name"] == "구좌 당근")
+    assert "sehwa" in carrot["shops"] and "olle" not in carrot["shops"]   # 채소는 상설 올레시장 목록에 없음
+
+
+def test_shops_for_matches_by_kind():
+    shops = [{"id": "a", "kinds": ["과일", "떡"]}, {"id": "b", "kinds": ["떡"]}]
+    assert shops_for("떡", shops) == ["a", "b"]
+    assert shops_for("과일", shops) == ["a"]
+    assert shops_for("술", shops) == []
 
 
 def test_local_company_states_only_what_the_company_said():
@@ -203,8 +235,9 @@ def test_local_company_states_only_what_the_company_said():
 
 def test_local_guide_marks_flowers_in_bloom():
     april = {flower["name"]: flower["in_bloom"] for flower in local_guide(4)["flowers"]}
-    assert april == {"동백": False, "유채": True, "메밀꽃": False}
-    assert [flower["name"] for flower in local_guide(1)["flowers"] if flower["in_bloom"]] == ["동백"]
+    assert april["유채"] is True and april["벚꽃"] is True
+    assert april["동백"] is False and april["메밀꽃"] is False
+    assert [flower["name"] for flower in local_guide(1)["flowers"] if flower["in_bloom"]] == ["동백", "수선화"]
 
 
 def test_local_guide_puts_in_season_products_first():
@@ -223,6 +256,8 @@ def test_local_address(client, monkeypatch):
     assert body["month"] == 12
     assert next(p for p in body["products"] if p["name"] == "방어")["in_season"] is True
     assert len(body["drinks"]) == 6 and len(body["breweries"]) == 6
-    assert body["company"]["where"] == "제주시 구좌읍" and len(body["flowers"]) == 3
+    assert body["company"]["where"] == "제주시 구좌읍" and body["company"]["shop_url"] == ""   # 공식 구매처는 확인 전
+    assert len(body["flowers"]) == 9 and len(body["shops"]) == 6
+    assert body["drinks"][0]["icon"] and body["breweries"][0]["icon"]
     assert client.get("/topics/local", params={"month": 7}).json()["month"] == 7
     assert client.get("/topics/local", params={"month": 13}).status_code == 422

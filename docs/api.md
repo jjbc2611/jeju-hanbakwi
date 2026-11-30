@@ -398,18 +398,25 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
   "notice": "학습용 결과물입니다(공식 안내가 아닙니다). ...",
   "company": { "name": "탐라아라길 양조장", "where": "제주시 구좌읍", "name_story": "...", "history": ["..."],
                "lineup": [ { "group": "꽃술 3종", "items": ["동백꽃", "유채꽃", "메밀꽃"] } ],
+               "shop_url": "",
                "source": "탐라아라길 양조장의 과제 소개 영상 (2026년 11월)", "confirm": "도수 · 원료 · ... 회사에 확인한 정보만 쓰세요." },
-  "flowers": [ { "id": "camellia", "name": "동백", "months": [12, 1, 2, 3], "story": "...", "in_bloom": false } ],
-  "drinks": [ { "id": "omegi", "name": "오메기술", "kind": "맑은 술(약주)", "strength": "13~16도 안팎 (만드는 곳마다 다름)",
-                "story": "...", "taste": "...", "pairing": ["옥돔구이", "빙떡"] } ],
+  "flowers": [ { "id": "camellia", "name": "동백", "months": [12, 1, 2, 3], "story": "...", "aragil": "동백꽃", "in_bloom": false } ],
+  "drinks": [ { "id": "omegi", "name": "오메기술", "kind": "맑은 술(약주)", "icon": "amphora",
+                "strength": "13~16도 안팎 (만드는 곳마다 다름)", "story": "...", "taste": "...", "pairing": ["옥돔구이", "빙떡"] } ],
   "products": [ { "id": "bangeo", "name": "방어", "kind": "수산물", "area": "모슬포", "months": [11, 12, 1, 2],
-                  "note": "...", "in_season": true } ],
+                  "note": "...", "in_season": true, "shops": ["dongmun", "olle", "daejeong"] } ],
+  "shops": [ { "id": "dongmun", "name": "동문재래시장", "area": "제주시", "town": "이도1동", "lat": 33.512, "lng": 126.528,
+               "days": "매일", "kinds": ["과일", "수산물", "..."], "note": "..." } ],
   "breweries": [ { "id": "jeju-saemju", "name": "제주샘주", "area": "제주시", "town": "애월읍",
-                   "lat": 33.433, "lng": 126.357, "drinks": ["오메기술", "고소리술"], "note": "..." } ]
+                   "lat": 33.433, "lng": 126.357, "drinks": ["오메기술", "고소리술"], "icon": "amphora", "note": "..." } ]
 }
 ```
 
 - `company` 는 주제를 낸 양조장의 소개입니다. 과제 소개 영상에 나온 것만 담았고, 도수 · 원료 · 판매처는 넣지 않았습니다(`confirm` 이 그 안내).
-- `flowers` 는 꽃술의 꽃 세 가지입니다. `in_bloom` 은 `month` 에 피는지. 순서는 바뀌지 않습니다.
+- `company.shop_url` 은 회사가 알려 준 공식 구매처 주소입니다. 아직 확인 전이면 빈 글자("")이고, 화면은 그때 "구매처 찾아보기"(쇼핑 검색)로 잇습니다.
+- `flowers` 는 제주의 달마다 피는 꽃입니다. `aragil` 은 그 꽃으로 빚은 탐라아라길 꽃술의 이름(없으면 null). `in_bloom` 은 `month` 에 피는지. 순서는 바뀌지 않습니다.
+- `drinks[].icon` · `breweries[].icon` 은 화면이 고를 그림의 이름입니다(`amphora` · `still` · `citrus` · `wheat` · `beer` · `bottle` · `mountain` · `bird` 등). 화면이 모르는 이름이면 기본 그림을 씁니다 — 술을 더할 때 `topic_local.json` 에 한 줄만 더하면 됩니다.
+- `shops` 는 특산품을 살 수 있는 제주의 시장입니다. `days` 는 여는 날(오일장은 날짜 끝자리), `kinds` 는 주로 파는 특산품 종류입니다.
+- `products[].shops` 는 그 특산품의 `kind` 를 파는 시장(`shops` 의 id)입니다. 서버가 `kinds` 로 짝지어 줍니다.
 - `products` 는 `month` 에 제철인 것(`in_season` = true)이 앞에 옵니다.
 - `breweries` 의 위치는 마을 수준의 대략 값입니다. 화면은 `notice` 를 반드시 함께 보여 줍니다.

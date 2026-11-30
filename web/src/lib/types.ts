@@ -259,20 +259,64 @@ export type GlobalGuide = {
   quiz: QuizQuestion[];
 };
 
-export type LocalDrink = { id: string; name: string; kind: string; strength: string; story: string; taste: string; pairing: string[] };
-export type LocalProduct = { id: string; name: string; kind: string; area: string; months: number[]; note: string; in_season: boolean };
-export type Brewery = { id: string; name: string; area: string; town: string; lat: number; lng: number; drinks: string[]; note: string };
-/** 주제를 낸 양조장 소개. 과제 소개 영상에 나온 것만 담습니다(도수 · 원료는 없음). */
+/** icon 은 화면이 고를 그림 이름(amphora · still · citrus …). 모르는 이름이면 기본 그림을 씁니다. */
+export type LocalDrink = {
+  id: string;
+  name: string;
+  kind: string;
+  icon: string;
+  strength: string;
+  story: string;
+  taste: string;
+  pairing: string[];
+};
+/** shops 는 이 특산품을 파는 시장(LocalShop 의 id). */
+export type LocalProduct = {
+  id: string;
+  name: string;
+  kind: string;
+  area: string;
+  months: number[];
+  note: string;
+  in_season: boolean;
+  shops: string[];
+};
+/** 특산품을 살 수 있는 시장. days 는 "매일" 또는 오일장의 날짜 끝자리("2 · 7일"). */
+export type LocalShop = {
+  id: string;
+  name: string;
+  area: string;
+  town: string;
+  lat: number;
+  lng: number;
+  days: string;
+  kinds: string[];
+  note: string;
+};
+export type Brewery = {
+  id: string;
+  name: string;
+  area: string;
+  town: string;
+  lat: number;
+  lng: number;
+  drinks: string[];
+  icon: string;
+  note: string;
+};
+/** 주제를 낸 양조장 소개. 과제 소개 영상에 나온 것만 담습니다(도수 · 원료는 없음). shop_url 은 확인 전이면 "". */
 export type LocalCompany = {
   name: string;
   where: string;
   name_story: string;
   history: string[];
   lineup: { group: string; items: string[] }[];
+  shop_url: string;
   source: string;
   confirm: string;
 };
-export type LocalFlower = { id: string; name: string; months: number[]; story: string; in_bloom: boolean };
+/** aragil 은 이 꽃으로 빚은 탐라아라길 꽃술의 이름(없으면 null). */
+export type LocalFlower = { id: string; name: string; months: number[]; story: string; aragil: string | null; in_bloom: boolean };
 /** products 는 month 에 제철인 것이 앞에 옵니다. */
 export type LocalGuide = {
   month: number;
@@ -281,5 +325,6 @@ export type LocalGuide = {
   flowers: LocalFlower[];
   drinks: LocalDrink[];
   products: LocalProduct[];
+  shops: LocalShop[];
   breweries: Brewery[];
 };

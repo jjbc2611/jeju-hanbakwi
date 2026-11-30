@@ -229,9 +229,16 @@ def this_month() -> int:
 def local_guide(month: int) -> dict:
     """month 월 기준의 도감. 제철인 특산품이 앞에 옵니다(같으면 파일에 적힌 순서)."""
     data = load_data("topic_local.json")
-    products = [{**product, "in_season": month in product["months"]} for product in data["products"]]
+    products = [{**product, "in_season": month in product["months"], "shops": shops_for(product["kind"], data["shops"])}
+                for product in data["products"]]
     products.sort(key=lambda product: not product["in_season"])   # sort 는 같은 값의 순서를 지켜 줍니다
-    # 꽃은 줄 세우지 않습니다(세 가지뿐). 그 달에 피는지만 알려 줍니다.
+    # 꽃은 줄 세우지 않습니다(피는 차례대로 적어 둔 순서 그대로). 그 달에 피는지만 알려 줍니다.
     flowers = [{**flower, "in_bloom": month in flower["months"]} for flower in data["flowers"]]
     return {"month": month, "notice": data["notice"], "company": data["company"], "flowers": flowers,
-            "drinks": data["drinks"], "products": products, "breweries": data["breweries"]}
+            "drinks": data["drinks"], "products": products, "shops": data["shops"], "breweries": data["breweries"]}
+
+
+def shops_for(kind: str, shops: list[dict]) -> list[str]:
+    """그 종류(과일 · 수산물 …)를 파는 시장의 id. 특산품마다 시장을 적지 않고 종류로 짝지어,
+    특산품이나 시장을 더할 때 한쪽만 고치면 되게 했습니다."""
+    return [shop["id"] for shop in shops if kind in shop["kinds"]]

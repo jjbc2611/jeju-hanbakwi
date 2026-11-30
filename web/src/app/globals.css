@@ -1,3 +1,5 @@
+/* 명조체(font-serif). 탐라아라길 소개 화면의 제목에 씁니다. 글꼴 파일은 실제로 쓰는 화면에서만 내려받습니다. */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap");
 @import "tailwindcss";
 
 /*
@@ -14,11 +16,30 @@
   --color-sand: #faf7f2; /* 페이지 바탕 */
   --color-surface: #ffffff; /* 카드 바탕 */
 
+  /* 탐라아라길 소개 화면(/topics/local/brand) — 한지 바탕 · 먹색 · 금빛 선으로 전통과 세련을 함께 */
+  --color-hanji: #f4eee2; /* 한지 바탕 */
+  --color-meok: #1c1a17; /* 먹색: 첫 화면 바탕, 제목 */
+  --color-gold: #a8834a; /* 금빛 선 · 작은 머리글 */
+  --color-dongbaek: #a8242c; /* 동백 붉은빛 */
+  --color-yuchae: #d9a521; /* 유채 노란빛 */
+  --color-memil: #7d7299; /* 메밀꽃 — 흰 꽃이 한지 위에서 보이도록 은은한 보랏빛 회색 */
+  --color-bada: #1f4e6b; /* 깊은 바다빛 */
+
   --radius-card: 16px;
   --radius-pill: 999px;
 
   --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
     "Noto Sans KR", "Malgun Gothic", sans-serif;
+  /* 명조체: 탐라아라길 소개 화면의 제목. 글꼴을 못 불러오면 컴퓨터에 있는 바탕체로 */
+  --font-serif: "Noto Serif KR", "Nanum Myeongjo", Batang, serif;
+}
+
+/* 창살 무늬: 가는 금빛 격자. 먹색 바탕 위에 아주 옅게 깔아 한옥 문살 느낌을 냅니다. */
+.aragil-lattice {
+  background-image:
+    linear-gradient(var(--color-gold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-gold) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 body {
