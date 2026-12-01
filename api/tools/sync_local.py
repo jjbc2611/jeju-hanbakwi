@@ -1,9 +1,9 @@
 """제주 술 · 특산품 도감의 샘플 자료를 DB 표로 옮깁니다.
 
-  python -m tools.sync_local              api/data/topic_local.json 의 다섯 목록을 DB 에 넣기
+  python -m tools.sync_local              api/data/topic_local.json 의 여섯 목록을 DB 에 넣기
   python -m tools.sync_local --dry-run    DB 에 넣지 않고 몇 줄인지만 보기
 
-먼저 supabase/migrations/005_local_guide.sql 로 표를 만들어 두어야 합니다.
+먼저 supabase/migrations/005_local_guide.sql · 006_local_more.sql 로 표를 만들어 두어야 합니다.
 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다. 파일에서 지운 줄은 DB 에서 지워지지 않습니다.
 술을 더할 때는 파일에 한 줄 더하고 이 도구를 다시 실행하거나, DB 의 local_drinks 표에 바로 넣습니다.
 """

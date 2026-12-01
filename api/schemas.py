@@ -387,6 +387,13 @@ class GlobalGuide(BaseModel):
     quiz: list[QuizQuestion]
 
 
+class DrinkProfile(BaseModel):
+    """취향 찾기에 쓰는 술의 성격. 화면이 사용자의 답과 견주어 술을 골라 줍니다."""
+    strength: int = 2                  # 1 가볍게 · 2 적당히 · 3 진하게
+    flavors: list[str] = []            # 달콤 · 새콤 · 깔끔 · 구수
+    foods: list[str] = []              # 고기 · 해산물 · 가벼운 안주
+
+
 class LocalDrink(BaseModel):
     id: str
     name: str
@@ -396,6 +403,19 @@ class LocalDrink(BaseModel):
     story: str
     taste: str
     pairing: list[str]
+    profile: DrinkProfile = DrinkProfile()
+
+
+class ProductUse(BaseModel):
+    name: str
+    note: str
+
+
+class ProductPlace(BaseModel):
+    name: str
+    kind: str       # 시장 · 음식점 거리 · 가게 · 축제 · 체험 · 구경
+    town: str
+    note: str
 
 
 class LocalProduct(BaseModel):
@@ -407,6 +427,24 @@ class LocalProduct(BaseModel):
     note: str
     in_season: bool
     shops: list[str]    # 이 특산품을 파는 시장(LocalShop 의 id)
+    regions: list[str] = []            # 나는 지역(지도의 지역 이름). 빈 목록이면 제주 전역
+    uses: list[ProductUse] = []      # 이 특산품으로 만드는 음식 · 제품
+    places: list[ProductPlace] = []  # 이 특산품을 다루는 곳(시장 · 음식점 거리 · 축제 …)
+
+
+class LocalRestaurant(BaseModel):
+    """술을 곁들이는 음식점. 가게 하나가 아니라 음식점 거리 · 시장 단위입니다. 위치는 대략 값입니다."""
+    id: str
+    name: str
+    kind: str
+    area: str       # 제주시 · 서귀포시
+    region: str     # 지도의 지역 이름
+    town: str
+    lat: float
+    lng: float
+    dishes: list[str]
+    drinks: list[str]   # 어울리는 술(LocalDrink 의 name)
+    note: str
 
 
 class Brewery(BaseModel):
@@ -469,3 +507,4 @@ class LocalGuide(BaseModel):
     products: list[LocalProduct]   # 제철인 것이 앞에 옵니다
     shops: list[LocalShop]
     breweries: list[Brewery]
+    restaurants: list[LocalRestaurant] = []

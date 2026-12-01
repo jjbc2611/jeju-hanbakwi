@@ -195,6 +195,42 @@ def test_local_data_is_consistent():
     assert all(drink["icon"] for drink in data["drinks"]) and all(b["icon"] for b in data["breweries"])
 
 
+# 화면의 그림 지도가 나누는 지역(읍 · 면과 두 시내). 우도는 본섬 밖의 작은 섬으로 따로 그립니다.
+MAP_REGIONS = {"한경", "한림", "애월", "제주 시내", "조천", "구좌", "우도",
+               "성산", "표선", "남원", "서귀포 시내", "안덕", "대정"}
+
+
+def test_local_products_tell_where_and_how():
+    """알기 화면: 특산품을 누르면 나는 지역(지도) · 쓰임 · 다루는 곳이 나옵니다. 빈 칸이 없어야 합니다."""
+    data = load_data("topic_local.json")
+    for product in data["products"]:
+        assert set(product["regions"]) <= MAP_REGIONS, product["name"]   # 지도에 없는 지역 이름을 쓰지 않음
+        assert product["uses"] and all(use["name"] and use["note"] for use in product["uses"]), product["name"]
+        assert product["places"] and all(place["kind"] and place["town"] for place in product["places"]), product["name"]
+    bangeo = next(p for p in data["products"] if p["id"] == "bangeo")
+    assert bangeo["regions"] == ["대정"] and "모슬포" in bangeo["places"][0]["name"]
+
+
+def test_local_restaurants_pair_with_known_drinks():
+    """음식점 화면: 어울리는 술은 도감에 있는 술만, 자리는 제주 안, 지역은 지도의 지역."""
+    data = load_data("topic_local.json")
+    drink_names = {drink["name"] for drink in data["drinks"]}
+    for place in data["restaurants"]:
+        assert place["drinks"] and set(place["drinks"]) <= drink_names, place["name"]
+        assert place["dishes"] and place["region"] in MAP_REGIONS and place["area"] in ("제주시", "서귀포시")
+        assert 33.1 < place["lat"] < 33.6 and 126.1 < place["lng"] < 127.0
+    assert {place["area"] for place in data["restaurants"]} == {"제주시", "서귀포시"}
+
+
+def test_local_drink_profiles_cover_every_choice():
+    """취향 찾기: 술마다 성격이 있고, 화면의 어느 답을 골라도 맞는 술이 하나는 있어야 합니다."""
+    profiles = [drink["profile"] for drink in load_data("topic_local.json")["drinks"]]
+    assert all(p["strength"] in (1, 2, 3) and p["flavors"] and p["foods"] for p in profiles)
+    assert {p["strength"] for p in profiles} == {1, 2, 3}
+    assert {f for p in profiles for f in p["flavors"]} == {"달콤", "새콤", "깔끔", "구수"}
+    assert {f for p in profiles for f in p["foods"]} == {"고기", "해산물", "가벼운 안주"}
+
+
 def test_local_flowers_cover_every_month_and_tie_to_flower_sul():
     """알기 화면은 "이 달의 꽃"을 보여 줍니다. 어느 달을 골라도 피는 꽃이 하나는 있어야 합니다."""
     data = load_data("topic_local.json")
@@ -258,6 +294,7 @@ def test_local_address(client, monkeypatch):
     assert len(body["drinks"]) == 6 and len(body["breweries"]) == 6
     assert body["company"]["where"] == "제주시 구좌읍" and body["company"]["shop_url"] == ""   # 공식 구매처는 확인 전
     assert len(body["flowers"]) == 9 and len(body["shops"]) == 6
+    assert len(body["restaurants"]) == 8 and body["drinks"][0]["profile"]["strength"] in (1, 2, 3)
     assert body["drinks"][0]["icon"] and body["breweries"][0]["icon"]
     assert client.get("/topics/local", params={"month": 7}).json()["month"] == 7
     assert client.get("/topics/local", params={"month": 13}).status_code == 422
@@ -300,6 +337,6 @@ def test_sync_local_rows_keep_file_order():
     from tools.sync_local import to_rows
 
     rows = to_rows(load_data("topic_local.json"))
-    assert set(rows) == {"flowers", "drinks", "products", "shops", "breweries"}
+    assert set(rows) == {"flowers", "drinks", "products", "shops", "breweries", "restaurants"}
     assert [r["sort"] for r in rows["drinks"]] == list(range(1, len(rows["drinks"]) + 1))
     assert rows["drinks"][0]["id"] == "omegi"

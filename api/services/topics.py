@@ -229,7 +229,7 @@ def this_month() -> int:
 
 
 def local_lists(repo) -> dict[str, list[dict]]:
-    """도감의 다섯 목록(꽃 · 술 · 특산품 · 시장 · 양조장).
+    """도감의 여섯 목록(꽃 · 술 · 특산품 · 시장 · 양조장 · 음식점).
     DB 가 있으면 DB 표에서(supabase/migrations/005_local_guide.sql), 없으면(repo=None) 파일에서 읽습니다.
     파일은 DB 에 처음 넣을 샘플이기도 합니다(python -m tools.sync_local)."""
     if repo is None:
@@ -249,7 +249,8 @@ def local_guide(month: int, repo=None) -> dict:
     # 꽃은 줄 세우지 않습니다(피는 차례대로 적어 둔 순서 그대로). 그 달에 피는지만 알려 줍니다.
     flowers = [{**flower, "in_bloom": month in flower["months"]} for flower in lists["flowers"]]
     return {"month": month, "notice": data["notice"], "company": data["company"], "flowers": flowers,
-            "drinks": lists["drinks"], "products": products, "shops": lists["shops"], "breweries": lists["breweries"]}
+            "drinks": lists["drinks"], "products": products, "shops": lists["shops"], "breweries": lists["breweries"],
+            "restaurants": lists["restaurants"]}
 
 
 def shops_for(kind: str, shops: list[dict]) -> list[str]:

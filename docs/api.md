@@ -402,13 +402,18 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
                "source": "탐라아라길 양조장의 과제 소개 영상 (2026년 11월)", "confirm": "도수 · 원료 · ... 회사에 확인한 정보만 쓰세요." },
   "flowers": [ { "id": "camellia", "name": "동백", "months": [12, 1, 2, 3], "story": "...", "aragil": "동백꽃", "in_bloom": false } ],
   "drinks": [ { "id": "omegi", "name": "오메기술", "kind": "맑은 술(약주)", "icon": "amphora",
-                "strength": "13~16도 안팎 (만드는 곳마다 다름)", "story": "...", "taste": "...", "pairing": ["옥돔구이", "빙떡"] } ],
+                "strength": "13~16도 안팎 (만드는 곳마다 다름)", "story": "...", "taste": "...", "pairing": ["옥돔구이", "빙떡"],
+                "profile": { "strength": 2, "flavors": ["달콤", "새콤"], "foods": ["해산물", "가벼운 안주"] } } ],
   "products": [ { "id": "bangeo", "name": "방어", "kind": "수산물", "area": "모슬포", "months": [11, 12, 1, 2],
-                  "note": "...", "in_season": true, "shops": ["dongmun", "olle", "daejeong"] } ],
+                  "note": "...", "in_season": true, "shops": ["dongmun", "olle", "daejeong"],
+                  "regions": ["대정"], "uses": [ { "name": "방어회", "note": "..." } ],
+                  "places": [ { "name": "모슬포항", "kind": "음식점 거리", "town": "서귀포시 대정읍 하모리", "note": "..." } ] } ],
   "shops": [ { "id": "dongmun", "name": "동문재래시장", "area": "제주시", "town": "이도1동", "lat": 33.512, "lng": 126.528,
                "days": "매일", "kinds": ["과일", "수산물", "..."], "note": "..." } ],
   "breweries": [ { "id": "jeju-saemju", "name": "제주샘주", "area": "제주시", "town": "애월읍",
-                   "lat": 33.433, "lng": 126.357, "drinks": ["오메기술", "고소리술"], "icon": "amphora", "note": "..." } ]
+                   "lat": 33.433, "lng": 126.357, "drinks": ["오메기술", "고소리술"], "icon": "amphora", "note": "..." } ],
+  "restaurants": [ { "id": "moseulpo", "name": "모슬포항 방어 식당가", "kind": "음식점 거리", "area": "서귀포시", "region": "대정",
+                     "town": "대정읍 하모리", "lat": 33.216, "lng": 126.251, "dishes": ["방어회"], "drinks": ["고소리술", "감귤 와인"], "note": "..." } ]
 }
 ```
 
@@ -418,6 +423,10 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `drinks[].icon` · `breweries[].icon` 은 화면이 고를 그림의 이름입니다(`amphora` · `still` · `citrus` · `wheat` · `beer` · `bottle` · `mountain` · `bird` 등). 화면이 모르는 이름이면 기본 그림을 씁니다 — 술을 더할 때 `topic_local.json` 에 한 줄만 더하면 됩니다.
 - `shops` 는 특산품을 살 수 있는 제주의 시장입니다. `days` 는 여는 날(오일장은 날짜 끝자리), `kinds` 는 주로 파는 특산품 종류입니다.
 - `products[].shops` 는 그 특산품의 `kind` 를 파는 시장(`shops` 의 id)입니다. 서버가 `kinds` 로 짝지어 줍니다.
-- 다섯 목록(`flowers` · `drinks` · `products` · `shops` · `breweries`)은 DB 표(`local_*`, [005 마이그레이션](../supabase/migrations/005_local_guide.sql))에서 `sort` 차례로 읽습니다. 서버에 DB 설정(`SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY`)이 없으면 `api/data/topic_local.json` 으로 대신하므로, 응답 모양은 어느 쪽이든 같습니다. `notice` · `company` 는 늘 파일에서 읽습니다.
+- 여섯 목록(`flowers` · `drinks` · `products` · `shops` · `breweries` · `restaurants`)은 DB 표(`local_*`, [005](../supabase/migrations/005_local_guide.sql) · [006](../supabase/migrations/006_local_more.sql) 마이그레이션)에서 `sort` 차례로 읽습니다. 서버에 DB 설정(`SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY`)이 없으면 `api/data/topic_local.json` 으로 대신하므로, 응답 모양은 어느 쪽이든 같습니다. `notice` · `company` 는 늘 파일에서 읽습니다.
 - `products` 는 `month` 에 제철인 것(`in_season` = true)이 앞에 옵니다.
+- `products[].regions` 는 그 특산품이 나는 지역입니다. 화면 그림 지도의 지역 이름(한경 · 한림 · 애월 · 제주 시내 · 조천 · 구좌 · 우도 · 성산 · 표선 · 남원 · 서귀포 시내 · 안덕 · 대정)을 씁니다. 빈 목록이면 제주 전역입니다.
+- `products[].uses` 는 그 특산품으로 만드는 음식 · 제품, `products[].places` 는 그 특산품을 다루는 곳(시장 · 음식점 거리 · 가게 · 축제 · 체험 · 구경)입니다. 가게 하나하나가 아니라 거리 · 시장 단위로 적습니다.
+- `drinks[].profile` 은 취향 찾기에 쓰는 술의 성격입니다. `strength` 1~3(가볍게 · 적당히 · 진하게), `flavors` 는 달콤 · 새콤 · 깔끔 · 구수 가운데, `foods` 는 고기 · 해산물 · 가벼운 안주 가운데에서 고릅니다. 사용자의 답과 견주는 계산은 화면이 합니다.
+- `restaurants` 는 제주 술을 곁들이기 좋은 음식점 거리 · 시장 · 마을 식당입니다. `drinks` 는 어울리는 술(`drinks` 의 `name`), `region` 은 지도의 지역 이름입니다. 위치는 대략 값입니다.
 - `breweries` 의 위치는 마을 수준의 대략 값입니다. 화면은 `notice` 를 반드시 함께 보여 줍니다.
