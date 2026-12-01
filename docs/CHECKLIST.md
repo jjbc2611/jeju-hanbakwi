@@ -571,4 +571,4 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 바꾼 것 | `/dogam/aragil` 의 목차(目次) 상자를 지우고, 맨 아래 있던 "양조장의 시간"을 첫 화면 바로 아래로 올림. 구매 단추 글 "구매처 찾아보기" → "구매처"(공식 구매처가 생기면 "구매하러 가기" 그대로) |
 | 자동 테스트 | ✅ 웹 vitest 169건, tsc · eslint · next build 통과 |
 | 로컬 화면 — 웹 | ✅ `localhost:3000/dogam/aragil` 제목 차례가 탐라아라길 양조장 → 양조장의 시간 → 꽃술 3종 → 푸드페어링 4종, "목차" 글 없음, 맨 위 단추 "구매처" |
-| ⏳ 배포 주소 | Production 으로 올리기 전(Vercel 본인 확인 코드가 필요) |
+| 배포 주소 | ✅ 웹 `b3e1aa4` 를 Production 으로 올림 → `jeju-hanbakwi-sand.vercel.app/dogam/aragil` 제목 차례가 양조장 → 양조장의 시간 → 꽃술 → 푸드페어링, 목차 없음, 맨 위 단추 "구매처" |
