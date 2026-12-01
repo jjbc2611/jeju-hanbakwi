@@ -5,11 +5,13 @@
 //   첫 화면(무엇을 담은 곳인지) → 학습용 · 음주 안내 → 主 탐라아라길(이 도감의 주인공, 구매 단추)
 //   → 壹 이 달의 제주(꽃 · 제철 특산품) → 貳 제주 술 도감(그림 카드) → 參 양조장 지도 → 맺음(구매로 이어 주기)
 // 도수 · 원료 같은 제품 정보는 회사에 확인하라는 조건이 있어, 탐라아라길의 술은 이름과 구매 단추만 둡니다.
-import { useMemo } from "react";
+// 제주다움은 직접 그린 그림(JejuScenes — 한라산 · 오름 · 동백 · 초가 · 돌하르방)으로 냅니다. 사진이 아니라 저작권 걱정이 없습니다.
+import { useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
+import { CamelliaGyul, Choga, Dolhareubang, JejuLandscape, Onggi } from "@/components/local/JejuScenes";
 import { AgeNote, BuyButton, IconBadge, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
 import { bloomFirst, drinkKinds, sealChar } from "@/lib/aragil";
@@ -56,7 +58,7 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
   return (
     <section className="relative overflow-hidden bg-meok text-hanji">
       <div aria-hidden="true" className="aragil-lattice absolute inset-0 opacity-[0.07]" />
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-[1fr_auto] md:items-end md:py-28">
+      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-16 md:grid-cols-[1fr_auto] md:items-end md:pb-8 md:pt-28">
         <div className="space-y-7">
           <p className="text-xs font-semibold tracking-[0.4em] text-gold">
             {guide ? `${guide.month}월의 제주` : "제주의 열두 달"} · {DOGAM.mark}
@@ -104,12 +106,15 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
           耽羅
         </p>
       </div>
+      {/* 섬 풍경(달 · 한라산 · 오름 · 성산일출봉 · 바다)을 글 아래에 둡니다. 산꼭대기만 글 쪽으로 살짝 올라오게 겹칩니다.
+          좁은 화면은 그림을 덜 납작하게(5:2) 보이고 양 끝을 잘라 한라산이 가운데 오게 합니다 */}
+      <JejuLandscape className="pointer-events-none relative -mt-4 block aspect-[5/2] w-full md:-mt-20 md:aspect-[15/4]" />
     </section>
   );
 }
 
-/** 장 머리: 한자 차례 · 명조체 제목 · 한 줄, 오른쪽에 "모두 보기" 링크. */
-function SectionHead({ page, title, line }: { page: (typeof DOGAM_PAGES)[number]; title: string; line: string }) {
+/** 장 머리: 한자 차례 · 명조체 제목 · 한 줄, 오른쪽에 제주 그림(있으면)과 "모두 보기" 링크. */
+function SectionHead({ page, title, line, art }: { page: (typeof DOGAM_PAGES)[number]; title: string; line: string; art?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gold/40 pb-4">
       <div className="flex items-end gap-4">
@@ -122,10 +127,13 @@ function SectionHead({ page, title, line }: { page: (typeof DOGAM_PAGES)[number]
           <p className="font-serif text-muted">{line}</p>
         </div>
       </div>
-      <Link href={page.href} className="inline-flex items-center gap-1 text-sm font-semibold text-meok hover:underline">
-        모두 보기
-        <ArrowRight size={16} aria-hidden="true" />
-      </Link>
+      <div className="flex items-end gap-5">
+        {art && <div className="hidden sm:block">{art}</div>}
+        <Link href={page.href} className="inline-flex items-center gap-1 text-sm font-semibold text-meok hover:underline">
+          모두 보기
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   );
 }
@@ -134,7 +142,7 @@ function SectionHead({ page, title, line }: { page: (typeof DOGAM_PAGES)[number]
 function Aragil({ company }: { company: LocalCompany }) {
   return (
     <section className="space-y-8">
-      <SectionHead page={ARAGIL} title={company.name} line={company.name_story} />
+      <SectionHead page={ARAGIL} title={company.name} line={company.name_story} art={<Onggi className="h-16 w-auto" />} />
       <div className="grid gap-4 md:grid-cols-2">
         {company.lineup.map((group, g) => (
           <div key={group.group} className={`space-y-4 rounded-card p-6 ${g === 0 ? "bg-hanji ring-1 ring-gold/30" : "bg-meok text-hanji"}`}>
@@ -169,7 +177,12 @@ function ThisMonth({ guide }: { guide: LocalGuide }) {
   const products = guide.products.filter((p) => p.in_season);
   return (
     <section className="space-y-8">
-      <SectionHead page={SEASON} title={`${guide.month}월의 제주`} line="꽃이 먼저 계절을 알려 줍니다" />
+      <SectionHead
+        page={SEASON}
+        title={`${guide.month}월의 제주`}
+        line="꽃이 먼저 계절을 알려 줍니다"
+        art={<CamelliaGyul className="h-24 w-auto" />}
+      />
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         <ul className="space-y-3">
           {flowers.map((f) => (
@@ -242,7 +255,7 @@ function Breweries({ guide }: { guide: LocalGuide }) {
   );
   return (
     <section className="space-y-8">
-      <SectionHead page={BREWERIES} title="양조장 찾아가기" line="술이 익어 가는 마을로" />
+      <SectionHead page={BREWERIES} title="양조장 찾아가기" line="술이 익어 가는 마을로" art={<Choga className="h-16 w-auto" />} />
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-center">
         <JejuMap points={points} selected={null} dimmed={() => false} onPick={() => router.push(BREWERIES.href)} />
         <ul className="space-y-2">
@@ -265,7 +278,10 @@ function Breweries({ guide }: { guide: LocalGuide }) {
 // 맺음 — 다 둘러본 사람을 구매로 이어 줍니다.
 function Closing({ company }: { company: LocalCompany }) {
   return (
-    <section className="relative overflow-hidden rounded-card bg-hanji px-6 py-14 text-center ring-1 ring-gold/30 md:py-20">
+    <section className="relative overflow-hidden rounded-card bg-hanji px-6 pb-14 pt-14 text-center ring-1 ring-gold/30 md:pb-20 md:pt-20">
+      {/* 마을 어귀를 지키는 돌하르방 한 쌍이 양쪽에서 맞이합니다 */}
+      <Dolhareubang className="absolute bottom-0 left-4 hidden h-40 w-auto md:block lg:left-10 lg:h-52" />
+      <Dolhareubang className="absolute bottom-0 right-4 hidden h-40 w-auto -scale-x-100 md:block lg:right-10 lg:h-52" />
       <p aria-hidden="true" className="font-serif text-6xl text-gold/40">
         {DOGAM.seal}
       </p>

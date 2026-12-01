@@ -553,3 +553,13 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 배포 | 서버 `87767e7` 을 Production 으로 다시 올림(환경 변수 반영). 웹은 `3c2a2cc` Production 그대로(코드 같음) |
 | 배포 주소 | ✅ `jeju-hanbakwi-api-ten.vercel.app/status` → `database: ok`, `spots: 68`. Supabase 에서 오메기술 이름을 잠깐 바꾸면 `/topics/local` 응답이 바로 바뀜(되돌려 둠) → 파일이 아니라 DB 에서 읽음. 웹 주소의 CORS 허용 확인. `jeju-hanbakwi-sand.vercel.app/` 도감 홈(숫자 요약 6 · 16 · 6), `/dogam/drinks` 술 6가지가 DB 자료로 나옴 |
 | ⏳ 확인 못 한 것 | 구글 로그인(웹에 `NEXT_PUBLIC_SUPABASE_*` 를 넣지 않음 — 도감 화면에는 로그인이 없음). 로컬 서버는 그대로 로컬 Docker DB 를 씀 |
+
+## 도감 홈에 제주 그림 넣기 (2026-12-01)
+
+| 무엇 | 내용 |
+|---|---|
+| 그림 | `components/local/JejuScenes.tsx` — 사진 대신 직접 그린 SVG(저작권 걱정 없음). 첫 화면 아래 섬 풍경(달무리 · 구름무늬 · 새 · 한라산 백록담과 능선 · 안개 · 오름 · 성산일출봉 · 바다와 테우), 장 머리의 술독(主) · 동백과 감귤(壹) · 초가(參), 맺음 구역의 돌하르방 한 쌍. 색은 globals.css 토큰만 씀 |
+| 뺀 것 | 돌담 띠는 그려 보았으나 보기 좋지 않다는 의견으로 뺌 |
+| 자동 테스트 | ✅ 웹 vitest 169건, tsc · eslint · next build 통과 |
+| 로컬 화면 — 웹 | ✅ 넓은 화면(1280px)과 휴대폰(375px)에서 확인 — 휴대폰은 장 머리 그림 · 돌하르방을 숨기고 섬 풍경만, 옆으로 넘치지 않음, 콘솔 오류 없음 |
+| ⏳ 확인 못 한 것 | 배포 주소(푸시 뒤 Vercel 에서 Production 으로 올려야 바뀜) |
