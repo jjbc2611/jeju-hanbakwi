@@ -1,7 +1,7 @@
 "use client";
 
 // 탐라아라길 양조장 소개 · 홍보 화면 (학습용 샘플)
-// 회사가 다루는 술(꽃술 3종 · 푸드페어링 4종)을 목차의 중심에 두었습니다.
+// 첫 화면 바로 아래에 양조장의 시간(내력)을 두고, 그 뒤에 회사가 다루는 술(꽃술 3종 · 푸드페어링 4종)을 놓았습니다.
 // 술 이름 · 양조장 이야기는 서버(/topics/local 의 company)에서 받고, 맛 · 원료 같은 제품 정보는
 // 회사에 확인하라는 조건이 있어 아직 적지 않습니다. 그 자리는 "준비 중" 으로 비워 둡니다.
 // 술마다 구매 단추(가방 그림)를 붙였습니다. 공식 구매처를 받기 전에는 쇼핑 검색으로 잇습니다.
@@ -41,7 +41,7 @@ function Brand({ company }: { company: LocalCompany }) {
   return (
     <>
       <Hero company={company} />
-      <Contents chapters={[flowers, pairings]} />
+      <History company={company} />
       <Chapter chapter={CHAPTERS[0]} count={flowers.length}>
         <ul className="grid gap-4 sm:grid-cols-3">
           {flowers.map((name, i) => (
@@ -56,7 +56,6 @@ function Brand({ company }: { company: LocalCompany }) {
           ))}
         </ul>
       </Chapter>
-      <History company={company} />
     </>
   );
 }
@@ -92,43 +91,6 @@ function Hero({ company }: { company: LocalCompany }) {
         </p>
       </div>
     </section>
-  );
-}
-
-// 이 화면의 중심 — 양조장이 다루는 술의 목차.
-function Contents({ chapters }: { chapters: string[][] }) {
-  return (
-    <nav aria-labelledby="aragil-contents" className="rounded-card border border-gold/40 bg-hanji p-6 md:p-10">
-      <p className="text-xs font-semibold tracking-[0.3em] text-gold">目次 · 목차</p>
-      <h2 id="aragil-contents" className="mt-2 font-serif text-2xl font-bold text-meok md:text-3xl">
-        탐라아라길이 빚는 술
-      </h2>
-      <ol className="mt-8 grid gap-8 md:grid-cols-2 md:gap-0 md:divide-x md:divide-gold/30">
-        {CHAPTERS.map((c, i) => (
-          <li key={c.id} className={i === 0 ? "md:pr-10" : "md:pl-10"}>
-            <a href={`#${c.id}`} className="group flex items-baseline gap-4">
-              <span className="font-serif text-4xl text-gold">{c.no}</span>
-              <span className="space-y-1">
-                <span className="block font-serif text-xl font-bold text-meok group-hover:underline">
-                  {c.title} {chapters[i].length}종
-                </span>
-                <span className="block text-sm text-muted">{c.line}</span>
-              </span>
-            </a>
-            <ul className="mt-4 space-y-2 border-t border-gold/30 pt-4 pl-14">
-              {chapters[i].map((name, n) => (
-                // 옛 목차처럼 이름과 차례 번호 사이를 점선으로 잇습니다
-                <li key={name} className="flex items-baseline gap-2 font-serif text-meok">
-                  <span>{name}</span>
-                  <span aria-hidden="true" className="flex-1 border-b border-dotted border-gold/50" />
-                  <span className="text-sm text-gold">{n + 1}</span>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </nav>
   );
 }
 

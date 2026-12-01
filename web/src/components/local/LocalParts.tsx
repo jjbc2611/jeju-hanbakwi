@@ -8,7 +8,7 @@ import type { LucideIcon } from "lucide-react";
 type Company = Pick<LocalCompany, "name" | "shop_url">;
 
 /**
- * 탐라아라길 술을 사러 가는 단추. 공식 구매처를 아직 모르면 쇼핑 검색으로 잇고, 단추 글도 "찾아보기"로 바꿉니다.
+ * 탐라아라길 술을 사러 가는 단추. 공식 구매처를 아직 모르면 쇼핑 검색으로 잇고, 단추 글은 짧게 "구매처"로 씁니다.
  * compact 면 동그란 가방 그림만(카드 귀퉁이용), 아니면 글이 붙은 알약 단추입니다.
  */
 export function BuyButton({ company, name, compact = false, dark = false }: { company: Company; name?: string; compact?: boolean; dark?: boolean }) {
@@ -39,7 +39,7 @@ export function BuyButton({ company, name, compact = false, dark = false }: { co
       }`}
     >
       <ShoppingBag size={16} aria-hidden="true" />
-      {link.official ? "구매하러 가기" : "구매처 찾아보기"}
+      {link.official ? "구매하러 가기" : "구매처"}
       <span className="sr-only">(새 창)</span>
     </a>
   );

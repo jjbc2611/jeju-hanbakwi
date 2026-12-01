@@ -413,7 +413,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 ```
 
 - `company` 는 주제를 낸 양조장의 소개입니다. 과제 소개 영상에 나온 것만 담았고, 도수 · 원료 · 판매처는 넣지 않았습니다(`confirm` 이 그 안내).
-- `company.shop_url` 은 회사가 알려 준 공식 구매처 주소입니다. 아직 확인 전이면 빈 글자("")이고, 화면은 그때 "구매처 찾아보기"(쇼핑 검색)로 잇습니다.
+- `company.shop_url` 은 회사가 알려 준 공식 구매처 주소입니다. 아직 확인 전이면 빈 글자("")이고, 화면은 그때 "구매처" 단추(쇼핑 검색)로 잇습니다.
 - `flowers` 는 제주의 달마다 피는 꽃입니다. `aragil` 은 그 꽃으로 빚은 탐라아라길 꽃술의 이름(없으면 null). `in_bloom` 은 `month` 에 피는지. 순서는 바뀌지 않습니다.
 - `drinks[].icon` · `breweries[].icon` 은 화면이 고를 그림의 이름입니다(`amphora` · `still` · `citrus` · `wheat` · `beer` · `bottle` · `mountain` · `bird` 등). 화면이 모르는 이름이면 기본 그림을 씁니다 — 술을 더할 때 `topic_local.json` 에 한 줄만 더하면 됩니다.
 - `shops` 는 특산품을 살 수 있는 제주의 시장입니다. `days` 는 여는 날(오일장은 날짜 끝자리), `kinds` 는 주로 파는 특산품 종류입니다.
