@@ -562,4 +562,4 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 뺀 것 | 돌담 띠는 그려 보았으나 보기 좋지 않다는 의견으로 뺌 |
 | 자동 테스트 | ✅ 웹 vitest 169건, tsc · eslint · next build 통과 |
 | 로컬 화면 — 웹 | ✅ 넓은 화면(1280px)과 휴대폰(375px)에서 확인 — 휴대폰은 장 머리 그림 · 돌하르방을 숨기고 섬 풍경만, 옆으로 넘치지 않음, 콘솔 오류 없음 |
-| ⏳ 확인 못 한 것 | 배포 주소(푸시 뒤 Vercel 에서 Production 으로 올려야 바뀜) |
+| 배포 주소 | ✅ 웹 `afba0bf` 를 Production 으로 올림 → `jeju-hanbakwi-sand.vercel.app/` 에 섬 풍경 그림 1개 · 돌하르방 2개, 돌담 띠 없음 |
