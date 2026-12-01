@@ -497,3 +497,17 @@ Supabase 무료 프로젝트(서울)와 Vercel 프로젝트 둘(서버 · 웹)�
 | 로컬 화면 — 웹 | ✅ 로컬 서버(DB 대신 메모리 샘플 — 도감은 DB 를 쓰지 않음)로 확인: 홈의 탐라아라길 구매 단추 7개 · 세 장 미리 보기 / 1월을 고르면 동백 · 수선화가 앞에, 방어를 누르면 시장 6곳(장날 표시) · 온라인 판매처 찾기 / 술 분류 6갈래 · 그림 카드 6장 · "다음 술을 기다리는 자리" / 지도에 양조장 그림 6개(한림 두 곳이 겹치지 않음), 한라산소주를 누르면 소개 카드 / 휴대폰 폭 375px 에서 지도 · 탐라아라길 화면이 옆으로 넘치지 않음 |
 | ⏳ 확인 못 한 것 | 앱(이 PC 에 Flutter 가 없음 — 앱은 꽃 9가지를 그대로 받아 그릴 것으로 보이나 확인 전). 웹의 화면 구성은 앱에 아직 옮기지 않음. 공식 구매처(회사 확인 필요). 시장의 장날 · 파는 종류와 새로 더한 꽃 여섯 가지의 피는 달은 일반적으로 알려진 값(업체 · 시장 확인 전). 배포 서버에 Supabase 키가 없어 DB 를 읽는 화면(홈의 관광지 등)은 오류 — 도감은 DB 를 쓰지 않아 영향 없음 |
 | 배포 주소 | ✅ Vercel 에 서버 프로젝트 `jeju-hanbakwi-api`(Root `api`, FastAPI)를 새로 만들어 `my-jeju` 를 Production 으로 올림 — `jeju-hanbakwi-api-ten.vercel.app` 에서 `/health` ok, `/topics/local` 꽃 9 · 시장 6 · 그림 이름, 웹 주소의 CORS 허용 확인. 웹 프로젝트에 `NEXT_PUBLIC_API_URL`(Production · Preview)을 넣고 다시 배포 → `jeju-hanbakwi-sand.vercel.app/topics/local/brand` 에 탐라아라길 화면 전체(꽃술 3 · 푸드페어링 4 · 구매 단추), `/breweries` 지도에 양조장 그림 6개 |
+
+
+## 도감 자료를 DB 표로 — 로컬 Docker DB 연결 (2026-12-01)
+
+lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `repo.py` → 서비스 → 라우터, 테스트는 가짜 DB)을 따라 도감의 다섯 목록을 DB 로 옮겼습니다.
+
+| 무엇 | 내용 |
+|---|---|
+| DB | `supabase/migrations/005_local_guide.sql` — `local_flowers` · `local_drinks` · `local_products` · `local_shops` · `local_breweries`(글자 id · `sort` 차례 · RLS 켜고 service_role 만). `dev/docker-compose.yml` 에 005 를 더함 |
+| 자료 넣기 | `python -m tools.sync_local` — `api/data/topic_local.json` 의 43줄(꽃 9 · 술 6 · 특산품 16 · 시장 6 · 양조장 6)을 표로. 같은 id 는 덮어씀 |
+| 서버 | `repo.list_local` · `upsert_local`, `GET /topics/local` 이 표에서 읽음. 서버에 DB 설정이 없으면 파일로 대신(`get_optional_repo`) — 응답 모양은 그대로 |
+| 자동 테스트 | ✅ 서버 pytest 211건(새 4건: DB 에서 읽기 · 파일로 대신하기 · 주소가 DB 를 씀 · 시드 차례) |
+| 로컬 확인 | ✅ Docker Desktop 의 로컬 DB(`dev/docker-compose.yml`)에 005 적용 → `sync_spots --sample`(68건) · `sync_local`(43줄) → `/status` 의 `database: ok`. DB 에서 오메기술 이름을 바꾸면 `/topics/local` 응답이 바로 바뀜(되돌려 둠). 웹 `/topics/local/drinks` 가 로컬 서버로 술 도감 표시 |
+| ⏳ 확인 못 한 것 | 진짜 Supabase 프로젝트에 005 적용(키 없음). Vercel 서버는 DB 설정이 없어 파일로 대신하는 쪽만 씀 |

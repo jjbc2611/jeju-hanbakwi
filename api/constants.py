@@ -22,3 +22,13 @@ SIDE_CATEGORIES = PLACE_CATEGORIES + FOOD_CATEGORIES
 
 # 일정의 시간대
 TIMES = ["오전", "점심", "오후", "저녁"]
+
+# 제주 술 · 특산품 도감의 목록 이름 → DB 표 이름 (supabase/migrations/005_local_guide.sql)
+# 왼쪽 이름은 GET /topics/local 응답의 칸 이름과 같습니다.
+LOCAL_TABLES = {
+    "flowers": "local_flowers",
+    "drinks": "local_drinks",
+    "products": "local_products",
+    "shops": "local_shops",
+    "breweries": "local_breweries",
+}

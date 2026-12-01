@@ -418,5 +418,6 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `drinks[].icon` · `breweries[].icon` 은 화면이 고를 그림의 이름입니다(`amphora` · `still` · `citrus` · `wheat` · `beer` · `bottle` · `mountain` · `bird` 등). 화면이 모르는 이름이면 기본 그림을 씁니다 — 술을 더할 때 `topic_local.json` 에 한 줄만 더하면 됩니다.
 - `shops` 는 특산품을 살 수 있는 제주의 시장입니다. `days` 는 여는 날(오일장은 날짜 끝자리), `kinds` 는 주로 파는 특산품 종류입니다.
 - `products[].shops` 는 그 특산품의 `kind` 를 파는 시장(`shops` 의 id)입니다. 서버가 `kinds` 로 짝지어 줍니다.
+- 다섯 목록(`flowers` · `drinks` · `products` · `shops` · `breweries`)은 DB 표(`local_*`, [005 마이그레이션](../supabase/migrations/005_local_guide.sql))에서 `sort` 차례로 읽습니다. 서버에 DB 설정(`SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY`)이 없으면 `api/data/topic_local.json` 으로 대신하므로, 응답 모양은 어느 쪽이든 같습니다. `notice` · `company` 는 늘 파일에서 읽습니다.
 - `products` 는 `month` 에 제철인 것(`in_season` = true)이 앞에 옵니다.
 - `breweries` 의 위치는 마을 수준의 대략 값입니다. 화면은 `notice` 를 반드시 함께 보여 줍니다.

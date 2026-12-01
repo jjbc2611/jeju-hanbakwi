@@ -261,3 +261,45 @@ def test_local_address(client, monkeypatch):
     assert body["drinks"][0]["icon"] and body["breweries"][0]["icon"]
     assert client.get("/topics/local", params={"month": 7}).json()["month"] == 7
     assert client.get("/topics/local", params={"month": 13}).status_code == 422
+
+
+# ---------- local: DB 표에서 읽기 ----------
+def test_local_guide_reads_lists_from_db(repo):
+    """DB 가 있으면 도감 목록을 DB 표에서 읽습니다. 표에 술 한 줄을 넣으면 화면에 바로 나옵니다."""
+    repo.upsert_local("drinks", [{"id": "test-drink", "sort": 99, "name": "시험 막걸리", "kind": "탁주", "icon": "bowl",
+                                  "strength": "6도", "story": "", "taste": "", "pairing": []}])
+    repo.upsert_local("products", [{"id": "test-fruit", "sort": 99, "name": "시험 감귤", "kind": "과일",
+                                    "area": "서귀포", "months": [1], "note": ""}])
+    guide = local_guide(1, repo)
+    assert guide["drinks"][-1]["name"] == "시험 막걸리"                       # sort 차례대로 — 99 는 맨 뒤
+    fruit = next(p for p in guide["products"] if p["id"] == "test-fruit")
+    assert fruit["in_season"] is True and "dongmun" in fruit["shops"]          # DB 의 시장과 종류로 짝지어짐
+
+
+def test_local_guide_falls_back_to_file_without_db():
+    """DB 설정이 없는 서버(배포 서버에 키가 없을 때)는 파일 자료로 같은 도감을 돌려줍니다."""
+    data = load_data("topic_local.json")
+    guide = local_guide(1, None)
+    assert [d["id"] for d in guide["drinks"]] == [d["id"] for d in data["drinks"]]
+    assert len(guide["shops"]) == len(data["shops"]) and len(guide["flowers"]) == len(data["flowers"])
+
+
+def test_local_address_uses_db_when_configured(client, repo):
+    import main
+    from repo import get_optional_repo
+
+    repo.upsert_local("breweries", [{"id": "test-brewery", "sort": 99, "name": "시험 양조장", "area": "제주시", "town": "구좌읍",
+                                     "lat": 33.5, "lng": 126.8, "drinks": [], "icon": "amphora", "note": ""}])
+    main.app.dependency_overrides[get_optional_repo] = lambda: repo
+    body = client.get("/topics/local").json()
+    assert body["breweries"][-1]["name"] == "시험 양조장"
+    assert "sort" not in body["breweries"][-1]                                  # 표의 차례 칸은 응답에 나가지 않음
+
+
+def test_sync_local_rows_keep_file_order():
+    from tools.sync_local import to_rows
+
+    rows = to_rows(load_data("topic_local.json"))
+    assert set(rows) == {"flowers", "drinks", "products", "shops", "breweries"}
+    assert [r["sort"] for r in rows["drinks"]] == list(range(1, len(rows["drinks"]) + 1))
+    assert rows["drinks"][0]["id"] == "omegi"

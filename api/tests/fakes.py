@@ -4,10 +4,11 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from constants import SIDE_CATEGORIES
+from constants import LOCAL_TABLES, SIDE_CATEGORIES
 from transform import to_spot_row
 
 SAMPLE = Path(__file__).parent.parent / "data" / "sample_spots.json"
+LOCAL = Path(__file__).parent.parent / "data" / "topic_local.json"
 
 
 class FakeRepo:
@@ -23,6 +24,22 @@ class FakeRepo:
         self._trip_id = 0
         self.profiles: list[dict] = []       # {"no", "id", "email", "suspended", "created_at"}
         self.ai_usage: list[dict] = []       # ai_usage 표의 줄
+        # 도감 표 다섯 개. 파일의 목록을 sync_local 처럼 sort 를 붙여 넣어 둡니다.
+        local = json.loads(LOCAL.read_text(encoding="utf-8"))
+        self.local = {name: [{**row, "sort": i} for i, row in enumerate(local[name], start=1)] for name in LOCAL_TABLES}
+
+    # ---------- 도감(탐라아라길) ----------
+    def list_local(self, name):
+        return sorted(self.local[name], key=lambda row: row["sort"])
+
+    def upsert_local(self, name, rows):
+        for row in rows:
+            old = next((r for r in self.local[name] if r["id"] == row["id"]), None)
+            if old:
+                old.update(row)
+            else:
+                self.local[name].append(dict(row))
+        return len(rows)
 
     # ---------- 관광지 ----------
     def list_spots(self, q=None, theme=None, area=None, category=None, indoor=None,
