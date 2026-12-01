@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   // 개발 서버(npm run dev)를 안드로이드 에뮬레이터의 웹뷰(주소 10.0.2.2)에서도 열 수 있게 허용합니다.
   // 앱이 3D 지도 화면(/embed/map3d)을 웹뷰로 띄울 때 필요합니다. 배포한 웹에는 영향이 없습니다.
   allowedDevOrigins: ["10.0.2.2"],
+  // 제주 술 · 특산품 도감은 따로 서는 홈페이지(/dogam)로 옮겼습니다. 예전 주소로 와도 새 주소로 보냅니다.
+  // (기업 주제 목록의 "탐라아라길" 카드도 /topics/local 로 이어져 여기서 /dogam 으로 넘어갑니다)
+  async redirects() {
+    return [
+      { source: "/topics/local", destination: "/dogam", permanent: false },
+      { source: "/topics/local/brand", destination: "/dogam/aragil", permanent: false },
+      { source: "/topics/local/:page(season|drinks|breweries)", destination: "/dogam/:page", permanent: false },
+    ];
+  },
   // Tailwind CSS v4 를 Turbopack 에서 처리하는 설정 (create-next-app 이 만들어 준 그대로)
   turbopack: {
     rules: {

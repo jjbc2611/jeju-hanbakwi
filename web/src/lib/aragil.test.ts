@@ -6,6 +6,8 @@ import {
   buyLink,
   drinkKinds,
   filterDrinks,
+  isCurrent,
+  isDogamPath,
   lineupItems,
   marketDays,
   sealChar,
@@ -120,5 +122,22 @@ describe("bloomFirst", () => {
     ];
     expect(bloomFirst(flowers).map((f) => f.name)).toEqual(["억새", "메밀꽃", "동백", "매화"]);
     expect(flowers[0].name).toBe("동백"); // 받은 목록은 건드리지 않음
+  });
+});
+
+describe("isDogamPath · isCurrent", () => {
+  it("도감 홈페이지와 그 아래 주소만 — 이름이 비슷한 다른 주소는 아님", () => {
+    expect(isDogamPath("/dogam")).toBe(true);
+    expect(isDogamPath("/dogam/drinks")).toBe(true);
+    expect(isDogamPath("/dogamx")).toBe(false);
+    expect(isDogamPath("/topics/local")).toBe(false);
+    expect(isDogamPath(null)).toBe(false);
+  });
+
+  it("메뉴는 아래 주소에서도 켜진다", () => {
+    expect(isCurrent("/dogam/season", "/dogam/season")).toBe(true);
+    expect(isCurrent("/dogam/season/12", "/dogam/season")).toBe(true);
+    expect(isCurrent("/dogam/seasonal", "/dogam/season")).toBe(false);
+    expect(isCurrent("/dogam", "/dogam/season")).toBe(false);
   });
 });

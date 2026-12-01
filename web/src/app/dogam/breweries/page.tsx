@@ -6,7 +6,6 @@
 import { useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
-import { LocalNav } from "@/components/local/LocalNav";
 import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
 import { drinkIcon } from "@/lib/localIcons";
@@ -17,8 +16,7 @@ import { useLocalGuide } from "@/hooks/useLocalGuide";
 export default function BreweriesPage() {
   const guide = useLocalGuide();
   return (
-    <div className="space-y-8 md:space-y-10">
-      <LocalNav />
+    <div className="mx-auto max-w-6xl space-y-8 md:space-y-10 px-4 py-10 md:py-14">
       <ChapterHead as="h1" mark="參" title="경험하기 · 양조장 찾아가기" line="술이 익어 가는 마을로" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}

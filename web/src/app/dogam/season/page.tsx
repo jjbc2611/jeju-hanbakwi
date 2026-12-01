@@ -5,7 +5,6 @@
 // 특산품을 누르면 그것을 파는 시장(서버가 종류로 짝지어 준 shops)과 온라인 판매처 찾기가 열립니다.
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, MapPin, ShoppingBag, X } from "lucide-react";
-import { LocalNav } from "@/components/local/LocalNav";
 import { BuyButton, ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
 import { bloomFirst, marketDays, shoppingSearch, shopsOf } from "@/lib/aragil";
@@ -22,8 +21,7 @@ export default function SeasonPage() {
   const guide = useLocalGuide(month);
 
   return (
-    <div className="space-y-8 md:space-y-10">
-      <LocalNav />
+    <div className="mx-auto max-w-6xl space-y-8 md:space-y-10 px-4 py-10 md:py-14">
       <ChapterHead as="h1" mark="壹" title="알기 · 꽃과 제철 특산품" line="제주의 열두 달은 꽃이 먼저 알려 줍니다" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}

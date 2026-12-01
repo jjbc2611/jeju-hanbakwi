@@ -4,7 +4,6 @@
 // 분류 단추와 그림은 모두 서버 자료(drinks 의 kind · icon)에서 만듭니다. 그래서 술을 더할 때는
 // api/data/topic_local.json 에 한 줄만 더하면 되고, 새 분류도 단추로 저절로 생깁니다. 모르는 그림 이름은 술잔으로 그립니다.
 import { useState } from "react";
-import { LocalNav } from "@/components/local/LocalNav";
 import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
 import { Empty, ErrorBox, Loading } from "@/components/States";
 import { drinkKinds, filterDrinks } from "@/lib/aragil";
@@ -15,8 +14,7 @@ import { useLocalGuide } from "@/hooks/useLocalGuide";
 export default function DrinksPage() {
   const guide = useLocalGuide();
   return (
-    <div className="space-y-8 md:space-y-10">
-      <LocalNav />
+    <div className="mx-auto max-w-6xl space-y-8 md:space-y-10 px-4 py-10 md:py-14">
       <ChapterHead as="h1" mark="貳" title="찾기 · 제주 술 도감" line="섬의 곡식과 열매가 술이 되기까지" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}

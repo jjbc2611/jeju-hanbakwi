@@ -5,7 +5,6 @@
 // 술 이름 · 양조장 이야기는 서버(/topics/local 의 company)에서 받고, 맛 · 원료 같은 제품 정보는
 // 회사에 확인하라는 조건이 있어 아직 적지 않습니다. 그 자리는 "준비 중" 으로 비워 둡니다.
 // 술마다 구매 단추(가방 그림)를 붙였습니다. 공식 구매처를 받기 전에는 쇼핑 검색으로 잇습니다.
-import { LocalNav } from "@/components/local/LocalNav";
 import { AgeNote, BuyButton, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
 import { FLOWER_TONES, PAIRING_TONES, lineupItems, sealChar, toneAt, type Tone } from "@/lib/aragil";
@@ -22,16 +21,13 @@ export default function AragilPage() {
   const guide = useLocalGuide();
 
   return (
-    <div className="space-y-10 md:space-y-14">
-      <LocalNav />
+    <div className="mx-auto max-w-6xl space-y-10 md:space-y-14 px-4 py-10 md:py-14">
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
       {guide.data && (
         <>
           {/* 학습용 표시와 음주 나이 안내는 늘 맨 위에 둡니다 */}
-          <div className="-mt-4 md:-mt-8">
-            <LocalNotice text={guide.data.notice} />
-          </div>
+          <LocalNotice text={guide.data.notice} />
           <Brand company={guide.data.company} />
         </>
       )}

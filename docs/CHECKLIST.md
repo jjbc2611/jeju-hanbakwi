@@ -511,3 +511,15 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 자동 테스트 | ✅ 서버 pytest 211건(새 4건: DB 에서 읽기 · 파일로 대신하기 · 주소가 DB 를 씀 · 시드 차례) |
 | 로컬 확인 | ✅ Docker Desktop 의 로컬 DB(`dev/docker-compose.yml`)에 005 적용 → `sync_spots --sample`(68건) · `sync_local`(43줄) → `/status` 의 `database: ok`. DB 에서 오메기술 이름을 바꾸면 `/topics/local` 응답이 바로 바뀜(되돌려 둠). 웹 `/topics/local/drinks` 가 로컬 서버로 술 도감 표시 |
 | ⏳ 확인 못 한 것 | 진짜 Supabase 프로젝트에 005 적용(키 없음). Vercel 서버는 DB 설정이 없어 파일로 대신하는 쪽만 씀 |
+
+
+## 도감을 따로 서는 홈페이지로 — `/dogam` (2026-12-01)
+
+| 무엇 | 내용 |
+|---|---|
+| 겉 | `/dogam` 아래에서는 제주 한 바퀴의 머리 · 아래 탭 · 본문 틀과 기업 주제 머리를 그리지 않음(`components/SiteChrome.tsx`). 도감의 머리(酒 도장 로고 · 主 · 壹 · 貳 · 參 메뉴, 위에 붙음)와 바닥글(먹색)을 씀. 이름 · 메뉴 문구는 `brand.ts` 의 `DOGAM` · `DOGAM_PAGES` |
+| 홈 | 첫 화면("제주의 계절을, 한 잔에." · 숫자 요약) → 학습용 · 음주 안내 → 主 탐라아라길(구매 단추) → 壹 이 달의 제주 → 貳 술 그림 카드 → 參 양조장 지도 → 맺음(구매 · 만 19세 안내) |
+| 주소 | 하위 화면 `/dogam/aragil` · `season` · `drinks` · `breweries`. 예전 `/topics/local…` 은 `next.config.ts` 의 redirects 로 이어짐(기업 주제 목록의 카드 포함) |
+| 자동 테스트 | ✅ 웹 vitest 169건(새 2건: 도감 주소 가리기 · 메뉴 켜짐), tsc · eslint · next build 통과 |
+| 로컬 화면 — 웹 | ✅ 로컬 서버(Docker DB)로 확인: `/topics/local` → `/dogam` 으로 넘어감, 제주 한 바퀴 메뉴 없음, 홈의 모든 구역(12월 — 동백 · 수선화, 제철 8가지, 술 카드 6, 지도 그림 6), 하위 화면 탭 제목 "… \| 제주 술 · 특산품 도감", 휴대폰 폭 375px 에서 옆으로 넘치지 않음, `/topics` 등 다른 화면은 기존 메뉴 그대로 |
+| ⏳ 확인 못 한 것 | 배포 주소(푸시 뒤 Vercel 에서 다시 배포해야 바뀜). 앱(Flutter)은 바꾸지 않음. 빈 폴더 `web/src/app/topics/local` 은 지우지 못함(파일이 없어 영향 없음) |
