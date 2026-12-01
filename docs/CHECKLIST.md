@@ -522,4 +522,14 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 주소 | 하위 화면 `/dogam/aragil` · `season` · `drinks` · `breweries`. 예전 `/topics/local…` 은 `next.config.ts` 의 redirects 로 이어짐(기업 주제 목록의 카드 포함) |
 | 자동 테스트 | ✅ 웹 vitest 169건(새 2건: 도감 주소 가리기 · 메뉴 켜짐), tsc · eslint · next build 통과 |
 | 로컬 화면 — 웹 | ✅ 로컬 서버(Docker DB)로 확인: `/topics/local` → `/dogam` 으로 넘어감, 제주 한 바퀴 메뉴 없음, 홈의 모든 구역(12월 — 동백 · 수선화, 제철 8가지, 술 카드 6, 지도 그림 6), 하위 화면 탭 제목 "… \| 제주 술 · 특산품 도감", 휴대폰 폭 375px 에서 옆으로 넘치지 않음, `/topics` 등 다른 화면은 기존 메뉴 그대로 |
-| ⏳ 확인 못 한 것 | 배포 주소(푸시 뒤 Vercel 에서 다시 배포해야 바뀜). 앱(Flutter)은 바꾸지 않음. 빈 폴더 `web/src/app/topics/local` 은 지우지 못함(파일이 없어 영향 없음) |
+| 배포 주소 | ✅ 웹 · 서버 두 프로젝트 모두 `7f0450e` 를 Production 으로 올림 → `jeju-hanbakwi-sand.vercel.app/dogam` 에 첫 화면(숫자 요약 술 6 · 제철 16 · 양조장 6)과 탐라아라길 구역, 서버 `/topics/local?month=12` 에 꽃 9 · 시장 6 · 그림 이름 |
+| ⏳ 확인 못 한 것 | 앱(Flutter)은 바꾸지 않음. 빈 폴더 `web/src/app/topics/local` 은 지우지 못함(파일이 없어 영향 없음) |
+
+## 예전 소개 주소를 도감 홈으로 (2026-12-01)
+
+| 무엇 | 내용 |
+|---|---|
+| 주소 | 처음 나눠 준 `/topics/local/brand` 가 탐라아라길 화면(`/dogam/aragil`) 대신 도감 홈(`/dogam`)으로 넘어가게 `next.config.ts` 의 redirects 한 줄을 바꿈. 다른 예전 주소(`/topics/local/season` 등)는 그대로 |
+| 자동 테스트 | ✅ 웹 vitest 169건, tsc · eslint · next build 통과 |
+| 로컬 화면 — 웹 | ✅ `localhost:3000/topics/local/brand` → `/dogam`(탭 제목 "제주 술 · 특산품 도감 — 제주의 계절을, 한 잔에."), `/topics/local/drinks` → `/dogam/drinks` 그대로 |
+| ⏳ 확인 못 한 것 | 배포 주소(푸시 뒤 Vercel 에서 Production 으로 다시 올려야 바뀜) |
