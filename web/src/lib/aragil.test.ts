@@ -6,6 +6,7 @@ import {
   buyLink,
   drinkKinds,
   filterDrinks,
+  historyMark,
   isCurrent,
   isDogamPath,
   lineupItems,
@@ -140,5 +141,18 @@ describe("isDogamPath · isCurrent", () => {
     expect(isCurrent("/dogam/season/12", "/dogam/season")).toBe(true);
     expect(isCurrent("/dogam/seasonal", "/dogam/season")).toBe(false);
     expect(isCurrent("/dogam", "/dogam/season")).toBe(false);
+  });
+});
+
+describe("historyMark", () => {
+  it("줄 앞의 연도만 있으면 연도를", () => {
+    expect(historyMark("2017년부터 '제주본초'라는 이름으로 전통주를 빚어 왔습니다.")).toBe("2017");
+  });
+  it("연 · 월이 있으면 점으로 이어서", () => {
+    expect(historyMark("2026년 4월, 그 유산을 이어 다시 출발했습니다.")).toBe("2026.4");
+  });
+  it("연도가 없거나 줄 가운데에 있으면 지금", () => {
+    expect(historyMark("전통주와 함께 제주의 농산물을 알립니다.")).toBe("지금");
+    expect(historyMark("오래전 2017년에")).toBe("지금");
   });
 });

@@ -7,7 +7,7 @@
 // 술마다 구매 단추(가방 그림)를 붙였습니다. 공식 구매처를 받기 전에는 쇼핑 검색으로 잇습니다.
 import { AgeNote, BuyButton, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
-import { FLOWER_TONES, PAIRING_TONES, lineupItems, sealChar, toneAt, type Tone } from "@/lib/aragil";
+import { FLOWER_TONES, PAIRING_TONES, historyMark, lineupItems, sealChar, toneAt, type Tone } from "@/lib/aragil";
 import type { LocalCompany } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
 
@@ -123,19 +123,52 @@ function Chapter({
 
 // 꽃술: 족자처럼 세로로 긴 카드. 꽃 무늬와 이름 첫 글자를 새긴 도장으로 꾸미고, 오른쪽 위에 구매 단추.
 function FlowerCard({ company, name, tone }: { company: LocalCompany; name: string; tone: Tone }) {
+  const night = tone.night ?? false;
   return (
-    <li className="relative flex min-h-96 flex-col overflow-hidden rounded-card border border-gold/30 bg-hanji p-6">
-      <FlowerMark className={`absolute -right-10 -top-10 h-48 w-48 opacity-15 ${tone.accent}`} />
+    <li
+      className={`relative flex min-h-96 flex-col overflow-hidden rounded-card border p-6 ${
+        night ? "border-gold/50 bg-meok pb-20" : "border-gold/30 bg-hanji"
+      }`}
+    >
+      <FlowerMark className={`absolute -right-10 -top-10 h-48 w-48 ${night ? "opacity-20" : "opacity-15"} ${tone.accent}`} />
+      {night && <BuckwheatField />}
       <div className="relative flex items-start justify-between">
         <Seal char={sealChar(name)} tone={tone} />
-        <BuyButton company={company} name={name} compact />
+        <BuyButton company={company} name={name} compact dark={night} />
       </div>
-      <div className="mt-auto space-y-4">
+      <div className="relative mt-auto space-y-4">
         <h3 className={`font-serif text-3xl font-bold ${tone.accent}`}>{name}</h3>
         <p className="h-px w-10 bg-gold" aria-hidden="true" />
-        <Coming label="이 꽃술의 이야기를 빚고 있어요" />
+        <Coming label="이 꽃술의 이야기를 빚고 있어요" dark={night} />
       </div>
     </li>
+  );
+}
+
+// 메밀꽃 카드의 밑자락 — 작은 흰 꽃송이가 흩어진 달밤의 메밀밭. 자리는 고정값이라 그릴 때마다 같습니다.
+const BUCKWHEAT_DOTS: [number, number, number][] = [
+  [18, 70, 2.2], [34, 78, 1.6], [52, 66, 2.6], [70, 82, 1.8], [88, 72, 2.2], [106, 86, 1.5], [124, 68, 2.4],
+  [142, 80, 1.7], [160, 70, 2.1], [178, 84, 1.6], [26, 92, 1.4], [62, 94, 1.9], [98, 96, 1.4], [134, 94, 1.8], [170, 96, 1.4],
+];
+
+function BuckwheatField() {
+  return (
+    <svg aria-hidden="true" viewBox="0 50 196 50" preserveAspectRatio="xMidYMax slice" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full">
+      <defs>
+        <linearGradient id="buckwheat-glow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--color-gold)" stopOpacity="0" />
+          <stop offset="1" stopColor="var(--color-gold)" stopOpacity="0.14" />
+        </linearGradient>
+      </defs>
+      <rect y="50" width="196" height="50" fill="url(#buckwheat-glow)" />
+      {BUCKWHEAT_DOTS.map(([x, y, r]) => (
+        <g key={`${x}-${y}`} className="fill-white">
+          {[0, 72, 144, 216, 288].map((deg) => (
+            <ellipse key={deg} cx={x} cy={y - r * 0.7} rx={r * 0.45} ry={r * 0.7} transform={`rotate(${deg} ${x} ${y})`} opacity="0.7" />
+          ))}
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -163,26 +196,52 @@ function PairingCard({ company, name, tone }: { company: LocalCompany; name: str
   );
 }
 
+// 양조장의 시간 — 먹색 첫 화면 바로 아래라, 한지 바탕으로 밝혀 숨을 돌리게 합니다.
+// 넓은 화면은 가로 연표(금빛 줄 위의 마름모 점 → 큰 명조체 연도 → 한 줄 이야기), 좁은 화면은 세로 연표입니다.
 function History({ company }: { company: LocalCompany }) {
+  const steps = company.history.map((line) => ({ line, mark: historyMark(line) }));
+  const span = steps.length > 0 ? `${steps[0].mark} — ${steps[steps.length - 1].mark}` : "";
   return (
-    <section className="grid gap-8 rounded-card bg-meok px-6 py-12 text-hanji md:grid-cols-[1fr_2fr] md:px-12">
-      <div className="space-y-2">
-        <p className="text-xs font-semibold tracking-[0.3em] text-gold">이야기</p>
-        <h2 className="font-serif text-2xl font-bold md:text-3xl">양조장의 시간</h2>
+    <section
+      aria-labelledby="aragil-history"
+      className="relative overflow-hidden rounded-card border border-gold/30 bg-hanji px-6 py-10 md:px-12 md:py-14"
+    >
+      <div aria-hidden="true" className="aragil-lattice absolute inset-0 opacity-[0.05]" />
+      {/* 오른쪽 위에 옅게 깐 "史"(역사) — 장식이라 읽지 않습니다 */}
+      <span aria-hidden="true" className="pointer-events-none absolute -right-4 -top-10 font-serif text-[11rem] leading-none text-gold/10 md:text-[14rem]">
+        史
+      </span>
+
+      <div className="relative flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold tracking-[0.3em] text-gold">이야기</p>
+          <h2 id="aragil-history" className="font-serif text-2xl font-bold text-meok md:text-3xl">
+            양조장의 시간
+          </h2>
+          <p className="h-px w-12 bg-gold" aria-hidden="true" />
+        </div>
+        {span && <p className="font-serif text-sm tracking-widest text-muted">{span}</p>}
       </div>
-      <div className="space-y-6">
-        <ol className="space-y-5 border-l border-gold/50 pl-6">
-          {company.history.map((line) => (
-            <li key={line} className="relative font-serif leading-relaxed text-hanji/90">
-              <span aria-hidden="true" className="absolute -left-[29px] top-2 h-2 w-2 rounded-full bg-gold" />
-              {line}
-            </li>
-          ))}
-        </ol>
-        <p className="text-xs text-hanji/60">
-          {company.confirm} (출처: {company.source})
-        </p>
-      </div>
+
+      <ol className="relative mt-10 grid gap-8 border-l border-gold/40 pl-6 md:grid-cols-3 md:gap-10 md:border-l-0 md:border-t md:pl-0 md:pt-0">
+        {steps.map(({ line, mark }, i) => (
+          <li key={line} className="relative md:pt-8">
+            {/* 연표 위의 점. 마지막(지금)은 금빛으로 채워 "여기까지 왔다"를 보입니다 */}
+            <span
+              aria-hidden="true"
+              className={`absolute -left-[31px] top-1.5 h-3 w-3 rotate-45 border border-gold md:-top-[6.5px] md:left-0 ${
+                i === steps.length - 1 ? "bg-gold" : "bg-hanji"
+              }`}
+            />
+            <p className="font-serif text-3xl font-bold leading-none text-gold md:text-4xl">{mark}</p>
+            <p className="mt-3 font-serif leading-relaxed text-meok">{line}</p>
+          </li>
+        ))}
+      </ol>
+
+      <p className="relative mt-10 border-t border-gold/20 pt-4 text-xs text-muted">
+        {company.confirm} (출처: {company.source})
+      </p>
     </section>
   );
 }
@@ -191,7 +250,9 @@ function Seal({ char, tone }: { char: string; tone: Tone }) {
   return (
     <span
       aria-hidden="true"
-      className={`relative flex h-14 w-14 items-center justify-center rounded-md font-serif text-2xl font-bold shadow-sm ${tone.bg} ${tone.text}`}
+      className={`relative flex h-14 w-14 items-center justify-center rounded-md font-serif text-2xl font-bold shadow-sm ${tone.bg} ${tone.text} ${
+        tone.night ? "ring-1 ring-gold" : ""
+      }`}
     >
       {char}
     </span>
@@ -199,13 +260,14 @@ function Seal({ char, tone }: { char: string; tone: Tone }) {
 }
 
 /** 아직 넣지 않은 내용 자리. 글 대신 옅은 줄을 깔아 "곧 채워질 자리"로 보이게 합니다. */
-function Coming({ label }: { label: string }) {
+function Coming({ label, dark = false }: { label: string; dark?: boolean }) {
+  const bar = dark ? "bg-hanji/15" : "bg-line";
   return (
     <div className="space-y-2">
-      <p className="font-serif text-sm text-muted">{label}</p>
+      <p className={`font-serif text-sm ${dark ? "text-hanji/70" : "text-muted"}`}>{label}</p>
       <div aria-hidden="true" className="space-y-1.5">
-        <p className="h-1.5 w-full rounded-pill bg-line" />
-        <p className="h-1.5 w-3/4 rounded-pill bg-line" />
+        <p className={`h-1.5 w-full rounded-pill ${bar}`} />
+        <p className={`h-1.5 w-3/4 rounded-pill ${bar}`} />
       </div>
       <p className="text-xs font-semibold tracking-widest text-gold">곧 소개합니다</p>
     </div>

@@ -1,15 +1,19 @@
 // 제주 술 · 특산품 도감(탐라아라길) 화면들의 계산. 화면 없이 테스트할 수 있게 순수 함수로 뺐습니다.
 import type { LocalCompany, LocalDrink, LocalProduct, LocalShop } from "./types";
 
-/** 술 한 가지의 색. bg 는 도장 · 띠 바탕, text 는 그 위 글자, accent 는 한지 위에 쓰는 글자 · 무늬 색입니다. */
-export type Tone = { bg: string; text: string; accent: string };
+/**
+ * 술 한 가지의 색. bg 는 도장 · 띠 바탕, text 는 그 위 글자, accent 는 카드 위에 쓰는 글자 · 무늬 색입니다.
+ * night 면 카드를 먹색 바탕으로 칠합니다 — 흰 꽃(메밀꽃)은 한지 위에서 보이지 않아, 달밤의 메밀밭처럼 어둠 위에 띄웁니다.
+ */
+export type Tone = { bg: string; text: string; accent: string; night?: boolean };
 
 // Tailwind 는 소스에 통째로 적힌 클래스만 만들어 줍니다. 그래서 "bg-" + 이름 처럼 이어 붙이지 않고 전부 적어 둡니다.
 // 꽃술은 서버가 주는 차례(동백 → 유채 → 메밀꽃)대로 색을 입힙니다.
 export const FLOWER_TONES: Tone[] = [
   { bg: "bg-dongbaek", text: "text-white", accent: "text-dongbaek" },
   { bg: "bg-yuchae", text: "text-meok", accent: "text-yuchae" },
-  { bg: "bg-memil", text: "text-white", accent: "text-memil" },
+  // 메밀꽃은 흰 꽃입니다. 흰 도장(금빛 테)과 흰 글씨를 먹색 카드 위에 둡니다.
+  { bg: "bg-white", text: "text-meok", accent: "text-white", night: true },
 ];
 
 export const PAIRING_TONES: Tone[] = [
@@ -30,6 +34,16 @@ export function toneAt(tones: Tone[], index: number): Tone {
  */
 export function lineupItems(company: Pick<LocalCompany, "lineup">, keyword: string): string[] {
   return company.lineup.find((group) => group.group.includes(keyword))?.items ?? [];
+}
+
+/**
+ * 양조장 내력 한 줄의 앞머리 표시. 줄 맨 앞의 연 · 월을 큰 글씨로 따로 보이려고 뽑습니다.
+ * ("2017년부터 …" → "2017", "2026년 4월, …" → "2026.4") 연도가 없는 줄은 오늘의 일이라 "지금"입니다.
+ */
+export function historyMark(line: string): string {
+  const found = line.trim().match(/^(\d{4})년(?:\s*(\d{1,2})월)?/);
+  if (!found) return "지금";
+  return found[2] ? `${found[1]}.${found[2]}` : found[1];
 }
 
 /** 도장에 새길 첫 글자. ("동백꽃" → "동") 앞뒤 빈칸은 무시합니다. */
