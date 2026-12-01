@@ -532,4 +532,4 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 주소 | 처음 나눠 준 `/topics/local/brand` 가 탐라아라길 화면(`/dogam/aragil`) 대신 도감 홈(`/dogam`)으로 넘어가게 `next.config.ts` 의 redirects 한 줄을 바꿈. 다른 예전 주소(`/topics/local/season` 등)는 그대로 |
 | 자동 테스트 | ✅ 웹 vitest 169건, tsc · eslint · next build 통과 |
 | 로컬 화면 — 웹 | ✅ `localhost:3000/topics/local/brand` → `/dogam`(탭 제목 "제주 술 · 특산품 도감 — 제주의 계절을, 한 잔에."), `/topics/local/drinks` → `/dogam/drinks` 그대로 |
-| ⏳ 확인 못 한 것 | 배포 주소(푸시 뒤 Vercel 에서 Production 으로 다시 올려야 바뀜) |
+| 배포 주소 | ✅ 웹 프로젝트에서 `ce50916` 을 Production 으로 올림 → `jeju-hanbakwi-sand.vercel.app/topics/local/brand` 가 `/dogam`(도감 홈 첫 화면)으로 넘어감 |
