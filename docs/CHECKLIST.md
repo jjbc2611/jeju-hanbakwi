@@ -543,3 +543,13 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 자동 테스트 | ✅ 웹 vitest 169건(`isDogamPath("/")` 확인 한 줄 추가), tsc · eslint · next build 통과 |
 | 로컬 화면 — 웹 | ✅ `localhost:3000/` 에 탭 제목 "제주 술 · 특산품 도감 — 제주의 계절을, 한 잔에.", 도감 머리(主 · 壹 · 貳 · 參), 첫 화면 숫자 요약(술 6 · 제철 16 · 양조장 6), 휴대폰 폭에서 확인 |
 | 배포 주소 | ✅ 웹 프로젝트에서 `3c2a2cc` 를 Production 으로 올림 → `jeju-hanbakwi-sand.vercel.app/` 에 도감 홈(탭 제목, 첫 화면 숫자 요약 6 · 16 · 6, 主 탐라아라길 구역) |
+
+## 배포한 서버를 진짜 Supabase 에 연결 (2026-12-01)
+
+| 무엇 | 내용 |
+|---|---|
+| DB | Supabase 프로젝트 `myjeju2` 의 SQL Editor 에서 마이그레이션 001~005 를 실행하고, 로컬 Docker DB 의 자료(`pg_dump --data-only`)를 넣음 — `spots` 68 · `local_flowers` 9 · `local_drinks` 6 · `local_products` 16 · `local_shops` 6 · `local_breweries` 6. public 의 모든 표 RLS 켜짐. 로컬의 로그인 기록(`profiles`)은 가짜 계정이라 옮기지 않음 |
+| 서버 설정 | Vercel `jeju-hanbakwi-api` 에 `SUPABASE_URL`(Config) · `SUPABASE_SERVICE_ROLE_KEY`(Secret, 사용자가 직접 입력) — Production. 키 값은 저장소 · 문서 · 채팅에 남기지 않음 |
+| 배포 | 서버 `87767e7` 을 Production 으로 다시 올림(환경 변수 반영). 웹은 `3c2a2cc` Production 그대로(코드 같음) |
+| 배포 주소 | ✅ `jeju-hanbakwi-api-ten.vercel.app/status` → `database: ok`, `spots: 68`. Supabase 에서 오메기술 이름을 잠깐 바꾸면 `/topics/local` 응답이 바로 바뀜(되돌려 둠) → 파일이 아니라 DB 에서 읽음. 웹 주소의 CORS 허용 확인. `jeju-hanbakwi-sand.vercel.app/` 도감 홈(숫자 요약 6 · 16 · 6), `/dogam/drinks` 술 6가지가 DB 자료로 나옴 |
+| ⏳ 확인 못 한 것 | 구글 로그인(웹에 `NEXT_PUBLIC_SUPABASE_*` 를 넣지 않음 — 도감 화면에는 로그인이 없음). 로컬 서버는 그대로 로컬 Docker DB 를 씀 |
