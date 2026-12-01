@@ -87,7 +87,8 @@ export function filterDrinks<T extends Pick<LocalDrink, "kind">>(drinks: T[], ki
 
 /** 도감 홈페이지(/dogam 과 그 아래)의 주소인지. 이 주소에서는 제주 한 바퀴의 머리 · 아래 탭을 그리지 않습니다. */
 export function isDogamPath(pathname: string | null): boolean {
-  return pathname === "/dogam" || (pathname ?? "").startsWith("/dogam/");
+  // 루트(/)도 도감 홈입니다 — next.config.ts 의 rewrites 가 / 에 /dogam 화면을 보여 줍니다.
+  return pathname === "/" || pathname === "/dogam" || (pathname ?? "").startsWith("/dogam/");
 }
 
 /** 메뉴의 href 가 지금 주소에 해당하는지. 아래 주소(/dogam/season/…)도 그 메뉴로 봅니다. */

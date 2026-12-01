@@ -127,6 +127,7 @@ describe("bloomFirst", () => {
 
 describe("isDogamPath · isCurrent", () => {
   it("도감 홈페이지와 그 아래 주소만 — 이름이 비슷한 다른 주소는 아님", () => {
+    expect(isDogamPath("/")).toBe(true);
     expect(isDogamPath("/dogam")).toBe(true);
     expect(isDogamPath("/dogam/drinks")).toBe(true);
     expect(isDogamPath("/dogamx")).toBe(false);

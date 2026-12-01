@@ -12,7 +12,7 @@ export function DogamHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-gold/30 bg-hanji/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 md:flex-row md:items-center md:justify-between md:py-4">
-        <Link href="/dogam" className="group flex items-center gap-3" aria-label={`${DOGAM.name} 처음으로`}>
+        <Link href="/" className="group flex items-center gap-3" aria-label={`${DOGAM.name} 처음으로`}>
           <span
             aria-hidden="true"
             className="flex h-10 w-10 items-center justify-center rounded-md bg-meok font-serif text-xl text-gold shadow-sm transition-transform group-hover:-rotate-6"

@@ -533,3 +533,13 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 자동 테스트 | ✅ 웹 vitest 169건, tsc · eslint · next build 통과 |
 | 로컬 화면 — 웹 | ✅ `localhost:3000/topics/local/brand` → `/dogam`(탭 제목 "제주 술 · 특산품 도감 — 제주의 계절을, 한 잔에."), `/topics/local/drinks` → `/dogam/drinks` 그대로 |
 | 배포 주소 | ✅ 웹 프로젝트에서 `ce50916` 을 Production 으로 올림 → `jeju-hanbakwi-sand.vercel.app/topics/local/brand` 가 `/dogam`(도감 홈 첫 화면)으로 넘어감 |
+
+## 사이트 첫 화면(/)을 도감 홈으로 (2026-12-01)
+
+| 무엇 | 내용 |
+|---|---|
+| 주소 | `next.config.ts` 의 rewrites(beforeFiles)로 `/` 에 `/dogam` 화면을 보여 줌(주소창은 `/` 그대로). 예전 제주 한 바퀴 홈(`app/page.tsx`)은 더 보이지 않음. `/dogam` 주소도 그대로 열림 |
+| 겉 | `isDogamPath("/")` 를 참으로 — `/` 에서도 제주 한 바퀴 머리 · 아래 탭 없이 도감 머리 · 바닥글만. 도감 머리의 로고는 `/` 로 |
+| 자동 테스트 | ✅ 웹 vitest 169건(`isDogamPath("/")` 확인 한 줄 추가), tsc · eslint · next build 통과 |
+| 로컬 화면 — 웹 | ✅ `localhost:3000/` 에 탭 제목 "제주 술 · 특산품 도감 — 제주의 계절을, 한 잔에.", 도감 머리(主 · 壹 · 貳 · 參), 첫 화면 숫자 요약(술 6 · 제철 16 · 양조장 6), 휴대폰 폭에서 확인 |
+| ⏳ 확인 못 한 것 | 배포 주소(푸시 뒤 Vercel 에서 Production 으로 올려야 바뀜) |
