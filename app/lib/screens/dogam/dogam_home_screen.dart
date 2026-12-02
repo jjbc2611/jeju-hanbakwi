@@ -246,9 +246,7 @@ class _ThisMonth extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        _MiniGrid(
           children: [
             for (final p in products)
               _MiniCard(
@@ -267,17 +265,40 @@ class _ThisMonth extends StatelessWidget {
   }
 }
 
+/// 작은 카드를 한 줄에 셋씩, 화면 폭을 고르게 나눠 놓습니다(오른쪽에 빈자리가 남지 않게).
+class _MiniGrid extends StatelessWidget {
+  const _MiniGrid({required this.children});
+  final List<_MiniCard> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = (box.maxWidth - 16) / 3;
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final c in children) _MiniCard(onTap: c.onTap, center: c.center, width: w, children: c.children),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// 작은 카드(제철 특산품 · 술). 누르면 그 장으로 갑니다.
 class _MiniCard extends StatelessWidget {
-  const _MiniCard({required this.children, required this.onTap, this.center = false});
+  const _MiniCard({required this.children, required this.onTap, this.center = false, this.width = 108});
   final List<Widget> children;
   final VoidCallback onTap;
   final bool center;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 108,
+      width: width,
       child: Material(
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
@@ -316,9 +337,7 @@ class _Drinks extends StatelessWidget {
           line: '섬의 곡식과 열매가 술이 되기까지 · ${drinkKinds(guide.drinks).length}갈래',
         ),
         const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        _MiniGrid(
           children: [
             for (final d in guide.drinks)
               _MiniCard(

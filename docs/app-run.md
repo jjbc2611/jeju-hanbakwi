@@ -209,6 +209,9 @@ npm run dev
 | 에뮬레이터 창은 있는데 `flutter devices` · `adb devices` 에 없음 | 에뮬레이터가 멈췄거나 adb 가 놓침 | `adb kill-server` → `adb start-server`, 그래도 없으면 에뮬레이터를 끄고 방법 C 로 다시 |
 | 가상화(Hypervisor) 오류로 에뮬레이터가 안 켜짐 | BIOS 가상화 꺼짐 / Windows 하이퍼바이저 플랫폼 꺼짐 | 3-2 아래 안내대로 켜고 재부팅 |
 | 첫 `flutter run` 이 `Gradle` 에서 오래 멈춤 | 처음에 필요한 파일을 받는 중 | 5분 정도 기다립니다. 회사 · 학교망에서 막히면 다른 네트워크 |
+| `Unsupported class file major version 69` 처럼 Gradle 이 Java 버전을 못 읽음 | Android Studio 에 든 Java(jbr)가 너무 새것(25)임 | JDK 21 을 받아 두고 한 번만 `flutter config --jdk-dir="<JDK 21 폴더>"` → 터미널 새로 열기 |
+| `Gradle ... lower than Flutter's minimum` 또는 AGP 오류 | 옛 Flutter 템플릿의 Gradle · AGP 버전 | 최신 `my-jeju` 를 받습니다(Gradle 9.5 · AGP 9.3.1 · Kotlin 2.4.20 · Java 17 로 맞춰 둠) |
+| `NDK ... did not have a source.properties` / NDK 설치 실패 | 빌드가 NDK 를 받다가 실패 | `& "$env:LOCALAPPDATA\Android\Sdk\cmdline-tools\latest\bin\android.exe" sdk install ndk/28.2.13676358` 로 직접 설치 |
 | `Android license status unknown` | 라이선스 동의 안 함 / Command-line Tools 없음 | 3-1 의 SDK Tools 체크 → `flutter doctor --android-licenses` |
 | 에뮬레이터에 "Chrome isn't responding" | 에뮬레이터 속 크롬이 느림 | Wait, 또는 `adb shell am force-stop com.android.chrome` |
 | 폴더가 한글 경로 | 빌드 도구가 경로를 못 읽음 | `C:\work\jeju-hanbakwi` 처럼 영문 경로로 옮깁니다 |
