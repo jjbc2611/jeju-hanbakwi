@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/screens/home_shell.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/format.dart';
 import 'package:jeju_hanbakwi/models/usage.dart';
@@ -137,7 +138,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      JejuApp(api: PlanApi(), auth: AuthService.disabled()),
+      JejuApp(api: PlanApi(), auth: AuthService.disabled(), home: const HomeShell()),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('AI 플래너').last);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/screens/home_shell.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/controllers/planner_controller.dart';
 import 'package:jeju_hanbakwi/models/itinerary.dart';
@@ -37,7 +38,7 @@ void main() {
     tester.view.physicalSize = const Size(400, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled()));
+    await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled(), home: const HomeShell()));
     await tester.pumpAndSettle();
     await tester.tap(find.text('AI 플래너').last);
     await tester.pumpAndSettle();

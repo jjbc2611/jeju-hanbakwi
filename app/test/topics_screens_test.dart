@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/screens/home_shell.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/topic.dart';
 
@@ -13,7 +14,7 @@ Future<void> openTopicsTab(WidgetTester tester, FakeApi api) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   _ignoreMapAttributionOverflow();
-  await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled()));
+  await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled(), home: const HomeShell()));
   await tester.pumpAndSettle();
   await tester.tap(find.text('기업 주제'));
   await tester.pumpAndSettle();
@@ -174,6 +175,27 @@ void main() {
       await tester.ensureVisible(finder.first); // 화면 끝에 걸쳐 있으면 누르기가 빗나가므로 마저 보이게 합니다
       await tester.pumpAndSettle();
     }
+
+    testWidgets('앱을 켜면 도감 홈이 바로 나온다 — 아래 탭 · 뒤로 단추 없이 (웹의 첫 주소와 같게)', (tester) async {
+      tester.view.physicalSize = const Size(400, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(JejuApp(api: FakeApi(), auth: AuthService.disabled()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('제주 술 · 특산품 도감'), findsOneWidget);
+      expect(find.text(heroTitle, findRichText: true), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(BackButton), findsNothing);
+      expect(find.text('기업이 낸 조건'), findsNothing); // 웹 도감 홈처럼 조건 묶음 없음
+
+      // 메뉴로 장에 들어갔다가 뒤로 오면 다시 도감 홈
+      await openPage(tester, '04  경험하기');
+      expect(find.byType(BackButton), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text(heroTitle, findRichText: true), findsOneWidget);
+    });
 
     testWidgets('홈: 첫 화면 · 학습용 안내 · 01 ~ 06 의 장이 차례로 보인다', (tester) async {
       await openTopicsTab(tester, FakeApi());

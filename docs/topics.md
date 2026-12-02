@@ -114,7 +114,7 @@
 | 서버 — 테스트 | `api/tests/test_topics.py` |
 | 웹 — 화면 | `web/src/app/topics/`(목록) · `coast/` · `global/` · 도감 `web/src/app/dogam/`(홈 · `aragil/` · `season/` · `drinks/` · `breweries/`) · 머리 · 바닥글 `components/local/DogamHeader.tsx` · `DogamFooter.tsx` · 부품 `web/src/components/local/` · 계산 `web/src/lib/aragil.ts` · `jejuMap.ts` · `localIcons.ts` |
 | 웹 — 계산 · 테스트 | `web/src/lib/topics.ts` · `topics.test.ts` |
-| 앱 — 화면 | `app/lib/screens/topics/`(목록 · 트윈쉽스 · 함께공) · 도감 `app/lib/screens/dogam/`(홈 · 탐라아라길 · 알기 · 찾기 · 경험하기 · 즐기기 · 취향 찾기, 부품 `dogam_parts.dart` · 그림 지도 `jeju_map_view.dart` · 그림 `jeju_scenes.dart`) |
+| 앱 — 화면 | `app/lib/screens/topics/`(목록 · 트윈쉽스 · 함께공) · 도감 `app/lib/screens/dogam/`(홈 · 탐라아라길 · 알기 · 찾기 · 경험하기 · 즐기기 · 취향 찾기, 부품 `dogam_parts.dart` · 그림 지도 `jeju_map_view.dart` · 그림 `jeju_scenes.dart`). 웹이 첫 주소(/)에서 도감을 보여 주듯 **앱도 켜면 도감 홈이 바로 나옵니다**(`app/lib/app.dart` 의 `home`). 강사 샘플의 아래 탭 화면(`home_shell.dart`)은 코드와 테스트로만 남아 있습니다 |
 | 앱 — 상태 | `app/lib/controllers/topics_controllers.dart` · 도감 `dogam_controllers.dart` |
 | 앱 — 계산 | `app/lib/topics.dart` · 도감 `dogam.dart` · `dogam_match.dart` · `jeju_map.dart` · 그림 고르기 `dogam_icons.dart` (테스트 `test/dogam_test.dart`) |
 

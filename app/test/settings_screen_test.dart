@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/screens/home_shell.dart';
 import 'package:jeju_hanbakwi/auth/ai_key_store.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 
@@ -25,7 +26,7 @@ Future<AiKeyStore> pumpSettings(WidgetTester tester, KeyApi api, FakeVault vault
   addTearDown(tester.view.reset);
   final store = AiKeyStore(vault);
   await store.load();
-  await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled(), aiKey: store));
+  await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled(), aiKey: store, home: const HomeShell()));
   await tester.pumpAndSettle();
   await tester.tap(find.text('AI 플래너').last);
   await tester.pumpAndSettle();
