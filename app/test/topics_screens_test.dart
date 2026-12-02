@@ -271,7 +271,7 @@ void main() {
       expect(find.text('고소리술'), findsOneWidget);
     });
 
-    testWidgets('04 경험하기: 목록을 누르면 펼쳐지고, 시 단추로 거른다', (tester) async {
+    testWidgets('04 경험하기: 목록을 누르면 펼쳐지고, 술 종류 단추로 거른다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
       await openPage(tester, '04  경험하기');
@@ -282,10 +282,12 @@ void main() {
       await scrollTo(tester, find.text('대략의 위치 보기'));
       expect(find.text('서귀포시 · 표선 · 표선면 성읍리'), findsOneWidget);
 
-      await scrollTo(tester, find.text('제주 전체'));
-      await tester.tap(find.text('서귀포시').first);
+      await scrollTo(tester, find.text('술 종류로 보기'));
+      expect(find.text('전체'), findsOneWidget);
+      await tester.tap(find.text('오메기술').first);
       await tester.pumpAndSettle();
-      expect(find.text('제주샘주'), findsNothing); // 제주시 목록이 빠짐
+      expect(find.text('제주샘주'), findsWidgets); // 오메기술을 빚는 곳은 남고
+      expect(find.text('성읍 양조장'), findsNothing); // 고소리술만 빚는 곳은 빠짐
     });
 
     testWidgets('05 즐기기: 술 단추로 고르면 어울리지 않는 곳은 흐려진다', (tester) async {

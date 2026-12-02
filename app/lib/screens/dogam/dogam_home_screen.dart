@@ -16,6 +16,7 @@ import '../../theme.dart';
 import '../topics/topic_brief.dart';
 import 'dogam_nav.dart';
 import 'dogam_parts.dart';
+import 'brewery_mark.dart';
 import 'jeju_map_view.dart';
 import 'jeju_scenes.dart';
 
@@ -379,6 +380,7 @@ class _Breweries extends StatelessWidget {
         const SizedBox(height: 12),
         JejuMapView(
           points: [for (final b in guide.breweries) MapPoint(id: b.id, name: b.name, lat: b.lat, lng: b.lng)],
+          marker: MapMarker.brewery,
           onPick: (_) => openDogamPage(context, DogamPageId.breweries),
           label: '양조장 지도',
         ),
@@ -389,7 +391,8 @@ class _Breweries extends StatelessWidget {
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: DogamColors.gold.withValues(alpha: 0.2)))),
             child: Row(
               children: [
-                const SulMark(),
+                // 지도 표시와 같은 양조 설비 그림
+                const BreweryMark(size: 36),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),

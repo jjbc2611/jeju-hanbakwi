@@ -22,6 +22,7 @@ class DogamColors {
   static const yuchae = Color(0xFFD9A521); // 유채 노란빛
   static const memil = Color(0xFF7D7299); // 막걸리 · 나물 그림의 색(메밀꽃 꽃술은 흰빛으로 따로 칠합니다)
   static const bada = Color(0xFF1F4E6B); // 깊은 바다빛
+  static const bam = Color(0xFF6B5130); // 밤빛(짙은 갈색): 그림 지도의 지역 · 섬 이름 — 금빛 선 · 술 그림과 같은 계열
   static const goldLine = Color(0x66A8834A); // 금빛 선(40%): 장 머리 밑줄 · 단추 테
   static const goldFaint = Color(0x4DA8834A); // 옅은 금빛 선(30%): 카드 테 · 구분선
 }

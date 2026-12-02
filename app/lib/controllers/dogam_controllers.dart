@@ -65,14 +65,15 @@ class DrinksController extends LocalController {
 class BreweriesController extends LocalController {
   BreweriesController({required super.api});
 
-  static const cities = ['제주시', '서귀포시'];
+  static const cities = ['제주시', '서귀포시']; // 목록을 나누는 차례
 
-  String city = ''; // "" 이면 제주 전체
+  String drink = ''; // "" 이면 모든 술 — 고른 술을 빚는 양조장만 남깁니다
   String? picked;
 
   List<Brewery> get breweries => data?.breweries ?? const [];
+  List<DrinkFilter> get filters => drinkFilters(breweries, data?.drinks ?? const []);
   Brewery? get pickedBrewery => _find(picked);
-  bool inCity(Brewery b) => city.isEmpty || b.area == city;
+  bool makes(Brewery b) => makesDrink(b, drink);
 
   Brewery? _find(String? id) {
     for (final b in breweries) {
@@ -81,8 +82,11 @@ class BreweriesController extends LocalController {
     return null;
   }
 
-  void setCity(String value) {
-    city = value;
+  /// 술을 고릅니다. 펼쳐 둔 양조장이 그 술을 빚지 않으면 목록에서 빠지므로 펼침도 함께 풉니다.
+  void setDrink(String value) {
+    drink = value;
+    final b = pickedBrewery;
+    if (b != null && !makes(b)) picked = null;
     notifyListeners();
   }
 

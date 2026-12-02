@@ -1,15 +1,18 @@
 // 04 경험하기 — 양조장 찾아가기(웹의 /dogam/breweries).
-// 섬을 열두 지역으로 나눈 그림 지도 위에 양조장을 술 모양 표시 하나로 올렸습니다.
-// 시 단추로 거르고, 표시나 목록을 누르면 그 양조장이 짧게 펼쳐지며 지도에 그 지역이 금빛으로 칠해집니다.
+// 섬을 열세 지역으로 나눈 그림 지도 위에 양조장을 양조 설비 그림으로 올렸습니다.
+// 지도 밑 "술 종류로 보기" 단추로 고르면, 그 술을 빚지 않는 양조장은 지도에서 흐려지고 목록에서 빠집니다.
+// 아래 목록은 제주시 · 서귀포시로 나누고, 양조장마다 빚는 술을 짧은 꼬리표(그림 · 이름 · 종류)로 적습니다.
 
 import 'package:flutter/material.dart';
 
 import '../../brand.dart';
 import '../../controllers/dogam_controllers.dart';
 import '../../dogam.dart';
+import '../../dogam_icons.dart';
 import '../../jeju_map.dart';
 import '../../models/local_guide.dart';
 import '../../theme.dart';
+import 'brewery_mark.dart';
 import 'dogam_parts.dart';
 import 'jeju_map_view.dart';
 
@@ -37,37 +40,130 @@ class BreweriesScreen extends StatelessWidget {
           Gutter(top: 16, child: DogamNotice(g.notice)),
           Gutter(
             top: 16,
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final city in ['', ...BreweriesController.cities])
-                  PillButton(label: city.isEmpty ? '제주 전체' : city, selected: c.city == city, onTap: () => c.setCity(city)),
-              ],
-            ),
-          ),
-          Gutter(
-            top: 16,
             child: JejuMapView(
               points: [for (final b in c.breweries) MapPoint(id: b.id, name: b.name, lat: b.lat, lng: b.lng)],
+              marker: MapMarker.brewery,
               selected: c.picked,
-              dimmed: (id) => !c.inCity(c.breweries.firstWhere((b) => b.id == id)),
+              dimmed: (id) => !c.makes(c.breweries.firstWhere((b) => b.id == id)),
               onPick: c.pick,
               highlight: chosen == null ? null : [regionOf(chosen.town, chosen.area)],
               label: '양조장 지도',
             ),
           ),
           if (chosen != null) Gutter(top: 12, child: _Detail(brewery: chosen)),
+          const Gutter(
+            top: 20,
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.end,
+              spacing: 10,
+              runSpacing: 2,
+              children: [
+                Text('술 종류로 보기', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                Text('고른 술을 빚는 양조장만 지도와 목록에 남습니다', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              ],
+            ),
+          ),
+          Gutter(
+            top: 10,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _DrinkChip(label: '전체', count: c.breweries.length, selected: c.drink.isEmpty, onTap: () => c.setDrink('')),
+                for (final f in c.filters)
+                  _DrinkChip(
+                    label: f.label,
+                    icon: f.icon,
+                    count: f.count,
+                    selected: c.drink == f.name,
+                    onTap: () => c.setDrink(f.name),
+                  ),
+              ],
+            ),
+          ),
           for (final city in BreweriesController.cities)
-            if (c.city.isEmpty || c.city == city) ...[
-              Gutter(top: 24, child: _CityHead(city: city, count: c.breweries.where((b) => b.area == city).length)),
-              for (final b in c.breweries.where((b) => b.area == city))
-                Gutter(top: 8, child: _BreweryRow(brewery: b, here: b.id == c.picked, onTap: () => c.pick(b.id))),
+            // 술을 고른 뒤 그 시에 남는 양조장이 없으면 시 제목째 숨깁니다
+            if (c.drink.isEmpty || c.breweries.any((b) => b.area == city && c.makes(b))) ...[
+              Gutter(
+                top: 24,
+                child: _CityHead(city: city, count: c.breweries.where((b) => b.area == city && c.makes(b)).length),
+              ),
+              for (final b in c.breweries.where((b) => b.area == city && c.makes(b)))
+                Gutter(
+                  top: 8,
+                  child: _BreweryRow(
+                    brewery: b,
+                    drinks: g.drinks,
+                    chosen: c.drink,
+                    here: b.id == c.picked,
+                    onTap: () => c.pick(b.id),
+                  ),
+                ),
               if (!c.breweries.any((b) => b.area == city))
                 const Gutter(top: 8, child: Text('아직 소개한 양조장이 없어요.', style: TextStyle(color: AppColors.muted))),
             ],
         ];
       },
+    );
+  }
+}
+
+/// 술 종류 단추 — 술 그림(그 술 색) · 짧은 이름 · 빚는 양조장 수.
+class _DrinkChip extends StatelessWidget {
+  const _DrinkChip({required this.label, required this.count, required this.selected, required this.onTap, this.icon});
+  final String label;
+  final String? icon;
+  final int count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final entry = icon == null ? null : drinkIcon(icon!);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? DogamColors.meok : DogamColors.hanji,
+        shape: StadiumBorder(side: BorderSide(color: selected ? DogamColors.meok : DogamColors.goldLine)),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(entry == null ? 14 : 5, 5, 14, 5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (entry != null) ...[
+                  _DrinkDot(entry: entry, size: 26),
+                  const SizedBox(width: 6),
+                ],
+                Text(label,
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: selected ? DogamColors.hanji : DogamColors.meok)),
+                const SizedBox(width: 6),
+                Text('$count', style: TextStyle(fontSize: 12, color: selected ? DogamColors.hanji.withValues(alpha: 0.8) : AppColors.muted)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 술 그림 동그라미(흰색 위에 그 술의 옅은 바탕 + 진한 그림).
+class _DrinkDot extends StatelessWidget {
+  const _DrinkDot({required this.entry, required this.size});
+  final IconEntry entry;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: Color.alphaBlend(entry.tone.soft, Colors.white), shape: BoxShape.circle),
+      child: Icon(entry.icon, size: size * 0.55, color: entry.tone.ink),
     );
   }
 }
@@ -94,14 +190,43 @@ class _CityHead extends StatelessWidget {
   }
 }
 
+/// 양조장 한 줄: 그림 · 이름 · 마을과 지역, 그리고 빚는 술 꼬리표(넓으면 오른쪽, 폰처럼 좁으면 아래 줄 오른쪽).
 class _BreweryRow extends StatelessWidget {
-  const _BreweryRow({required this.brewery, required this.here, required this.onTap});
+  const _BreweryRow({required this.brewery, required this.drinks, required this.chosen, required this.here, required this.onTap});
   final Brewery brewery;
+  final List<LocalDrink> drinks;
+  final String chosen;
   final bool here;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final who = Row(
+      children: [
+        const BreweryMark(size: 44),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(brewery.name,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: here ? DogamColors.hanji : DogamColors.meok)),
+              Text('${brewery.town} · ${regionOf(brewery.town, brewery.area)}',
+                  style: TextStyle(fontSize: 12, color: here ? DogamColors.hanji.withValues(alpha: 0.7) : AppColors.muted)),
+            ],
+          ),
+        ),
+      ],
+    );
+    final tags = Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      alignment: WrapAlignment.end,
+      children: [
+        for (final name in brewery.drinks) _DrinkTag(name: name, drink: _drink(name), lit: chosen == name),
+      ],
+    );
     return Semantics(
       button: true,
       selected: here,
@@ -116,32 +241,55 @@ class _BreweryRow extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                SulMark(inverted: here),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(brewery.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontWeight: FontWeight.w700, color: here ? DogamColors.hanji : DogamColors.meok)),
-                      Text(brewery.town,
-                          style: TextStyle(
-                              fontSize: 12, color: here ? DogamColors.hanji.withValues(alpha: 0.7) : AppColors.muted)),
-                    ],
-                  ),
-                ),
-                Tag(
-                  regionOf(brewery.town, brewery.area),
-                  bg: DogamColors.gold.withValues(alpha: here ? 0.3 : 0.15),
-                  fg: here ? DogamColors.hanji : DogamColors.gold,
-                ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, box) => box.maxWidth >= 560
+                  ? Row(children: [Expanded(child: who), const SizedBox(width: 12), tags])
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [who, const SizedBox(height: 10), Align(alignment: Alignment.centerRight, child: tags)],
+                    ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  LocalDrink? _drink(String name) {
+    for (final d in drinks) {
+      if (d.name == name) return d;
+    }
+    return null;
+  }
+}
+
+/// 빚는 술 꼬리표 — 술 그림 · 짧은 이름 · 종류 한 낱말. 도감에 없는 술이면 이름만. 고른 술은 금빛 테두리.
+class _DrinkTag extends StatelessWidget {
+  const _DrinkTag({required this.name, required this.drink, required this.lit});
+  final String name;
+  final LocalDrink? drink;
+  final bool lit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(4, 4, 12, 4),
+      decoration: BoxDecoration(
+        color: lit ? Colors.white : AppColors.sand,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: lit ? DogamColors.gold : DogamColors.goldFaint),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _DrinkDot(entry: drinkIcon(drink?.icon ?? ''), size: 24),
+          const SizedBox(width: 6),
+          Text(shortDrinkName(name), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+          if (drink != null) ...[
+            const SizedBox(width: 5),
+            Text(kindWord(drink!.kind), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+          ],
+        ],
       ),
     );
   }
@@ -165,7 +313,7 @@ class _Detail extends StatelessWidget {
         children: [
           Row(
             children: [
-              const SulMark(size: 56),
+              const BreweryMark(size: 56),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -182,8 +330,6 @@ class _Detail extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(brewery.note, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, children: [for (final d in brewery.drinks) Tag(d, bg: Colors.white)]),
           const SizedBox(height: 6),
           TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: AppColors.secondary, padding: EdgeInsets.zero),

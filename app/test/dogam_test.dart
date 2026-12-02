@@ -1,12 +1,13 @@
 // 도감의 순수 계산 테스트(lib/dogam.dart · dogam_match.dart · jeju_map.dart · dogam_icons.dart).
 // 웹의 aragil.test.ts · match.test.ts · jejuMap.test.ts · localIcons.test.ts 와 같은 규칙을 확인합니다.
 
-import 'package:flutter/material.dart' show Icons;
+import 'package:flutter/material.dart' show Icons, Offset;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/dogam.dart';
 import 'package:jeju_hanbakwi/dogam_icons.dart';
 import 'package:jeju_hanbakwi/dogam_match.dart';
 import 'package:jeju_hanbakwi/jeju_map.dart';
+import 'package:jeju_hanbakwi/jeju_map_shapes.dart';
 import 'package:jeju_hanbakwi/models/local_guide.dart';
 
 import 'topics_support.dart';
@@ -129,11 +130,26 @@ void main() {
   });
 
   group('그림 지도', () {
-    test('project: 네모의 모서리가 그림의 모서리', () {
-      expect(project(mapWest, mapNorth), Offset.zero);
-      final se = project(mapEast, mapSouth);
-      expect(se.dx, closeTo(mapWidth, 1e-9));
-      expect(se.dy, closeTo(mapHeight, 1e-9));
+    test('project: 동쪽일수록 오른쪽, 북쪽일수록 위 · 우도와 마라도까지 그림 안', () {
+      final jeju = project(126.53, 33.5);
+      expect(project(126.56, 33.25).dy, greaterThan(jeju.dy));
+      expect(project(126.9, 33.4).dx, greaterThan(jeju.dx));
+      for (final p in [project(126.952, 33.505), project(126.267, 33.118), project(126.16, 33.3)]) {
+        expect(p.dx, inInclusiveRange(0, mapWidth));
+        expect(p.dy, inInclusiveRange(0, mapHeight));
+      }
+    });
+
+    test('양조장 여섯 곳이 섬 안, 이름난 곳이 제 지역 칸에', () {
+      const breweries = [(126.357, 33.433), (126.8, 33.387), (126.632, 33.283), (126.258, 33.405), (126.235, 33.389), (126.62, 33.49)];
+      for (final (lng, lat) in breweries) {
+        expect(insideShape(project(lng, lat), islandShape), isTrue, reason: '$lng, $lat');
+      }
+      expect(insideShape(project(126.5, 33.7), islandShape), isFalse);
+      expect(insideShape(project(126.357, 33.433), regionShapes['애월']!), isTrue);
+      expect(insideShape(project(126.632, 33.283), regionShapes['남원']!), isTrue);
+      expect(insideShape(project(126.565, 33.255), regionShapes['서귀포 시내']!), isTrue);
+      expect(insideShape(project(126.42, 33.25), regionShapes['중문']!), isTrue);
     });
 
     test('spreadPoints: 가까운 두 점을 gap 만큼 벌리고, 받은 목록은 그대로', () {
@@ -144,25 +160,70 @@ void main() {
       expect(spreadPoints([Offset.zero, const Offset(200, 0)], 50), [Offset.zero, const Offset(200, 0)]);
     });
 
-    test('regionOf: 읍 · 면 이름 → 지역, 동이면 그 시의 시내', () {
+    test('regionOf: 읍 · 면 이름 → 지역, 중문 쪽 동이면 중문, 그 밖의 동이면 그 시의 시내', () {
       expect(regionOf('애월읍', '제주시'), '애월');
       expect(regionOf('표선면 성읍리', '서귀포시'), '표선');
       expect(regionOf('회천동', '제주시'), '제주 시내');
       expect(regionOf('토평동', '서귀포시'), '서귀포 시내');
+      expect(regionOf('중문동', '서귀포시'), '중문');
+      expect(regionOf('색달동 2864', '서귀포시'), '중문');
       expect(regionOf('우도면', '제주시'), '우도');
     });
 
-    test('지역 열두 곳 · 시 경계 두 곳 · 모양은 닫힌 다각형', () {
-      expect(regions.length, 12);
-      expect(allRegionNames, contains('우도'));
-      expect([for (var i = 0; i < regions.length; i++) if (isCityEdge(i)) regions[i].name], ['구좌', '대정']);
-      for (var i = 0; i < regions.length; i++) {
-        expect(regionPolygon(i).length, greaterThan(10));
+    test('참고 그림처럼 제주시 여섯 · 서귀포시 일곱, 모양 자료가 모두 있음', () {
+      expect(regions.where((r) => r.city == '제주시').length, 6);
+      expect(regions.where((r) => r.city == '서귀포시').length, 7);
+      expect({for (final r in regions) r.name}.length, 13);
+      expect(allRegionNames, containsAll(['우도', '중문']));
+      for (final r in regions) {
+        expect(regionShapes[r.name]!.length, greaterThan(10), reason: r.name);
       }
+      for (final islet in islets) {
+        expect(regions.any((r) => r.name == islet.of), isTrue, reason: islet.name);
+      }
+    });
+
+    test('서버가 "서귀포 시내"라고 하면 중문도 함께 칠한다', () {
+      final on = [for (final r in regions) if (isLit(r, {'서귀포 시내'})) r.name];
+      expect(on, ['서귀포 시내', '중문']);
+    });
+
+    test('지역 이름은 제 칸 안, 글자 상자의 네 귀퉁이까지', () {
+      for (final r in regions) {
+        final w = r.title.length * r.size * 1.15 / 2, h = r.size * 1.05 / 2;
+        for (final c in [Offset(-w, -h), Offset(w, -h), Offset(-w, h), Offset(w, h)]) {
+          expect(insideShape(r.label + c, regionShapes[r.name]!), isTrue, reason: r.name);
+        }
+      }
+    });
+
+    test('한라산 그림은 섬 한가운데, 두 시의 경계를 깔고 앉음', () {
+      expect(insideShape(hallasanAt, islandShape), isTrue);
+      expect(insideShape(hallasanAt - const Offset(0, 18), jejuCityShape), isTrue);
+      expect(insideShape(hallasanAt + const Offset(0, 22), jejuCityShape), isFalse);
     });
   });
 
   group('그림 고르기', () {
+    test('술 종류로 보기: 짧은 이름 · 종류 한 낱말 · 빚는 곳이 있는 술만 · 고른 술을 빚는 양조장만', () {
+      expect(shortDrinkName('제주 수제 맥주'), '수제 맥주');
+      expect(shortDrinkName('오메기술'), '오메기술');
+      expect(kindWord('증류식 소주'), '증류주');
+      expect(kindWord('희석식 소주'), '소주');
+      expect(kindWord('맑은 술(약주)'), '약주');
+      expect(kindWord('과실주'), '과실주');
+
+      Brewery b(List<String> drinks) =>
+          Brewery(id: 'x', name: 'x', area: '제주시', town: '', lat: 0, lng: 0, drinks: drinks, note: '');
+      LocalDrink d(String name, String icon) =>
+          LocalDrink(id: name, name: name, kind: '술', icon: icon, strength: '', story: '', taste: '', pairing: const []);
+      final breweries = [b(['오메기술', '고소리술']), b(['고소리술']), b(['제주 수제 맥주'])];
+      final filters = drinkFilters(breweries, [d('오메기술', 'amphora'), d('고소리술', 'still'), d('제주 막걸리', 'bowl'), d('제주 수제 맥주', 'beer')]);
+      expect([for (final f in filters) '${f.label} ${f.count}'], ['오메기술 1', '고소리술 2', '수제 맥주 1']);
+      expect(breweries.where((x) => makesDrink(x, '고소리술')).length, 2);
+      expect(breweries.where((x) => makesDrink(x, '')).length, 3);
+    });
+
     test('아는 이름은 그 그림, 모르는 이름은 기본 그림', () {
       expect(drinkIcon('still').icon, Icons.local_fire_department);
       expect(drinkIcon('없는그림').label, '술잔');

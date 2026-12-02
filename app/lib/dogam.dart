@@ -123,3 +123,38 @@ List<String> drinksWithTables(List<LocalDrink> drinks, List<LocalRestaurant> pla
       for (final d in drinks)
         if (places.any((r) => r.drinks.contains(d.name))) d.name,
     ];
+
+// ── 양조장 찾아가기의 "술 종류로 보기"(웹의 lib/breweryDrinks.ts 와 같은 규칙) ──
+
+/// 꼬리표 · 단추에 쓰는 짧은 술 이름. "제주 수제 맥주" → "수제 맥주" 처럼 앞의 "제주 "를 뗍니다.
+String shortDrinkName(String name) => name.startsWith('제주 ') ? name.substring(3) : name;
+
+// 술 종류를 한 낱말로 — 표에 없으면 괄호 속 말("맑은 술(약주)" → "약주"), 그것도 없으면 그대로
+const _kindWords = {'증류식 소주': '증류주', '희석식 소주': '소주'};
+
+/// 술 종류(서버의 kind)를 꼬리표에 넣을 한 낱말로.
+String kindWord(String kind) {
+  final word = _kindWords[kind];
+  if (word != null) return word;
+  final inner = RegExp(r'\(([^)]+)\)').firstMatch(kind);
+  return inner?.group(1) ?? kind;
+}
+
+/// 이 양조장이 그 술을 빚는지. 술을 고르지 않았으면(빈 이름) 모두 보입니다.
+bool makesDrink(Brewery brewery, String drink) => drink.isEmpty || brewery.drinks.contains(drink);
+
+/// "술 종류로 보기" 단추 하나: 술 이름 · 짧은 이름 · 그림 이름 · 빚는 양조장 수.
+class DrinkFilter {
+  const DrinkFilter(this.name, this.label, this.icon, this.count);
+  final String name;
+  final String label;
+  final String icon;
+  final int count;
+}
+
+/// 단추 목록 — 술 도감 차례대로, 한 곳이라도 빚는 술만. 눌러서 빈 화면이 나오지 않게 합니다.
+List<DrinkFilter> drinkFilters(List<Brewery> breweries, List<LocalDrink> drinks) => [
+      for (final d in drinks)
+        if (breweries.any((b) => b.drinks.contains(d.name)))
+          DrinkFilter(d.name, shortDrinkName(d.name), d.icon, breweries.where((b) => b.drinks.contains(d.name)).length),
+    ];
