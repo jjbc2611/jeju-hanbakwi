@@ -1,16 +1,19 @@
 "use client";
 
 // 04 경험하기 — 양조장 찾아가기.
-// 섬을 읍 · 면과 시내, 열세 지역으로 나눈 그림 지도 위에 양조장을 올렸습니다. 표시는 그 양조장이 빚는 대표 술의 그림입니다.
-// 시 단추로 거르고, 표시나 목록을 누르면 그 양조장이 짧게 펼쳐지며 지도에 그 지역이 금빛으로 칠해집니다.
-// 아래 목록은 제주시 · 서귀포시로 나누고, 양조장마다 어느 지역(애월 · 표선 …)인지 함께 적습니다.
+// 섬을 읍 · 면과 시내, 열세 지역으로 나눈 그림 지도 위에 양조장을 양조 설비 그림으로 올렸습니다.
+// 지도 밑 "술 종류로 보기" 단추로 고르면, 그 술을 빚지 않는 양조장은 지도에서 흐려지고 목록에서 빠집니다.
+// 표시나 목록을 누르면 그 양조장이 짧게 펼쳐지며 지도에 그 지역이 금빛으로 칠해집니다.
+// 아래 목록은 제주시 · 서귀포시로 나누고, 양조장마다 오른쪽에 빚는 술을 짧은 꼬리표(그림 · 이름 · 종류)로 적습니다.
 import { useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
+import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
-import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
+import { ChapterHead, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
+import { drinkFilters, kindWord, makesDrink, shortDrinkName } from "@/lib/breweryDrinks";
 import { regionOf } from "@/lib/jejuMap";
-import { breweryDrinkIcons, drinkIcon } from "@/lib/localIcons";
+import { drinkIcon } from "@/lib/localIcons";
 import { osmLink } from "@/lib/topics";
 import type { Brewery, LocalDrink, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
@@ -30,22 +33,20 @@ export default function BreweriesPage() {
 }
 
 function Breweries({ guide }: { guide: LocalGuide }) {
-  const [city, setCity] = useState("");
+  const [drink, setDrink] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   const points: MapPoint[] = useMemo(
-    () =>
-      guide.breweries.map((b) => ({
-        id: b.id,
-        name: b.name,
-        lat: b.lat,
-        lng: b.lng,
-        icon: breweryDrinkIcons(b, guide.drinks)[0],
-      })),
-    [guide.breweries, guide.drinks],
+    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng })),
+    [guide.breweries],
   );
-  const inCity = (b: Brewery) => !city || b.area === city;
+  const filters = useMemo(() => drinkFilters(guide.breweries, guide.drinks), [guide.breweries, guide.drinks]);
   const brewery = guide.breweries.find((b) => b.id === picked) ?? null;
   const pick = (id: string) => setPicked(id === picked ? null : id);
+  // 술을 고를 때, 펼쳐 둔 양조장이 그 술을 빚지 않으면 목록에서 빠지므로 펼침도 함께 풉니다
+  const chooseDrink = (name: string) => {
+    setDrink(name);
+    if (brewery && !makesDrink(brewery, name)) setPicked(null);
+  };
 
   if (guide.breweries.length === 0) {
     return <p className="text-sm text-muted">소개할 양조장을 준비하고 있어요.</p>;
@@ -54,116 +55,167 @@ function Breweries({ guide }: { guide: LocalGuide }) {
   return (
     <div className="space-y-6">
       <LocalNotice text={guide.notice} />
-      <div role="group" aria-label="시 고르기" className="flex flex-wrap gap-2">
-        {["", ...CITIES].map((c) => (
-          <button
-            key={c || "all"}
-            type="button"
-            aria-pressed={city === c}
-            onClick={() => setCity(c)}
-            className={`rounded-pill border px-4 py-2 text-sm font-semibold transition-colors ${
-              city === c ? "border-meok bg-meok text-hanji" : "border-gold/40 bg-hanji text-meok hover:border-gold"
-            }`}
-          >
-            {c || "제주 전체"}
-          </button>
-        ))}
-      </div>
 
       <JejuMap
         points={points}
+        marker="brewery"
         selected={picked}
-        dimmed={(id) => !inCity(guide.breweries.find((b) => b.id === id)!)}
+        dimmed={(id) => !makesDrink(guide.breweries.find((b) => b.id === id)!, drink)}
         onPick={pick}
         highlight={brewery ? [regionOf(brewery.town, brewery.area)] : undefined}
+        label="양조장 지도"
       />
 
-      {brewery && <Detail brewery={brewery} drinks={guide.drinks} />}
+      {brewery && <Detail brewery={brewery} />}
 
-      <div className="grid gap-8 md:grid-cols-2">
-        {CITIES.filter((c) => !city || c === city).map((c) => {
-          const list = guide.breweries.filter((b) => b.area === c);
-          return (
-            <section key={c} aria-labelledby={`city-${c}`} className="space-y-3">
-              <h2 id={`city-${c}`} className="flex items-baseline gap-3 border-b border-gold/40 pb-2">
-                <span className="font-serif text-xl font-bold text-meok">{c}</span>
-                <span className="text-xs text-muted">{list.length}곳</span>
-              </h2>
-              {list.length === 0 ? (
-                <p className="text-sm text-muted">아직 소개한 양조장이 없어요.</p>
-              ) : (
-                <ul className="space-y-2">
-                  {list.map((b) => {
-                    const here = b.id === picked;
-                    return (
-                      <li key={b.id}>
-                        <button
-                          type="button"
-                          aria-pressed={here}
-                          onClick={() => pick(b.id)}
-                          className={`flex w-full items-center gap-3 rounded-card border p-3 text-left transition-colors ${
-                            here ? "border-meok bg-meok text-hanji" : "border-gold/30 bg-surface hover:border-gold"
-                          }`}
-                        >
-                          <DrinkBadge icon={breweryDrinkIcons(b, guide.drinks)[0]} size="sm" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate font-serif font-bold">{b.name}</span>
-                            <span className={`block text-xs ${here ? "text-hanji/70" : "text-muted"}`}>{b.town}</span>
-                          </span>
-                          <span
-                            className={`shrink-0 rounded-pill px-2.5 py-0.5 text-[11px] font-semibold ${
-                              here ? "bg-gold/30 text-hanji" : "bg-gold/15 text-gold"
-                            }`}
-                          >
-                            {regionOf(b.town, b.area)}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          );
-        })}
-      </div>
+      <section aria-labelledby="drink-filter" className="space-y-3">
+        <h2 id="drink-filter" className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="font-serif text-lg font-bold text-meok">술 종류로 보기</span>
+          <span className="text-xs text-muted">고른 술을 빚는 양조장만 지도와 목록에 남습니다</span>
+        </h2>
+        <div role="group" aria-label="술 종류 고르기" className="flex flex-wrap gap-2">
+          <FilterChip label="전체" count={guide.breweries.length} on={drink === ""} onClick={() => chooseDrink("")} />
+          {filters.map((f) => (
+            <FilterChip key={f.name} label={f.label} icon={f.icon} count={f.count} on={drink === f.name} onClick={() => chooseDrink(f.name)} />
+          ))}
+        </div>
+      </section>
+
+      {CITIES.map((c) => {
+        const list = guide.breweries.filter((b) => b.area === c && makesDrink(b, drink));
+        // 술을 고른 뒤 그 시에 남는 양조장이 없으면 시 제목째 숨깁니다
+        if (drink && list.length === 0) return null;
+        return (
+          <section key={c} aria-labelledby={`city-${c}`} className="space-y-3">
+            <h2 id={`city-${c}`} className="flex items-baseline gap-3 border-b border-gold/40 pb-2">
+              <span className="font-serif text-xl font-bold text-meok">{c}</span>
+              <span className="text-xs text-muted">{list.length}곳</span>
+            </h2>
+            {list.length === 0 ? (
+              <p className="text-sm text-muted">아직 소개한 양조장이 없어요.</p>
+            ) : (
+              <ul className="space-y-2">
+                {list.map((b) => (
+                  <li key={b.id}>
+                    <BreweryRow brewery={b} drinks={guide.drinks} chosen={drink} here={b.id === picked} onClick={() => pick(b.id)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }
 
-/** 술 그림 동그라미 — 술 도감 카드 · 지도 표시와 같은 색. 먹색 줄(고른 양조장) 위에서도 색이 비치지 않게 흰 바탕을 깝니다. */
-function DrinkBadge({ icon, size }: { icon: string; size: "sm" | "lg" }) {
-  const entry = drinkIcon(icon);
+/** 술 종류 단추 — 술 그림(그 술 색) · 짧은 이름 · 빚는 양조장 수. */
+function FilterChip({ label, icon, count, on, onClick }: { label: string; icon?: string; count: number; on: boolean; onClick: () => void }) {
+  const entry = icon ? drinkIcon(icon) : null;
+  const Icon = entry?.icon;
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`inline-flex items-center gap-2 rounded-pill border py-1.5 pr-4 text-sm font-semibold transition-colors ${entry ? "pl-1.5" : "pl-4"} ${
+        on ? "border-meok bg-meok text-hanji" : "border-gold/40 bg-hanji text-meok hover:border-gold"
+      }`}
+    >
+      {entry && Icon && (
+        <span className="rounded-full bg-white">
+          <span className={`flex h-7 w-7 items-center justify-center rounded-full ${entry.tone.soft} ${entry.tone.ink}`}>
+            <Icon size={15} strokeWidth={2} aria-hidden="true" />
+          </span>
+        </span>
+      )}
+      {label}
+      <span className={`text-xs font-normal ${on ? "text-hanji/80" : "text-muted"}`}>{count}</span>
+    </button>
+  );
+}
+
+/** 양조장 그림 동그라미 — 지도 표시와 같은 옅은 노란 바탕 · 먹색 양조 설비. */
+function BreweryBadge({ size = "sm" }: { size?: "sm" | "lg" }) {
   return (
     <span className="shrink-0 rounded-full bg-white">
-      <IconBadge icon={entry.icon} tone={entry.tone} label={entry.label} size={size} />
+      <span className={`flex items-center justify-center rounded-full bg-yuchae/20 text-meok ${size === "lg" ? "h-16 w-16" : "h-11 w-11"}`}>
+        <BreweryIcon size={size === "lg" ? 32 : 22} />
+      </span>
     </span>
   );
 }
 
-function Detail({ brewery, drinks }: { brewery: Brewery; drinks: LocalDrink[] }) {
-  const icons = breweryDrinkIcons(brewery, drinks);
+/** 양조장 한 줄: 왼쪽은 그림 · 이름 · 마을과 지역, 오른쪽은 빚는 술 꼬리표(고른 술은 그 술 색으로). */
+function BreweryRow({
+  brewery,
+  drinks,
+  chosen,
+  here,
+  onClick,
+}: {
+  brewery: Brewery;
+  drinks: LocalDrink[];
+  chosen: string;
+  here: boolean;
+  onClick: () => void;
+}) {
   return (
-    <div aria-live="polite" className="flex flex-col gap-4 rounded-card border border-gold/40 bg-hanji p-5 sm:flex-row sm:items-center">
-      {/* 빚는 술이 여럿이면 그림도 나란히 */}
-      <span className="flex shrink-0 gap-2">
-        {icons.map((icon) => (
-          <DrinkBadge key={icon} icon={icon} size="lg" />
+    <button
+      type="button"
+      aria-pressed={here}
+      onClick={onClick}
+      className={`flex w-full flex-col gap-3 rounded-card border p-3 text-left transition-colors sm:flex-row sm:items-center ${
+        here ? "border-meok bg-meok text-hanji" : "border-gold/30 bg-surface hover:border-gold"
+      }`}
+    >
+      <span className="flex min-w-0 flex-1 items-center gap-3">
+        <BreweryBadge />
+        <span className="min-w-0">
+          <span className="block truncate font-serif text-base font-bold">{brewery.name}</span>
+          <span className={`block text-xs ${here ? "text-hanji/70" : "text-muted"}`}>
+            {brewery.town} · {regionOf(brewery.town, brewery.area)}
+          </span>
+        </span>
+      </span>
+      <span className="flex flex-wrap gap-2 sm:justify-end">
+        {brewery.drinks.map((name) => (
+          <DrinkTag key={name} name={name} drink={drinks.find((d) => d.name === name)} lit={chosen === name} />
         ))}
       </span>
+    </button>
+  );
+}
+
+/** 빚는 술 꼬리표 — 술 그림 · 짧은 이름 · 종류 한 낱말. 도감에 없는 술이면 이름만. */
+function DrinkTag({ name, drink, lit }: { name: string; drink?: LocalDrink; lit: boolean }) {
+  const entry = drinkIcon(drink?.icon ?? "");
+  const Icon = entry.icon;
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-pill border py-1 pl-2 pr-3 text-sm ${
+        lit ? "border-gold bg-white" : "border-gold/30 bg-sand"
+      }`}
+    >
+      <span className={`flex h-6 w-6 items-center justify-center rounded-full ${entry.tone.soft} ${entry.tone.ink}`}>
+        <Icon size={14} strokeWidth={2} aria-hidden="true" />
+      </span>
+      <span className="font-bold text-meok">{shortDrinkName(name)}</span>
+      {drink && <span className="text-xs text-muted">{kindWord(drink.kind)}</span>}
+    </span>
+  );
+}
+
+function Detail({ brewery }: { brewery: Brewery }) {
+  return (
+    <div aria-live="polite" className="flex flex-col gap-4 rounded-card border border-gold/40 bg-hanji p-5 sm:flex-row sm:items-center">
+      <BreweryBadge size="lg" />
       <div className="flex-1 space-y-1">
         <p className="text-xs text-muted">
           {brewery.area} · {regionOf(brewery.town, brewery.area)} · {brewery.town}
         </p>
         <h2 className="font-serif text-xl font-bold text-meok">{brewery.name}</h2>
         <p className="text-sm text-muted">{brewery.note}</p>
-        <p className="flex flex-wrap gap-1.5 pt-1">
-          {brewery.drinks.map((name) => (
-            <span key={name} className="rounded-pill bg-white px-2.5 py-0.5 text-xs font-semibold text-meok ring-1 ring-gold/30">
-              {name}
-            </span>
-          ))}
-        </p>
       </div>
       <a
         href={osmLink(brewery.lat, brewery.lng)}

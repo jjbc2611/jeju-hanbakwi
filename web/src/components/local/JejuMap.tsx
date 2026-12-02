@@ -6,6 +6,7 @@
 // highlight 를 주면 그 지역만 금빛으로 칠해 "어디에서 나는지 · 어디에 있는지"를 보여 줍니다.
 import { useId, useMemo, type CSSProperties } from "react";
 import { UtensilsCrossed } from "lucide-react";
+import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { SulIcon } from "@/components/local/SulIcon";
 import { drinkIcon } from "@/lib/localIcons";
 import {
@@ -26,6 +27,8 @@ import {
 } from "@/lib/jejuMap";
 
 /** icon 을 주면(술 그림 이름: amphora · still …) 기본 표시 대신 그 술의 그림을 씁니다. */
+type MarkerKind = "brewery" | "sul" | "food";
+
 export type MapPoint = { id: string; name: string; lat: number; lng: number; icon?: string };
 
 type Props = {
@@ -33,8 +36,8 @@ type Props = {
   selected?: string | null;
   dimmed?: (id: string) => boolean;
   onPick?: (id: string) => void;
-  /** 표시 그림: 술(양조장) · 수저(음식점). 점마다 icon 이 있으면 그것이 먼저입니다. */
-  marker?: "sul" | "food";
+  /** 표시 그림: 양조 설비(양조장) · 술병 · 수저(음식점). 점마다 icon 이 있으면 그것이 먼저입니다. */
+  marker?: MarkerKind;
   /** 금빛으로 칠할 지역 이름들. 없으면 두 시를 옅은 빛으로 나눠 칠합니다. */
   highlight?: string[];
   /** 그림 지도를 설명하는 말(화면 읽기 프로그램용). */
@@ -254,10 +257,10 @@ function Hallasan() {
 
 /**
  * 표시 하나의 동그라미 — 술 도감 카드의 그림과 같은 색(옅은 바탕 + 진한 그림).
- * 술 그림 이름이 있으면 그 술의 그림 · 색, 없으면 기본 표시(술병은 금빛, 수저는 동백빛).
+ * 술 그림 이름이 있으면 그 술의 그림 · 색, 없으면 기본 표시(양조장은 옅은 노란 바탕에 먹색 양조 설비, 술병은 금빛, 수저는 동백빛).
  * 옅은 바탕이 지도 위에서 비쳐 보이지 않게 흰 동그라미 위에 한 겹 더 칠합니다.
  */
-function Marker({ icon, marker, here }: { icon?: string; marker: "sul" | "food"; here: boolean }) {
+function Marker({ icon, marker, here }: { icon?: string; marker: MarkerKind; here: boolean }) {
   // 이름과 겹치는 면적을 줄이려고 조금 작게(폰 28px · 넓은 화면 36px). 고른 표시만 크게 키워 이름 층 위로 올라옵니다
   const size = here ? "h-11 w-11 scale-110 ring-4 ring-gold/50" : "h-7 w-7 md:h-9 md:w-9";
   const glyph = here ? "h-5 w-5" : "h-4 w-4 md:h-[18px] md:w-[18px]";
@@ -276,7 +279,11 @@ function Marker({ icon, marker, here }: { icon?: string; marker: "sul" | "food";
   }
   return (
     <span className={base}>
-      {marker === "sul" ? (
+      {marker === "brewery" ? (
+        <span className={`${inner} bg-yuchae/20 text-meok`}>
+          <BreweryIcon className={glyph} />
+        </span>
+      ) : marker === "sul" ? (
         <span className={`${inner} bg-gold/15 text-gold`}>
           <SulIcon className={glyph} />
         </span>
