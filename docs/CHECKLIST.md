@@ -595,4 +595,5 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 한자 | 主 · 壹 · 貳 · 參 → 01 ~ 06, 耽羅 → 탐라, 酒 → 술, 耽羅酒譜 → 탐라 술 이야기, 花 · 味 · 史 삭제. 여섯 화면 본문에 한자 0자 |
 | 자동 테스트 | ✅ 서버 pytest 214건. 웹 vitest 186건, tsc · eslint · next build 통과 |
 | 로컬 화면 — 웹 | ✅ 넓은 화면(1280px): 경험하기 지도(표선 고르면 금빛) · 알기 특산품 이야기 · 즐기기 술 거르기 · 취향 찾기 결과(진하게 · 구수 · 고기 → 고소리술 100%). 휴대폰(375px): 여섯 화면 모두 옆으로 넘치지 않음. 이튿날 다시 띄워 일곱 화면 모두 서버 응답 200 · 오류 상자 없음(Docker 가 켜지지 않아 이때는 서버를 파일 자료로 띄움 — 자료 내용은 DB 와 같음) |
-| ⏳ 배포 주소 | Supabase 에 006 실행 · 자료 넣기, 서버 · 웹 Production 올리기 전 |
+| DB | Supabase(myjeju2) SQL Editor 에서 006 실행 + 여섯 표 자료 upsert → `local_restaurants` 8줄, uses 가 있는 특산품 16, profile 이 있는 술 6 |
+| 배포 주소 | ✅ 서버 · 웹 `c929dbf` 를 Production 으로 올림. `jeju-hanbakwi-api-ten.vercel.app/status` → `database: ok`, `/topics/local` 에 restaurants 8 · regions · profile. `jeju-hanbakwi-sand.vercel.app` 의 홈 · 탐라아라길 · 알기 · 경험하기 · 즐기기 · 취향 찾기 여섯 화면 모두 제목 정상, 오류 상자 없음, 한자 0자, 지도(홈 · 알기 · 경험하기 · 즐기기) 나옴, 즐기기 카드 8곳 |
