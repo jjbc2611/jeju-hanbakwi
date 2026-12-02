@@ -19,7 +19,7 @@ import { SulIcon } from "@/components/local/SulIcon";
 import { ErrorBox, Loading } from "@/components/States";
 import { FLOWER_TONES, PAIRING_TONES, bloomFirst, drinkKinds, sealChar, toneAt } from "@/lib/aragil";
 import { DOGAM, DOGAM_PAGES } from "@/lib/brand";
-import { drinkIcon, productIcon } from "@/lib/localIcons";
+import { breweryDrinkIcons, drinkIcon, productIcon } from "@/lib/localIcons";
 import { seasonText } from "@/lib/topics";
 import type { LocalCompany, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
@@ -227,8 +227,15 @@ function Drinks({ guide }: { guide: LocalGuide }) {
 function Breweries({ guide }: { guide: LocalGuide }) {
   const router = useRouter();
   const points: MapPoint[] = useMemo(
-    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng })),
-    [guide.breweries],
+    () =>
+      guide.breweries.map((b) => ({
+        id: b.id,
+        name: b.name,
+        lat: b.lat,
+        lng: b.lng,
+        icon: breweryDrinkIcons(b, guide.drinks)[0],
+      })),
+    [guide.breweries, guide.drinks],
   );
   return (
     <section className="space-y-8">
@@ -236,15 +243,17 @@ function Breweries({ guide }: { guide: LocalGuide }) {
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-center">
         <JejuMap points={points} selected={null} dimmed={() => false} onPick={() => router.push(BREWERIES.href)} />
         <ul className="space-y-2">
-          {guide.breweries.map((b) => (
-            <li key={b.id} className="flex items-center gap-3 border-b border-gold/20 pb-2">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-meok text-gold">
-                <SulIcon size={18} />
-              </span>
-              <span className="flex-1 font-serif font-bold text-meok">{b.name}</span>
-              <span className="text-xs text-muted">{b.area}</span>
-            </li>
-          ))}
+          {guide.breweries.map((b) => {
+            // 지도 표시와 같은 그림 · 색 — 그 양조장이 빚는 대표 술
+            const entry = drinkIcon(breweryDrinkIcons(b, guide.drinks)[0]);
+            return (
+              <li key={b.id} className="flex items-center gap-3 border-b border-gold/20 pb-2">
+                <IconBadge icon={entry.icon} tone={entry.tone} label={entry.label} size="sm" />
+                <span className="flex-1 font-serif font-bold text-meok">{b.name}</span>
+                <span className="text-xs text-muted">{b.area}</span>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

@@ -1,141 +1,146 @@
-// 간단한 그림 지도: 섬 모양을 읍 · 면과 두 시내, 열두 지역으로 나누고(우도는 작은 섬으로), 그 위에 표시를 올립니다.
+// 간단한 그림 지도. 참고 그림(제주 읍 · 면 지도)처럼 섬을 열세 지역으로 나누고, 둘레의 작은 섬까지 그린 뒤 그 위에 표시를 올립니다.
+// 색은 도감의 한지 · 금빛 · 물결 바다, 이름은 명조체. 지역끼리 조금씩 띄워 그려, 그 틈으로 섬 바탕(옅은 금빛)이 보이며 읍 · 면 경계선이 됩니다.
+// 제주시와 서귀포시 사이는 금빛 실선, 섬 한가운데에는 한라산을 크게 그렸습니다.
 // 표시는 SVG 가 아니라 그 위에 올린 HTML 단추라, 키보드로 고르고 화면 읽기 프로그램으로 읽을 수 있습니다.
-// 이름표는 고른 표시와 마우스 · 키보드가 머문 표시에만 보입니다(가까운 표시의 이름끼리 겹치지 않게). 이름은 지도 아래 목록에 모두 있습니다.
+// 이름표는 고른 표시와 마우스 · 키보드가 머문 표시의 위쪽에만 보입니다(표시 아래에 붙은 지역 이름을 가리지 않게). 이름은 지도 아래 목록에 모두 있습니다.
 // highlight 를 주면 그 지역만 금빛으로 칠해 "어디에서 나는지 · 어디에 있는지"를 보여 줍니다.
-import { useId, useMemo } from "react";
-import { Mountain, UtensilsCrossed } from "lucide-react";
+import { useId, useMemo, type CSSProperties } from "react";
+import { UtensilsCrossed } from "lucide-react";
 import { SulIcon } from "@/components/local/SulIcon";
+import { drinkIcon } from "@/lib/localIcons";
 import {
-  COAST,
-  HALLASAN,
+  HALLASAN_AT,
+  ISLAND_PATH,
+  ISLETS,
+  JEJU_CITY_PATH,
   MAP_HEIGHT,
   MAP_WIDTH,
   REGIONS,
+  REGION_PATHS,
   UDO,
-  edgePath,
-  isCityEdge,
-  lineToPath,
+  UDO_PATH,
+  isLit,
   project,
-  projectPercent,
-  regionPath,
   spreadPoints,
   toPercent,
 } from "@/lib/jejuMap";
 
-export type MapPoint = { id: string; name: string; lat: number; lng: number };
+/** icon 을 주면(술 그림 이름: amphora · still …) 기본 표시 대신 그 술의 그림을 씁니다. */
+export type MapPoint = { id: string; name: string; lat: number; lng: number; icon?: string };
 
 type Props = {
   points?: MapPoint[];
   selected?: string | null;
   dimmed?: (id: string) => boolean;
   onPick?: (id: string) => void;
-  /** 표시 그림: 술(양조장) · 수저(음식점) */
+  /** 표시 그림: 술(양조장) · 수저(음식점). 점마다 icon 이 있으면 그것이 먼저입니다. */
   marker?: "sul" | "food";
   /** 금빛으로 칠할 지역 이름들. 없으면 두 시를 옅은 빛으로 나눠 칠합니다. */
   highlight?: string[];
-  /** 그림 지도를 설명하는 말(화면 읽기 프로그램용) */
+  /** 그림 지도를 설명하는 말(화면 읽기 프로그램용). */
   label?: string;
 };
 
-const ISLAND = lineToPath(COAST, true);
-const PEAK = project(...HALLASAN);
-const UDO_AT = project(...UDO.at);
-const PATHS = REGIONS.map((_, i) => regionPath(i));
-const EDGES = REGIONS.map((_, i) => edgePath(i));
+// 표시 사이의 가장 가까운 거리(그림 지도 단위, 가로 830 기준). 표시 지름보다 조금 크게.
+const MARKER_GAP = 48;
 
-// 표시 사이의 가장 가까운 거리(그림 지도 단위, 가로 1000 기준). 표시 지름보다 조금 크게.
-const MARKER_GAP = 56;
+const DEFAULT_LABEL = `제주 그림 지도: ${REGIONS.map((r) => r.title).join(" · ")}, 그리고 우도`;
 
-// 두 시를 옅게 나눠 칠하는 빛. 이웃한 지역끼리 구별되게 번갈아 씁니다.
-const CITY_FILLS = { 제주시: ["fill-hanji", "fill-gold/15"], 서귀포시: ["fill-yuchae/20", "fill-yuchae/30"] } as const;
+// 지역의 덧칠. 한지 바탕 위에 이 색을 opacity 만큼 겹칩니다. 이웃 지역끼리 구별되게 두 빛을 번갈아 씁니다.
+// (칠과 테두리를 한 번에 옅게 하려고 Tailwind 의 /15 대신 opacity 속성을 씁니다 — 테두리가 칠 위에 겹쳐 진해지지 않게)
+type Tint = { className: string; opacity: number };
+const GOLD = "fill-gold stroke-gold";
+const YUCHAE = "fill-yuchae stroke-yuchae";
+const CITY_TINTS: Record<"제주시" | "서귀포시", [Tint, Tint]> = {
+  제주시: [
+    { className: GOLD, opacity: 0 },
+    { className: GOLD, opacity: 0.15 },
+  ],
+  서귀포시: [
+    { className: YUCHAE, opacity: 0.2 },
+    { className: YUCHAE, opacity: 0.3 },
+  ],
+};
+const LIT: Tint = { className: GOLD, opacity: 0.35 };
+const NONE: Tint = { className: GOLD, opacity: 0 };
+
+// 지역 사이 틈을 조금 좁히는 테두리 굵기(지역과 같은 색으로 긋습니다)
+const GAP_FILL = 2.2;
+
+// 이름 글자 둘레의 한지빛 테두리 — 경계선 · 한라산 위에 놓여도 글자가 또렷하게. 테두리를 글자 뒤에 그립니다(paint-order).
+const HALO = { stroke: "var(--color-hanji)", strokeWidth: 3, strokeLinejoin: "round", paintOrder: "stroke" } as const;
 
 export function JejuMap({ points = [], selected = null, dimmed, onPick, marker = "sul", highlight, label }: Props) {
-  // 한 화면에 지도가 둘 이상 있어도 잘라 내는 모양(clipPath)의 이름이 겹치지 않게 합니다
-  const clipId = `jeju-island-${useId().replace(/:/g, "")}`;
+  // 한 화면에 지도가 둘 이상 있어도 물결 무늬 · 섬 모양 자르기(clipPath)의 이름이 겹치지 않게 합니다
+  const uid = `jeju-${useId().replace(/:/g, "")}`;
   const spots = useMemo(() => spreadPoints(points.map((p) => project(p.lng, p.lat)), MARKER_GAP), [points]);
   const lit = new Set(highlight ?? []);
-  const fillOf = (i: number) => {
+  const tintOf = (i: number): Tint => {
     const region = REGIONS[i];
-    if (highlight) return lit.has(region.name) ? "fill-gold/45" : "fill-hanji";
-    return CITY_FILLS[region.city][i % 2];
+    if (highlight) return isLit(region, lit) ? LIT : NONE;
+    return CITY_TINTS[region.city][i % 2];
+  };
+  const islandLit = (name: string) => {
+    const region = REGIONS.find((r) => r.name === name);
+    return region ? isLit(region, lit) : lit.has(name);
   };
 
   return (
     <div className="relative w-full overflow-hidden rounded-card border border-gold/40 bg-bada/10">
-      <svg
-        viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-        className="block h-auto w-full"
-        role="img"
-        aria-label={label ?? "제주 그림 지도: 제주시(한경 · 한림 · 애월 · 시내 · 조천 · 구좌)와 서귀포시(성산 · 표선 · 남원 · 시내 · 안덕 · 대정)"}
-      >
+      <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="block h-auto w-full" role="img" aria-label={label ?? DEFAULT_LABEL}>
         <defs>
           {/* 물결 무늬 — 바다 */}
-          <pattern id={`${clipId}-waves`} width="60" height="24" patternUnits="userSpaceOnUse">
+          <pattern id={`${uid}-waves`} width="60" height="24" patternUnits="userSpaceOnUse">
             <path d="M0 12 Q15 4 30 12 T60 12" fill="none" stroke="currentColor" strokeWidth="1" className="text-bada/20" />
           </pattern>
-          <clipPath id={clipId}>
-            <path d={ISLAND} />
+          <clipPath id={`${uid}-island`}>
+            <path d={ISLAND_PATH} />
           </clipPath>
         </defs>
-        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill={`url(#${clipId}-waves)`} />
+        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill={`url(#${uid}-waves)`} />
 
-        <path d={ISLAND} className="fill-hanji" />
-        <g clipPath={`url(#${clipId})`}>
-          {PATHS.map((d, i) => (
-            <path key={REGIONS[i].name} d={d} className={`transition-colors ${fillOf(i)}`} />
-          ))}
-          {/* 지역 경계: 두 시 사이는 금빛 실선, 읍 · 면 사이는 옅은 점선 */}
-          {EDGES.map((d, i) =>
-            isCityEdge(i) ? (
-              <path key={i} d={d} fill="none" className="stroke-gold" strokeWidth="2.5" />
-            ) : (
-              <path key={i} d={d} fill="none" className="stroke-gold/50" strokeWidth="1.2" strokeDasharray="5 6" />
-            ),
-          )}
-        </g>
-        <path d={ISLAND} fill="none" className="stroke-gold" strokeWidth="3" />
+        {/* 섬 바탕 = 읍 · 면 경계선의 색(한지 위에 옅은 금빛) */}
+        <path d={ISLAND_PATH} className="fill-hanji" />
+        <path d={ISLAND_PATH} className="fill-gold/35" />
 
-        {/* 우도 */}
-        <circle
-          cx={UDO_AT.x}
-          cy={UDO_AT.y}
-          r={UDO.r}
-          className={`stroke-gold ${highlight && lit.has(UDO.name) ? "fill-gold/45" : "fill-hanji"}`}
-          strokeWidth="2"
-        />
-
-        {/* 지역 이름 — 폰 폭에서는 글자가 너무 작아져 숨깁니다(색으로만 나눠 보입니다) */}
-        <g className="hidden sm:inline">
-          {REGIONS.map((region) => {
-            const { x, y } = project(...region.label);
-            const on = highlight ? lit.has(region.name) : true;
+        <g clipPath={`url(#${uid}-island)`}>
+          {REGIONS.map((region, i) => {
+            const tint = tintOf(i);
             return (
-              <text
-                key={region.name}
-                x={x}
-                y={y}
-                textAnchor="middle"
-                className={`font-serif ${on ? "fill-meok/70" : "fill-meok/30"}`}
-                fontSize="17"
-                fontWeight={highlight && on ? 700 : 500}
-                letterSpacing="1"
-              >
-                {region.name}
-              </text>
+              <g key={region.name}>
+                <path d={REGION_PATHS[i]} className="fill-hanji stroke-hanji" strokeWidth={GAP_FILL} strokeLinejoin="round" />
+                <path
+                  d={REGION_PATHS[i]}
+                  className={`transition-opacity ${tint.className}`}
+                  opacity={tint.opacity}
+                  strokeWidth={GAP_FILL}
+                  strokeLinejoin="round"
+                />
+              </g>
             );
           })}
-          <text x={UDO_AT.x} y={UDO_AT.y - UDO.r - 8} textAnchor="middle" className="fill-meok/60 font-serif" fontSize="15">
-            {UDO.name}
-          </text>
-          <text x={PEAK.x} y={PEAK.y + 38} textAnchor="middle" className="fill-gold font-serif" fontSize="16">
-            한라산
-          </text>
+          {/* 두 시의 경계: 금빛 실선 (제주시 윤곽을 긋되 섬 모양으로 잘라, 해안 쪽은 해안선에 겹칩니다) */}
+          <path d={JEJU_CITY_PATH} fill="none" className="stroke-gold" strokeWidth="2.5" />
         </g>
-      </svg>
+        <path d={ISLAND_PATH} fill="none" className="stroke-gold" strokeWidth="3" />
 
-      <span aria-hidden="true" className="absolute -translate-x-1/2 -translate-y-1/2 text-gold" style={projectPercent(...HALLASAN)}>
-        <Mountain size={26} strokeWidth={1.5} />
-      </span>
+        {/* 우도와 둘레의 작은 섬 — 작은 섬은 속한 지역이 칠해질 때 함께 칠합니다 */}
+        <path d={UDO_PATH} className={`stroke-gold ${highlight && lit.has(UDO.name) ? "fill-gold/35" : "fill-hanji"}`} strokeWidth="2" />
+        {ISLETS.map((islet) => (
+          <ellipse
+            key={islet.name}
+            cx={islet.at[0]}
+            cy={islet.at[1]}
+            rx={islet.rx}
+            ry={islet.ry}
+            className={`stroke-gold ${highlight && islandLit(islet.of) ? "fill-gold/35" : "fill-hanji"}`}
+            strokeWidth="1.5"
+          />
+        ))}
+
+        <Hallasan />
+
+      </svg>
 
       {points.map((point, i) => {
         const here = point.id === selected;
@@ -147,31 +152,139 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
             aria-label={point.name}
             onClick={() => onPick?.(point.id)}
             style={toPercent(spots[i])}
+            // 고른 표시도 이름 층(z-5) 아래(z-4) — 지역 이름이 늘 보이게. 마우스 · 키보드가 머문 표시만 잠깐 위로
             className={`group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center transition-opacity ${
               dimmed?.(point.id) ? "opacity-30" : ""
-            } ${here ? "z-10" : ""}`}
+            } ${here ? "z-[4]" : "hover:z-20 focus-visible:z-20"}`}
           >
-            <span
-              className={`flex items-center justify-center rounded-full border-2 border-white shadow-md transition-transform group-hover:scale-110 ${
-                marker === "sul" ? "bg-meok text-gold" : "bg-dongbaek text-white"
-              } ${here ? "h-12 w-12 scale-110 ring-4 ring-gold/50" : "h-9 w-9 md:h-11 md:w-11"}`}
-            >
-              {marker === "sul" ? (
-                <SulIcon size={here ? 26 : 22} />
-              ) : (
-                <UtensilsCrossed size={here ? 22 : 18} strokeWidth={2} aria-hidden="true" />
-              )}
-            </span>
-            <span
-              className={`absolute top-full mt-1 whitespace-nowrap rounded-pill px-2 py-0.5 text-[11px] font-semibold shadow-sm ${
-                here ? "block bg-meok text-hanji" : "hidden bg-white text-meok group-hover:block group-focus-visible:block"
-              }`}
-            >
-              {point.name}
-            </span>
+            <Marker icon={point.icon} marker={marker} here={here} />
+            {!here && (
+              <span className="absolute bottom-full mb-1 hidden whitespace-nowrap rounded-pill bg-white px-2 py-0.5 text-[11px] font-semibold text-meok shadow-sm group-hover:block group-focus-visible:block">
+                {point.name}
+              </span>
+            )}
           </button>
         );
       })}
+
+      {/* 지역 · 섬 이름 층 — 양조장 표시보다 위에 같은 크기의 SVG 를 한 장 더 겹쳐 그립니다.
+          이름은 지역 한가운데에 두므로 표시와 겹칠 수 있는데, 한지빛 테두리 덕에 표시 위에서도 글씨가 읽히고 표시는 글씨 둘레로 보입니다.
+          누르기는 아래 표시로 그대로 지나가게(pointer-events-none) 하고, 고른 표시 · 마우스가 머문 표시만 이 층보다 위로 올립니다.
+          폰 폭에서는 지도가 작게 줄어드니 글씨를 지도 단위로 1.3 배 크게 적습니다. */}
+      <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] h-full w-full">
+        <g>
+          {REGIONS.map((region) => {
+            const on = highlight ? isLit(region, lit) : true;
+            return (
+              <text
+                key={region.name}
+                x={region.label[0]}
+                y={region.label[1]}
+                textAnchor="middle"
+                dominantBaseline="central"
+                // 폰 폭에서는 지도가 작게 줄어드니 글씨를 1.3 배로(지도 단위). 크기는 지역마다 달라 CSS 변수로 넘깁니다
+                style={{ "--label": `${region.size}px`, "--label-sm": `${region.size * 1.3}px` } as CSSProperties}
+                className={`font-serif text-[length:var(--label-sm)] sm:text-[length:var(--label)] ${!highlight ? "fill-bam/90" : on ? "fill-meok" : "fill-bam/45"}`}
+                fontWeight={highlight && on ? 700 : 600}
+                letterSpacing={region.size * 0.15}
+                {...HALO}
+              >
+                {region.title}
+              </text>
+            );
+          })}
+          <text x={UDO.label[0]} y={UDO.label[1]} textAnchor="middle" className="fill-bam/80 font-serif text-[17px] sm:text-[13px]" fontWeight={600} letterSpacing="2">
+            {UDO.name}
+          </text>
+          {ISLETS.map((islet) => (
+            <text key={islet.name} x={islet.label[0]} y={islet.label[1]} textAnchor={islet.anchor} className="fill-bam/70 font-serif text-[15px] sm:text-[11.5px]" letterSpacing="1.5">
+              {islet.name}
+            </text>
+          ))}
+        </g>
+      </svg>
+
+      {/* 고른 양조장의 이름표 — 표시 위쪽, 모든 층의 맨 위 */}
+      {points.map((point, i) =>
+        point.id === selected ? (
+          <span
+            key={point.id}
+            aria-hidden="true"
+            style={toPercent(spots[i])}
+            className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-[calc(100%+30px)] whitespace-nowrap rounded-pill bg-meok px-2 py-0.5 text-[11px] font-semibold text-hanji shadow-sm"
+          >
+            {point.name}
+          </span>
+        ) : null,
+      )}
     </div>
+  );
+}
+
+/**
+ * 섬 한가운데의 한라산. 완만하게 퍼진 화산(순상 화산) 모양에 꼭대기 백록담, 비탈의 능선 두 줄.
+ * 이름은 폰 폭에서도 보이게 지역 이름과 달리 숨기지 않습니다.
+ */
+function Hallasan() {
+  const { x, y } = HALLASAN_AT;
+  const ridge =
+    `M${x - 72} ${y + 22} C${x - 44} ${y + 14} ${x - 30} ${y - 16} ${x - 14} ${y - 19} Q${x - 9} ${y - 21} ${x - 6} ${y - 18} ` +
+    `L${x + 6} ${y - 18} Q${x + 9} ${y - 21} ${x + 14} ${y - 19} C${x + 30} ${y - 16} ${x + 44} ${y + 14} ${x + 72} ${y + 22}`;
+  return (
+    <g aria-hidden="true">
+      {/* 한지 위에 금빛을 옅게 겹친 산 */}
+      <path d={`${ridge} Z`} className="fill-hanji" />
+      <path d={`${ridge} Z`} className="fill-gold/30" />
+      <path
+        d={`M${x - 13} ${y - 20} Q${x - 22} ${y - 4} ${x - 34} ${y + 4} M${x + 13} ${y - 20} Q${x + 18} ${y - 2} ${x + 26} ${y + 8}`}
+        fill="none"
+        className="stroke-gold/60"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path d={ridge} fill="none" className="stroke-gold" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      {/* 백록담 */}
+      <ellipse cx={x} cy={y - 18} rx="7" ry="2.4" className="fill-hanji stroke-gold" strokeWidth="1.2" />
+      <text x={x} y={y + 42} textAnchor="middle" className="fill-gold font-serif" fontSize="16" fontWeight="700" letterSpacing="5" {...HALO}>
+        한라산
+      </text>
+    </g>
+  );
+}
+
+/**
+ * 표시 하나의 동그라미 — 술 도감 카드의 그림과 같은 색(옅은 바탕 + 진한 그림).
+ * 술 그림 이름이 있으면 그 술의 그림 · 색, 없으면 기본 표시(술병은 금빛, 수저는 동백빛).
+ * 옅은 바탕이 지도 위에서 비쳐 보이지 않게 흰 동그라미 위에 한 겹 더 칠합니다.
+ */
+function Marker({ icon, marker, here }: { icon?: string; marker: "sul" | "food"; here: boolean }) {
+  // 이름과 겹치는 면적을 줄이려고 조금 작게(폰 28px · 넓은 화면 36px). 고른 표시만 크게 키워 이름 층 위로 올라옵니다
+  const size = here ? "h-11 w-11 scale-110 ring-4 ring-gold/50" : "h-7 w-7 md:h-9 md:w-9";
+  const glyph = here ? "h-5 w-5" : "h-4 w-4 md:h-[18px] md:w-[18px]";
+  const base = `flex items-center justify-center rounded-full border-2 border-white bg-white shadow-md transition-transform group-hover:scale-110 ${size}`;
+  const inner = "flex h-full w-full items-center justify-center rounded-full";
+  if (icon) {
+    const entry = drinkIcon(icon);
+    const Icon = entry.icon;
+    return (
+      <span className={base}>
+        <span className={`${inner} ${entry.tone.soft} ${entry.tone.ink}`}>
+          <Icon className={glyph} strokeWidth={2} aria-hidden="true" />
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span className={base}>
+      {marker === "sul" ? (
+        <span className={`${inner} bg-gold/15 text-gold`}>
+          <SulIcon className={glyph} />
+        </span>
+      ) : (
+        <span className={`${inner} bg-dongbaek/10 text-dongbaek`}>
+          <UtensilsCrossed className={glyph} strokeWidth={2} aria-hidden="true" />
+        </span>
+      )}
+    </span>
   );
 }

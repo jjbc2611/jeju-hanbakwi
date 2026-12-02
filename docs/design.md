@@ -34,6 +34,7 @@
 | gold | `#A8834A` | 금빛 선 · 작은 머리글 · 차례 숫자(壹 · 貳) |
 | dongbaek · yuchae · memil | `#A8242C` · `#D9A521` · `#7D7299` | 동백꽃 · 유채꽃 꽃술의 색, memil 은 막걸리 · 나물 그림의 색. 메밀꽃 꽃술은 흰 꽃이라 먹색 카드 위에 흰빛(white)으로 칠합니다 |
 | bada | `#1F4E6B` | 푸드페어링 4종의 색 가운데 하나 (먹 · 금 · 동백 · 바다 차례) |
+| bam | `#6B5130` | 그림 지도의 지역 · 섬 이름 (밤빛 짙은 갈색 — 금빛 선 · 술 그림과 어울리게) |
 | 창살 무늬 `.aragil-lattice` | 28px 금빛 격자 | 첫 화면 바탕에 아주 옅게 |
 
 앱은 같은 값을 `app/lib/theme.dart` 의 `DogamColors` 한 곳에 두었습니다(금빛 선 40% · 30% 는 `goldLine` · `goldFaint`). 앱에는 명조체 글꼴 파일을 넣지 않아(용량) 제목은 Pretendard 굵은 글씨로 대신하고, 그림은 lucide 대신 Material 그림을 씁니다(짝은 `app/lib/dogam_icons.dart`).

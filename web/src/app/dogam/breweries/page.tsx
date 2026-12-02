@@ -1,18 +1,18 @@
 "use client";
 
 // 04 경험하기 — 양조장 찾아가기.
-// 섬을 읍 · 면과 두 시내, 열두 지역으로 나눈 그림 지도 위에 양조장을 술 모양 표시 하나로 올렸습니다.
+// 섬을 읍 · 면과 시내, 열세 지역으로 나눈 그림 지도 위에 양조장을 올렸습니다. 표시는 그 양조장이 빚는 대표 술의 그림입니다.
 // 시 단추로 거르고, 표시나 목록을 누르면 그 양조장이 짧게 펼쳐지며 지도에 그 지역이 금빛으로 칠해집니다.
 // 아래 목록은 제주시 · 서귀포시로 나누고, 양조장마다 어느 지역(애월 · 표선 …)인지 함께 적습니다.
 import { useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
-import { ChapterHead, LocalNotice } from "@/components/local/LocalParts";
-import { SulIcon } from "@/components/local/SulIcon";
+import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
 import { regionOf } from "@/lib/jejuMap";
+import { breweryDrinkIcons, drinkIcon } from "@/lib/localIcons";
 import { osmLink } from "@/lib/topics";
-import type { Brewery, LocalGuide } from "@/lib/types";
+import type { Brewery, LocalDrink, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
 
 const CITIES = ["제주시", "서귀포시"] as const;
@@ -33,8 +33,15 @@ function Breweries({ guide }: { guide: LocalGuide }) {
   const [city, setCity] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   const points: MapPoint[] = useMemo(
-    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng })),
-    [guide.breweries],
+    () =>
+      guide.breweries.map((b) => ({
+        id: b.id,
+        name: b.name,
+        lat: b.lat,
+        lng: b.lng,
+        icon: breweryDrinkIcons(b, guide.drinks)[0],
+      })),
+    [guide.breweries, guide.drinks],
   );
   const inCity = (b: Brewery) => !city || b.area === city;
   const brewery = guide.breweries.find((b) => b.id === picked) ?? null;
@@ -71,7 +78,7 @@ function Breweries({ guide }: { guide: LocalGuide }) {
         highlight={brewery ? [regionOf(brewery.town, brewery.area)] : undefined}
       />
 
-      {brewery && <Detail brewery={brewery} />}
+      {brewery && <Detail brewery={brewery} drinks={guide.drinks} />}
 
       <div className="grid gap-8 md:grid-cols-2">
         {CITIES.filter((c) => !city || c === city).map((c) => {
@@ -98,11 +105,7 @@ function Breweries({ guide }: { guide: LocalGuide }) {
                             here ? "border-meok bg-meok text-hanji" : "border-gold/30 bg-surface hover:border-gold"
                           }`}
                         >
-                          <span
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${here ? "bg-gold text-meok" : "bg-meok text-gold"}`}
-                          >
-                            <SulIcon size={18} />
-                          </span>
+                          <DrinkBadge icon={breweryDrinkIcons(b, guide.drinks)[0]} size="sm" />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate font-serif font-bold">{b.name}</span>
                             <span className={`block text-xs ${here ? "text-hanji/70" : "text-muted"}`}>{b.town}</span>
@@ -128,11 +131,25 @@ function Breweries({ guide }: { guide: LocalGuide }) {
   );
 }
 
-function Detail({ brewery }: { brewery: Brewery }) {
+/** 술 그림 동그라미 — 술 도감 카드 · 지도 표시와 같은 색. 먹색 줄(고른 양조장) 위에서도 색이 비치지 않게 흰 바탕을 깝니다. */
+function DrinkBadge({ icon, size }: { icon: string; size: "sm" | "lg" }) {
+  const entry = drinkIcon(icon);
+  return (
+    <span className="shrink-0 rounded-full bg-white">
+      <IconBadge icon={entry.icon} tone={entry.tone} label={entry.label} size={size} />
+    </span>
+  );
+}
+
+function Detail({ brewery, drinks }: { brewery: Brewery; drinks: LocalDrink[] }) {
+  const icons = breweryDrinkIcons(brewery, drinks);
   return (
     <div aria-live="polite" className="flex flex-col gap-4 rounded-card border border-gold/40 bg-hanji p-5 sm:flex-row sm:items-center">
-      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-meok text-gold">
-        <SulIcon size={32} />
+      {/* 빚는 술이 여럿이면 그림도 나란히 */}
+      <span className="flex shrink-0 gap-2">
+        {icons.map((icon) => (
+          <DrinkBadge key={icon} icon={icon} size="lg" />
+        ))}
       </span>
       <div className="flex-1 space-y-1">
         <p className="text-xs text-muted">

@@ -1,17 +1,19 @@
-// "양조장 찾아가기"의 간단한 제주 지도 계산. 실제 지도 대신 섬 모양만 그린 그림 지도입니다.
-// 해안선은 해안 마을 서른두 곳의 대략 좌표를 이은 것이라, 정확한 길 찾기에는 쓰지 않습니다.
+// "양조장 찾아가기"의 간단한 제주 지도 계산. 실제 지도 대신 참고 그림(제주 읍 · 면 지도)을 따라 그린 그림 지도입니다.
+// 모양 자료는 jejuMapShapes.ts 에 있고, 여기서는 위도 · 경도를 그림 위 자리로 옮기는 계산과 지역 이름을 다룹니다.
+// 그림 지도라 정확한 길 찾기에는 쓰지 않습니다.
+import { ISLAND_SHAPE, JEJU_CITY_SHAPE, REGION_SHAPES, UDO_SHAPE } from "./jejuMapShapes";
 
-/** 그림 지도가 담는 네모(본섬만). */
-export const MAP_BOUNDS = { west: 126.12, east: 127.0, south: 33.17, north: 33.6 };
-/** SVG 의 가로 · 세로. 위도 33.4도에서 경도 1도는 위도 1도의 약 0.83 배 길이라, 그 비율로 세로를 정했습니다. */
-export const MAP_WIDTH = 1000;
-export const MAP_HEIGHT = 590;
+/** SVG 의 가로 · 세로. 참고 그림에서 섬과 둘레의 작은 섬들이 들어가는 만큼 잘랐습니다. */
+export const MAP_WIDTH = 830;
+export const MAP_HEIGHT = 530;
 
-/** 경도 · 위도 → 그림 지도 안의 자리(왼쪽 위가 0, 0). */
+/**
+ * 경도 · 위도 → 그림 지도 안의 자리(왼쪽 위가 0, 0).
+ * 참고 그림 위 우도 · 차귀도 · 가파도 · 마라도 · 비양도의 자리와 실제 좌표를 맞춰 얻은 비율입니다.
+ * (경도 1도 = 가로 967, 위도 1도 = 세로 1075)
+ */
 export function project(lng: number, lat: number): { x: number; y: number } {
-  const x = ((lng - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west)) * MAP_WIDTH;
-  const y = ((MAP_BOUNDS.north - lat) / (MAP_BOUNDS.north - MAP_BOUNDS.south)) * MAP_HEIGHT;
-  return { x, y };
+  return { x: 22 + (lng - 126.14) * 967, y: 80 + (33.505 - lat) * 1075 };
 }
 
 /** 그림 지도의 자리 → HTML 단추를 올릴 때 쓰는 백분율 자리. */
@@ -49,116 +51,83 @@ export function spreadPoints(points: { x: number; y: number }[], gap: number): {
   return out;
 }
 
-// 해안선: 서쪽 끝(고산)에서 북쪽 해안을 따라 동쪽(성산)으로, 다시 남쪽 해안을 따라 서쪽으로 돕니다. [경도, 위도]
-export const COAST: [number, number][] = [
-  [126.15, 33.29], [126.17, 33.35], [126.225, 33.405], [126.26, 33.425], [126.31, 33.452], [126.36, 33.472],
-  [126.43, 33.493], [126.49, 33.517], [126.53, 33.522], [126.6, 33.533], [126.66, 33.547], [126.75, 33.566],
-  [126.81, 33.561], [126.86, 33.538], [126.9, 33.523], [126.925, 33.492], [126.948, 33.461], [126.92, 33.43],
-  [126.87, 33.37], [126.84, 33.328], [126.77, 33.298], [126.7, 33.272], [126.62, 33.258], [126.56, 33.238],
-  [126.48, 33.233], [126.41, 33.243], [126.35, 33.228], [126.31, 33.222], [126.27, 33.2], [126.235, 33.21],
-  [126.2, 33.245], [126.17, 33.268],
-];
-
 /**
- * 그림 지도의 지역 — 제주시 · 서귀포시를 읍 · 면과 두 시내(동 지역)로 나눈 열두 곳. 해안을 따라 도는 차례입니다.
- * 경계는 한라산 꼭대기에서 해안의 경계 마을까지 그은 선이라 실제 행정 경계와는 다릅니다(대략의 그림).
- * edge 는 이 지역과 다음 지역 사이 경계선 — 한라산에서 출발해 (필요하면 안쪽 한 점을 거쳐) 해안에 닿습니다. [경도, 위도]
+ * 그림 지도의 지역 — 참고 그림처럼 읍 · 면 열 곳과 시내 세 곳(제주시 · 서귀포 · 중문), 모두 열세 곳.
+ * name 은 서버 자료(특산품의 regions 등)와 맞춘 이름, title 은 지도에 적는 이름입니다.
+ * part 가 있으면 그 이름의 일부입니다 — 서버가 "서귀포 시내"라고 하면 중문도 함께 칠합니다(중문도 서귀포시의 동 지역).
+ * label 은 지도에서 이름을 적을 자리(글자의 가운데, 그림 지도 단위), size 는 넓은 화면의 글씨 크기입니다.
+ * 자리는 지역 칸의 한가운데(무게중심)에 가까우면서 경계선 · 한라산 그림에 붙지 않는 곳을 계산해 골랐습니다.
+ * 양조장 표시와는 상관없이 정했습니다 — 겹치면 지도에서 이름을 표시보다 위 층에 그려 둘 다 보이게 합니다. 크기는 모두 15.
  */
-export type Region = { name: string; city: "제주시" | "서귀포시"; label: [number, number]; edge: [number, number][] };
+export type Region = {
+  name: string;
+  title: string;
+  city: "제주시" | "서귀포시";
+  label: [number, number];
+  size: number;
+  part?: string;
+};
 
 export const REGIONS: Region[] = [
-  { name: "한경", city: "제주시", label: [126.205, 33.32], edge: [[126.215, 33.39]] },
-  { name: "한림", city: "제주시", label: [126.27, 33.395], edge: [[126.3, 33.447]] },
-  { name: "애월", city: "제주시", label: [126.385, 33.43], edge: [[126.43, 33.493]] },
-  // 회천동 같은 시내 동쪽 마을이 조천 쪽에 들지 않게 경계를 삼양 동쪽으로 잡았습니다
-  { name: "제주 시내", city: "제주시", label: [126.52, 33.47], edge: [[126.635, 33.54]] },
-  { name: "조천", city: "제주시", label: [126.67, 33.49], edge: [[126.72, 33.56]] },
-  // 구좌 | 성산은 제주시와 서귀포시의 경계이기도 합니다
-  { name: "구좌", city: "제주시", label: [126.8, 33.5], edge: [[126.895, 33.52]] },
-  // 성읍(표선면)이 성산 쪽에 들지 않게 안쪽 한 점을 거쳐 내려옵니다
-  { name: "성산", city: "서귀포시", label: [126.885, 33.44], edge: [[126.79, 33.425], [126.86, 33.36]] },
-  { name: "표선", city: "서귀포시", label: [126.78, 33.345], edge: [[126.76, 33.295]] },
-  { name: "남원", city: "서귀포시", label: [126.67, 33.3], edge: [[126.615, 33.257]] },
-  { name: "서귀포 시내", city: "서귀포시", label: [126.5, 33.265], edge: [[126.385, 33.238]] },
-  { name: "안덕", city: "서귀포시", label: [126.34, 33.262], edge: [[126.3, 33.222]] },
-  // 대정 | 한경도 두 시의 경계입니다
-  { name: "대정", city: "서귀포시", label: [126.245, 33.25], edge: [[126.195, 33.262]] },
+  { name: "한경", title: "한경면", city: "제주시", label: [93, 271], size: 15 },
+  { name: "한림", title: "한림읍", city: "제주시", label: [142, 221], size: 15 },
+  { name: "애월", title: "애월읍", city: "제주시", label: [238, 164], size: 15 },
+  { name: "제주 시내", title: "제주시", city: "제주시", label: [393, 123], size: 15 },
+  { name: "조천", title: "조천읍", city: "제주시", label: [530, 86], size: 15 },
+  { name: "구좌", title: "구좌읍", city: "제주시", label: [646, 82], size: 15 },
+  { name: "성산", title: "성산읍", city: "서귀포시", label: [714, 167], size: 15 },
+  { name: "표선", title: "표선면", city: "서귀포시", label: [613, 190], size: 15 },
+  { name: "남원", title: "남원읍", city: "서귀포시", label: [543, 282], size: 15 },
+  { name: "서귀포 시내", title: "서귀포", city: "서귀포시", label: [429, 329], size: 15 },
+  { name: "중문", title: "중문", city: "서귀포시", label: [324, 319], size: 15, part: "서귀포 시내" },
+  { name: "안덕", title: "안덕면", city: "서귀포시", label: [192, 296], size: 15 },
+  { name: "대정", title: "대정읍", city: "서귀포시", label: [110, 340], size: 15 },
 ];
 
-/** 본섬 밖의 작은 섬. 지역 이름은 "우도"입니다. */
-export const UDO = { name: "우도", at: [126.952, 33.505] as [number, number], r: 11 };
-
-/** 경계선이 해안을 넘어 이만큼 더 뻗게 합니다(그림에서는 섬 모양으로 잘라 냅니다). */
-const FAR = 2400;
-
-type Pt = { x: number; y: number };
-
-function farOut(from: Pt, to: Pt): Pt {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const len = Math.hypot(dx, dy) || 1;
-  return { x: to.x + (dx / len) * FAR, y: to.y + (dy / len) * FAR };
-}
-
-/** 경계선 하나의 점들: 한라산 → (안쪽 점) → 해안 → 바다 멀리. */
-function edgePoints(edge: [number, number][]): Pt[] {
-  const peak = project(...HALLASAN);
-  const pts = [peak, ...edge.map(([lng, lat]) => project(lng, lat))];
-  return [...pts, farOut(pts[pts.length - 2], pts[pts.length - 1])];
-}
+/** 본섬 밖의 우도. 지역 이름도 "우도"입니다. label 은 이름을 적을 자리. */
+export const UDO = { name: "우도", label: [801, 50] as [number, number] };
 
 /**
- * 지역 하나의 모양(SVG path 의 d). 앞 지역의 경계선을 따라 나가, 바다 멀리를 크게 돌아, 이 지역의 경계선을 따라 한라산으로 돌아옵니다.
- * 바다까지 넉넉히 덮으므로 그릴 때 섬 모양으로 잘라(clipPath) 해안선과 꼭 맞춥니다.
+ * 둘레의 작은 섬(우도 말고). 그림으로만 두고, 속한 지역(of)이 칠해지면 함께 칠합니다.
+ * at 은 섬의 가운데, rx · ry 는 가로 · 세로 반지름, label 은 이름을 적을 자리(anchor 는 글자 맞춤)입니다.
  */
-export function regionPath(index: number): string {
-  const prev = edgePoints(REGIONS[(index + REGIONS.length - 1) % REGIONS.length].edge);
-  const own = edgePoints(REGIONS[index].edge);
-  const peak = prev[0];
-  const a0 = Math.atan2(prev[prev.length - 1].y - peak.y, prev[prev.length - 1].x - peak.x);
-  const a1 = Math.atan2(own[own.length - 1].y - peak.y, own[own.length - 1].x - peak.x);
-  // 두 경계선 사이를 짧은 쪽으로 돕니다(지역 하나는 반 바퀴보다 좁습니다)
-  let sweep = a1 - a0;
-  while (sweep > Math.PI) sweep -= 2 * Math.PI;
-  while (sweep <= -Math.PI) sweep += 2 * Math.PI;
-  const arc: Pt[] = [];
-  for (let i = 1; i < 8; i++) {
-    const a = a0 + (sweep * i) / 8;
-    arc.push({ x: peak.x + Math.cos(a) * (FAR + 600), y: peak.y + Math.sin(a) * (FAR + 600) });
-  }
-  const pts = [...prev, ...arc, ...own.slice().reverse()];
-  const r = (n: number) => Math.round(n * 10) / 10;
-  return `M${pts.map((p) => `${r(p.x)} ${r(p.y)}`).join(" L")} Z`;
+export const ISLETS = [
+  { name: "비양도", of: "한림", at: [67, 194], rx: 5, ry: 4, label: [52, 176], anchor: "middle" },
+  { name: "차귀도", of: "한경", at: [22, 286], rx: 9, ry: 4, label: [4, 309], anchor: "start" },
+  { name: "가파도", of: "대정", at: [147, 451], rx: 7, ry: 5, label: [162, 462], anchor: "start" },
+  { name: "마라도", of: "대정", at: [140, 496], rx: 3, ry: 6, label: [152, 506], anchor: "start" },
+] as const;
+
+/**
+ * 지도에 그리는 한라산 그림의 자리(그림 지도 단위, 산기슭 가운데). 실제 꼭대기 좌표보다 조금 동쪽 · 위쪽인
+ * 섬 한가운데, 두 시의 경계선 바로 위에 크게 그려 섬의 중심이 한눈에 보이게 했습니다.
+ */
+export const HALLASAN_AT = { x: 410, y: 206 };
+
+/** 칠할 이름 목록(lit)에 이 지역이 드는지. part 로 묶인 이름도 봅니다. */
+export function isLit(region: Region, lit: Set<string>): boolean {
+  return lit.has(region.name) || (region.part !== undefined && lit.has(region.part));
 }
 
-/** 경계선 하나(SVG path 의 d) — 한라산에서 해안 너머까지. 그릴 때 섬 모양으로 잘라 냅니다. */
-export function edgePath(index: number): string {
-  const r = (n: number) => Math.round(n * 10) / 10;
-  return `M${edgePoints(REGIONS[index].edge).map((p) => `${r(p.x)} ${r(p.y)}`).join(" L")}`;
-}
-
-/** 이 경계선이 두 시(제주시 · 서귀포시) 사이의 경계인지. 지도에서 조금 더 진하게 긋습니다. */
-export function isCityEdge(index: number): boolean {
-  return REGIONS[index].city !== REGIONS[(index + 1) % REGIONS.length].city;
-}
+// 중문으로 보는 동 — 참고 그림의 중문 칸에 드는 마을들입니다
+const JUNGMUN_DONG = ["중문", "대포", "색달", "하원", "회수", "예래", "상예", "하예"];
 
 /**
  * 마을 이름(town) → 지도의 지역 이름. "애월읍" · "표선면 성읍리" 처럼 읍 · 면 이름이 앞에 오면 그 지역,
- * "회천동" 처럼 동이면 시내입니다(시는 area 로 가립니다). 모르는 이름이면 그 시의 시내로 봅니다.
+ * "중문동" · "색달동" 이면 중문, 그 밖의 동이면 시내입니다(시는 area 로 가립니다). 모르는 이름이면 그 시의 시내로 봅니다.
  */
 export function regionOf(town: string, area: string): string {
   const head = town.trim().split(/\s+/)[0] ?? "";
-  const found = REGIONS.find((region) => !region.name.includes("시내") && head.startsWith(region.name));
+  const found = REGIONS.find((region) => !region.part && !region.name.includes("시내") && head.startsWith(region.name));
   if (found) return found.name;
   if (head.startsWith(UDO.name)) return UDO.name;
+  if (area.startsWith("서귀포") && JUNGMUN_DONG.some((dong) => head.startsWith(dong))) return "중문";
   return area.startsWith("서귀포") ? "서귀포 시내" : "제주 시내";
 }
 
-export const HALLASAN: [number, number] = [126.533, 33.362];
-
 /**
  * 점들을 부드러운 곡선 경로(SVG path 의 d)로. 이웃한 두 점의 가운데를 지나고, 점 자체는 휘는 기준(조절점)으로 씁니다.
- * closed 면 처음과 끝을 이어 닫힌 모양(섬)을, 아니면 열린 선(경계선)을 만듭니다.
+ * closed 면 처음과 끝을 이어 닫힌 모양(섬)을, 아니면 열린 선을 만듭니다.
  */
 export function smoothPath(points: { x: number; y: number }[], closed: boolean): string {
   if (points.length < 2) return "";
@@ -182,7 +151,27 @@ export function smoothPath(points: { x: number; y: number }[], closed: boolean):
   return `${d} Z`;
 }
 
-/** [경도, 위도] 목록을 그림 지도의 경로로. */
-export function lineToPath(line: [number, number][], closed: boolean): string {
-  return smoothPath(line.map(([lng, lat]) => project(lng, lat)), closed);
+/** [가로, 세로] 점 목록(모양 자료)을 닫힌 곡선 경로로. */
+export function shapePath(shape: [number, number][]): string {
+  return smoothPath(
+    shape.map(([x, y]) => ({ x, y })),
+    true,
+  );
+}
+
+/** 섬 · 지역 · 우도의 경로를 한 번만 만들어 둡니다. 지역 모양 자료가 빠졌으면 빈 경로입니다. */
+export const ISLAND_PATH = shapePath(ISLAND_SHAPE);
+export const UDO_PATH = shapePath(UDO_SHAPE);
+export const JEJU_CITY_PATH = shapePath(JEJU_CITY_SHAPE);
+export const REGION_PATHS = REGIONS.map((region) => shapePath(REGION_SHAPES[region.name] ?? []));
+
+/** 점이 모양 안에 있는지(광선 쏘기). 그림 지도 단위의 점과 모양을 받습니다. */
+export function insideShape(x: number, y: number, shape: [number, number][]): boolean {
+  let hit = false;
+  for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+    const [xi, yi] = shape[i];
+    const [xj, yj] = shape[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+  }
+  return hit;
 }

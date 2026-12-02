@@ -1,6 +1,25 @@
 import { ShoppingBasket, Store, UtensilsCrossed, Wine } from "lucide-react";
 import { describe, expect, it } from "vitest";
-import { drinkIcon, placeIcon, productIcon } from "./localIcons";
+import { breweryDrinkIcons, drinkIcon, placeIcon, productIcon } from "./localIcons";
+
+describe("breweryDrinkIcons", () => {
+  const drinks = [
+    { name: "오메기술", icon: "amphora" },
+    { name: "고소리술", icon: "still" },
+    { name: "제주 수제 맥주", icon: "beer" },
+  ];
+
+  it("양조장이 빚는 술의 그림을 차례대로", () => {
+    expect(breweryDrinkIcons({ drinks: ["고소리술", "오메기술"], icon: "still" }, drinks)).toEqual(["still", "amphora"]);
+    expect(breweryDrinkIcons({ drinks: ["제주 수제 맥주"], icon: "bird" }, drinks)).toEqual(["beer"]);
+  });
+
+  it("목록에 없는 술은 건너뛰고, 하나도 없으면 양조장 그림", () => {
+    expect(breweryDrinkIcons({ drinks: ["새 술", "오메기술"], icon: "x" }, drinks)).toEqual(["amphora"]);
+    expect(breweryDrinkIcons({ drinks: ["새 술"], icon: "mountain" }, drinks)).toEqual(["mountain"]);
+    expect(breweryDrinkIcons({ drinks: [], icon: "mountain" }, [])).toEqual(["mountain"]);
+  });
+});
 
 describe("drinkIcon · productIcon", () => {
   it("아는 이름은 그 그림과 설명", () => {

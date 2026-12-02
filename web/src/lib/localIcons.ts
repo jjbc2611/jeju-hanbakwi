@@ -75,6 +75,22 @@ export function drinkIcon(name: string): IconEntry {
   return DRINK_ICONS[name] ?? DRINK_DEFAULT;
 }
 
+/**
+ * 양조장이 빚는 술들의 그림 이름. 양조장의 drinks(술 이름)를 술 목록에서 찾아 그 술의 icon 을 차례대로 돌려줍니다.
+ * 양조장 자체를 나타내는 그림(까치 · 한라산) 대신 "무슨 술을 만드는 곳인지"가 지도에서 바로 보이게 하려는 것입니다.
+ * 목록에 없는 술은 건너뛰고, 하나도 못 찾으면 양조장의 icon 하나를 돌려줍니다. 같은 그림은 한 번만 넣습니다.
+ */
+export function breweryDrinkIcons(
+  brewery: { drinks: string[]; icon: string },
+  drinks: { name: string; icon: string }[],
+): string[] {
+  const found = brewery.drinks
+    .map((name) => drinks.find((d) => d.name === name)?.icon)
+    .filter((icon): icon is string => Boolean(icon));
+  const unique = [...new Set(found)];
+  return unique.length > 0 ? unique : [brewery.icon];
+}
+
 /** 특산품 종류의 그림. 모르는 종류면 장바구니. */
 export function productIcon(kind: string): IconEntry {
   return PRODUCT_ICONS[kind] ?? PRODUCT_DEFAULT;
