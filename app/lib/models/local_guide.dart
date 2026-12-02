@@ -1,0 +1,361 @@
+// 제주 술 · 특산품 도감(`GET /topics/local`)의 서버 응답 모양. docs/api.md 의 "탐라아라길" 절과 1:1 로 맞춥니다.
+// 2026-12 에 더해진 칸(icon · profile · shops · regions · uses · places · restaurants · shop_url · aragil)은
+// 예전 서버에는 없을 수 있어, 비어 있으면 기본값으로 읽습니다 — 서버가 조금 늦게 바뀌어도 앱이 죽지 않게 하려는 것입니다.
+
+List<String> _strings(Object? value) => value == null ? const [] : (value as List).cast<String>();
+
+List<T> _list<T>(Object? value, T Function(Map<String, dynamic>) read) =>
+    value == null ? const [] : [for (final e in value as List) read(e as Map<String, dynamic>)];
+
+/// 양조장 소개의 라인업 한 묶음(예: 꽃술 3종).
+class LineupGroup {
+  final String group;
+  final List<String> items;
+
+  const LineupGroup({required this.group, required this.items});
+
+  factory LineupGroup.fromJson(Map<String, dynamic> json) =>
+      LineupGroup(group: json['group'] as String, items: _strings(json['items']));
+}
+
+/// 주제를 낸 양조장의 소개. 과제 소개 영상에 나온 것만 담깁니다.
+class LocalCompany {
+  final String name;
+  final String where;
+  final String nameStory;
+  final List<String> history;
+  final List<LineupGroup> lineup;
+  final String shopUrl; // 회사가 알려 준 공식 구매처. 확인 전이면 빈 글자
+  final String source; // 출처
+  final String confirm; // 회사에 확인하라는 안내
+
+  const LocalCompany({
+    required this.name,
+    required this.where,
+    required this.nameStory,
+    required this.history,
+    required this.lineup,
+    this.shopUrl = '',
+    required this.source,
+    required this.confirm,
+  });
+
+  factory LocalCompany.fromJson(Map<String, dynamic> json) => LocalCompany(
+        name: json['name'] as String,
+        where: json['where'] as String,
+        nameStory: json['name_story'] as String,
+        history: _strings(json['history']),
+        lineup: _list(json['lineup'], LineupGroup.fromJson),
+        shopUrl: json['shop_url'] as String? ?? '',
+        source: json['source'] as String,
+        confirm: json['confirm'] as String,
+      );
+}
+
+/// 달마다 피는 꽃 하나. [inBloom] 은 서버가 고른 달 기준으로 계산해 줍니다.
+class LocalFlower {
+  final String id;
+  final String name;
+  final List<int> months;
+  final String story;
+  final String? aragil; // 이 꽃으로 빚은 탐라아라길 꽃술의 이름(없으면 null)
+  final bool inBloom;
+
+  const LocalFlower({
+    required this.id,
+    required this.name,
+    required this.months,
+    required this.story,
+    this.aragil,
+    required this.inBloom,
+  });
+
+  factory LocalFlower.fromJson(Map<String, dynamic> json) => LocalFlower(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        months: (json['months'] as List).cast<int>(),
+        story: json['story'] as String,
+        aragil: json['aragil'] as String?,
+        inBloom: json['in_bloom'] as bool,
+      );
+}
+
+/// 취향 찾기에 쓰는 술의 성격. [strength] 1 가볍게 · 2 적당히 · 3 진하게.
+class DrinkProfile {
+  final int strength;
+  final List<String> flavors; // 달콤 · 새콤 · 깔끔 · 구수
+  final List<String> foods; // 고기 · 해산물 · 가벼운 안주
+
+  const DrinkProfile({this.strength = 2, this.flavors = const [], this.foods = const []});
+
+  factory DrinkProfile.fromJson(Map<String, dynamic>? json) => json == null
+      ? const DrinkProfile()
+      : DrinkProfile(
+          strength: json['strength'] as int? ?? 2,
+          flavors: _strings(json['flavors']),
+          foods: _strings(json['foods']),
+        );
+}
+
+/// 술 도감의 술 하나. [icon] 은 화면이 고를 그림 이름이고, 모르는 이름이면 기본 그림을 씁니다.
+class LocalDrink {
+  final String id;
+  final String name;
+  final String kind;
+  final String icon;
+  final String strength;
+  final String story;
+  final String taste;
+  final List<String> pairing;
+  final DrinkProfile profile;
+
+  const LocalDrink({
+    required this.id,
+    required this.name,
+    required this.kind,
+    this.icon = '',
+    required this.strength,
+    required this.story,
+    required this.taste,
+    required this.pairing,
+    this.profile = const DrinkProfile(),
+  });
+
+  factory LocalDrink.fromJson(Map<String, dynamic> json) => LocalDrink(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        kind: json['kind'] as String,
+        icon: json['icon'] as String? ?? '',
+        strength: json['strength'] as String,
+        story: json['story'] as String,
+        taste: json['taste'] as String,
+        pairing: _strings(json['pairing']),
+        profile: DrinkProfile.fromJson(json['profile'] as Map<String, dynamic>?),
+      );
+}
+
+/// 특산품으로 만드는 음식 · 제품.
+class ProductUse {
+  final String name;
+  final String note;
+
+  const ProductUse({required this.name, required this.note});
+
+  factory ProductUse.fromJson(Map<String, dynamic> json) =>
+      ProductUse(name: json['name'] as String, note: json['note'] as String);
+}
+
+/// 특산품을 다루는 곳(시장 · 음식점 거리 · 가게 · 축제 · 체험 · 구경). 가게 하나가 아니라 거리 · 시장 단위입니다.
+class ProductPlace {
+  final String name;
+  final String kind;
+  final String town;
+  final String note;
+
+  const ProductPlace({required this.name, required this.kind, required this.town, required this.note});
+
+  factory ProductPlace.fromJson(Map<String, dynamic> json) => ProductPlace(
+        name: json['name'] as String,
+        kind: json['kind'] as String,
+        town: json['town'] as String,
+        note: json['note'] as String,
+      );
+}
+
+/// 특산품 하나. [inSeason] 은 서버가 고른 달 기준으로 계산해 줍니다.
+/// [regions] 는 나는 지역(그림 지도의 지역 이름)이고, 빈 목록이면 제주 전역입니다.
+class LocalProduct {
+  final String id;
+  final String name;
+  final String kind;
+  final String area;
+  final List<int> months;
+  final String note;
+  final bool inSeason;
+  final List<String> shops; // 파는 시장(LocalShop 의 id)
+  final List<String> regions;
+  final List<ProductUse> uses;
+  final List<ProductPlace> places;
+
+  const LocalProduct({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.area,
+    required this.months,
+    required this.note,
+    required this.inSeason,
+    this.shops = const [],
+    this.regions = const [],
+    this.uses = const [],
+    this.places = const [],
+  });
+
+  factory LocalProduct.fromJson(Map<String, dynamic> json) => LocalProduct(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        kind: json['kind'] as String,
+        area: json['area'] as String,
+        months: (json['months'] as List).cast<int>(),
+        note: json['note'] as String,
+        inSeason: json['in_season'] as bool,
+        shops: _strings(json['shops']),
+        regions: _strings(json['regions']),
+        uses: _list(json['uses'], ProductUse.fromJson),
+        places: _list(json['places'], ProductPlace.fromJson),
+      );
+}
+
+/// 특산품을 살 수 있는 시장. [days] 는 "매일" 또는 오일장의 날짜 끝자리("2 · 7일").
+class LocalShop {
+  final String id;
+  final String name;
+  final String area;
+  final String town;
+  final double lat;
+  final double lng;
+  final String days;
+  final List<String> kinds;
+  final String note;
+
+  const LocalShop({
+    required this.id,
+    required this.name,
+    required this.area,
+    required this.town,
+    required this.lat,
+    required this.lng,
+    required this.days,
+    required this.kinds,
+    required this.note,
+  });
+
+  factory LocalShop.fromJson(Map<String, dynamic> json) => LocalShop(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        area: json['area'] as String,
+        town: json['town'] as String,
+        lat: (json['lat'] as num).toDouble(),
+        lng: (json['lng'] as num).toDouble(),
+        days: json['days'] as String,
+        kinds: _strings(json['kinds']),
+        note: json['note'] as String,
+      );
+}
+
+class Brewery {
+  final String id;
+  final String name;
+  final String area;
+  final String town;
+  final double lat;
+  final double lng;
+  final List<String> drinks;
+  final String icon;
+  final String note;
+
+  const Brewery({
+    required this.id,
+    required this.name,
+    required this.area,
+    required this.town,
+    required this.lat,
+    required this.lng,
+    required this.drinks,
+    this.icon = '',
+    required this.note,
+  });
+
+  factory Brewery.fromJson(Map<String, dynamic> json) => Brewery(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        area: json['area'] as String,
+        town: json['town'] as String,
+        // 서버가 정수로 줄 수도 있어서 num 으로 받습니다.
+        lat: (json['lat'] as num).toDouble(),
+        lng: (json['lng'] as num).toDouble(),
+        drinks: _strings(json['drinks']),
+        icon: json['icon'] as String? ?? '',
+        note: json['note'] as String,
+      );
+}
+
+/// 술을 곁들이는 음식점 거리 · 시장. [drinks] 는 어울리는 술(LocalDrink 의 name), [region] 은 그림 지도의 지역 이름.
+class LocalRestaurant {
+  final String id;
+  final String name;
+  final String kind;
+  final String area;
+  final String region;
+  final String town;
+  final double lat;
+  final double lng;
+  final List<String> dishes;
+  final List<String> drinks;
+  final String note;
+
+  const LocalRestaurant({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.area,
+    required this.region,
+    required this.town,
+    required this.lat,
+    required this.lng,
+    required this.dishes,
+    required this.drinks,
+    required this.note,
+  });
+
+  factory LocalRestaurant.fromJson(Map<String, dynamic> json) => LocalRestaurant(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        kind: json['kind'] as String,
+        area: json['area'] as String,
+        region: json['region'] as String,
+        town: json['town'] as String,
+        lat: (json['lat'] as num).toDouble(),
+        lng: (json['lng'] as num).toDouble(),
+        dishes: _strings(json['dishes']),
+        drinks: _strings(json['drinks']),
+        note: json['note'] as String,
+      );
+}
+
+/// 제주 술 · 특산품 도감 한 벌. products 는 [month] 에 제철인 것이 앞에 옵니다.
+class LocalGuide {
+  final int month;
+  final String notice; // 화면에 반드시 보여 줍니다.
+  final LocalCompany company;
+  final List<LocalFlower> flowers;
+  final List<LocalDrink> drinks;
+  final List<LocalProduct> products;
+  final List<LocalShop> shops;
+  final List<Brewery> breweries;
+  final List<LocalRestaurant> restaurants;
+
+  const LocalGuide({
+    required this.month,
+    required this.notice,
+    required this.company,
+    required this.flowers,
+    required this.drinks,
+    required this.products,
+    this.shops = const [],
+    required this.breweries,
+    this.restaurants = const [],
+  });
+
+  factory LocalGuide.fromJson(Map<String, dynamic> json) => LocalGuide(
+        month: json['month'] as int,
+        notice: json['notice'] as String,
+        company: LocalCompany.fromJson(json['company'] as Map<String, dynamic>),
+        flowers: _list(json['flowers'], LocalFlower.fromJson),
+        drinks: _list(json['drinks'], LocalDrink.fromJson),
+        products: _list(json['products'], LocalProduct.fromJson),
+        shops: _list(json['shops'], LocalShop.fromJson),
+        breweries: _list(json['breweries'], Brewery.fromJson),
+        restaurants: _list(json['restaurants'], LocalRestaurant.fromJson),
+      );
+}

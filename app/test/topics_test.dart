@@ -74,8 +74,8 @@ void main() {
       expect(g.month, 11);
       expect(g.products.first.inSeason, isTrue);
       expect(g.products.last.inSeason, isFalse);
-      expect(g.drinks.single.pairing, ['옥돔구이', '빙떡']);
-      expect(g.breweries.single.lng, 126.0);
+      expect(g.drinks.first.pairing, ['옥돔구이', '빙떡']);
+      expect(g.breweries.first.lng, 126.0);
     });
 
     test('Topic', () {
@@ -103,8 +103,41 @@ void main() {
 
     test('LocalGuide: company · flowers 를 읽는다', () {
       final g = LocalGuide.fromJson(localJson());
-      expect(g.company.lineup.single.items, ['동백꽃', '유채꽃', '메밀꽃']);
+      expect(g.company.lineup.first.items, ['동백꽃', '유채꽃', '메밀꽃']);
+      expect(g.company.shopUrl, '');
       expect(g.flowers.where((f) => f.inBloom).map((f) => f.id), ['buckwheat']);
+      expect(g.flowers.first.aragil, '동백꽃');
+    });
+
+    test('LocalGuide: 도감 넓히기의 새 칸(icon · profile · regions · uses · places · shops · restaurants)을 읽는다', () {
+      final g = LocalGuide.fromJson(localJson());
+      expect(g.drinks.first.icon, 'amphora');
+      expect(g.drinks.last.profile.strength, 3);
+      expect(g.drinks.last.profile.foods, ['고기']);
+      final bangeo = g.products.first;
+      expect(bangeo.regions, ['대정']);
+      expect(bangeo.uses.single.name, '방어회');
+      expect(bangeo.places.single.kind, '음식점 거리');
+      expect(g.products.last.regions, isEmpty); // 칸이 없으면 빈 목록(= 제주 전역)
+      expect(g.shops.single.days, '매일');
+      expect(g.breweries.last.icon, 'still');
+      expect(g.restaurants.map((r) => r.region), ['대정', '제주 시내']);
+    });
+
+    test('LocalGuide: 예전 서버(새 칸이 없음)의 응답도 기본값으로 읽는다', () {
+      final old = localJson()
+        ..remove('shops')
+        ..remove('restaurants');
+      (old['company'] as Map).remove('shop_url');
+      for (final d in old['drinks'] as List) {
+        (d as Map)..remove('icon')..remove('profile');
+      }
+      final g = LocalGuide.fromJson(old);
+      expect(g.shops, isEmpty);
+      expect(g.restaurants, isEmpty);
+      expect(g.company.shopUrl, '');
+      expect(g.drinks.first.icon, '');
+      expect(g.drinks.first.profile.strength, 2);
     });
 
     test('monthsText', () {

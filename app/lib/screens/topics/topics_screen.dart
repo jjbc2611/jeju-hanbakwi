@@ -7,7 +7,7 @@ import '../../theme.dart';
 import '../../widgets/state_views.dart';
 import 'coast_screen.dart';
 import 'global_screen.dart';
-import 'local_screen.dart';
+import '../dogam/dogam_home_screen.dart';
 
 /// "기업 주제" 탭의 첫 화면: 기업이 낸 질문 세 가지와, 그것을 푼 샘플 기능으로 가는 카드.
 class TopicsScreen extends StatefulWidget {
@@ -41,7 +41,7 @@ class _TopicsScreenState extends State<TopicsScreen> {
     final Widget? page = switch (topic.id) {
       'coast' => CoastScreen(topic: topic),
       'global' => GlobalScreen(topic: topic),
-      'local' => LocalScreen(topic: topic),
+      'local' => DogamHomeScreen(topic: topic), // 제주 술 · 특산품 도감(따로 서는 작은 홈)
       _ => null,
     };
     if (page == null) return;

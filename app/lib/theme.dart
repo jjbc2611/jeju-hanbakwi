@@ -12,6 +12,20 @@ class AppColors {
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
 }
 
+/// 제주 술 · 특산품 도감 화면들만 쓰는 색(docs/design.md 의 도감 토큰, 웹 globals.css 와 같은 값).
+/// 한지 바탕 · 먹색 · 금빛 선으로 전통과 세련을 함께 담습니다.
+class DogamColors {
+  static const hanji = Color(0xFFF4EEE2); // 한지 바탕
+  static const meok = Color(0xFF1C1A17); // 먹색: 첫 화면 바탕, 제목
+  static const gold = Color(0xFFA8834A); // 금빛 선 · 작은 머리글 · 차례 숫자
+  static const dongbaek = Color(0xFFA8242C); // 동백 붉은빛
+  static const yuchae = Color(0xFFD9A521); // 유채 노란빛
+  static const memil = Color(0xFF7D7299); // 막걸리 · 나물 그림의 색(메밀꽃 꽃술은 흰빛으로 따로 칠합니다)
+  static const bada = Color(0xFF1F4E6B); // 깊은 바다빛
+  static const goldLine = Color(0x66A8834A); // 금빛 선(40%): 장 머리 밑줄 · 단추 테
+  static const goldFaint = Color(0x4DA8834A); // 옅은 금빛 선(30%): 카드 테 · 구분선
+}
+
 class AppRadius {
   static const double card = 16;
   static const double pill = 999;

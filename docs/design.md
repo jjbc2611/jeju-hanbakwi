@@ -36,6 +36,8 @@
 | bada | `#1F4E6B` | 푸드페어링 4종의 색 가운데 하나 (먹 · 금 · 동백 · 바다 차례) |
 | 창살 무늬 `.aragil-lattice` | 28px 금빛 격자 | 첫 화면 바탕에 아주 옅게 |
 
+앱은 같은 값을 `app/lib/theme.dart` 의 `DogamColors` 한 곳에 두었습니다(금빛 선 40% · 30% 는 `goldLine` · `goldFaint`). 앱에는 명조체 글꼴 파일을 넣지 않아(용량) 제목은 Pretendard 굵은 글씨로 대신하고, 그림은 lucide 대신 Material 그림을 씁니다(짝은 `app/lib/dogam_icons.dart`).
+
 사진이 없는 관광지(`image_url` 이 null)는 **대체 그림**을 보여 줍니다: 테마에 따라 색이 다른 부드러운 그라데이션 바탕 + 가운데 작은 아이콘. (바다 = 틸 계열, 오름·숲 = 초록 계열, 그 밖 = 오렌지·모래 계열)
 
 ## 화면 (웹·앱 공통)

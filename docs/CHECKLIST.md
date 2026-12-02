@@ -1,6 +1,6 @@
 # 작업 체크리스트 — 제주 한 바퀴
 
-마지막 갱신: 2026-11-20
+마지막 갱신: 2026-12-02
 
 ## 일하는 순서 (기능 하나마다)
 
@@ -597,3 +597,15 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 로컬 화면 — 웹 | ✅ 넓은 화면(1280px): 경험하기 지도(표선 고르면 금빛) · 알기 특산품 이야기 · 즐기기 술 거르기 · 취향 찾기 결과(진하게 · 구수 · 고기 → 고소리술 100%). 휴대폰(375px): 여섯 화면 모두 옆으로 넘치지 않음. 이튿날 다시 띄워 일곱 화면 모두 서버 응답 200 · 오류 상자 없음(Docker 가 켜지지 않아 이때는 서버를 파일 자료로 띄움 — 자료 내용은 DB 와 같음) |
 | DB | Supabase(myjeju2) SQL Editor 에서 006 실행 + 여섯 표 자료 upsert → `local_restaurants` 8줄, uses 가 있는 특산품 16, profile 이 있는 술 6 |
 | 배포 주소 | ✅ 서버 · 웹 `c929dbf` 를 Production 으로 올림. `jeju-hanbakwi-api-ten.vercel.app/status` → `database: ok`, `/topics/local` 에 restaurants 8 · regions · profile. `jeju-hanbakwi-sand.vercel.app` 의 홈 · 탐라아라길 · 알기 · 경험하기 · 즐기기 · 취향 찾기 여섯 화면 모두 제목 정상, 오류 상자 없음, 한자 0자, 지도(홈 · 알기 · 경험하기 · 즐기기) 나옴, 즐기기 카드 8곳 |
+
+## 앱에 도감 옮기기 — 웹의 `/dogam` 일곱 화면을 Flutter 로 (2026-12-02)
+
+| 무엇 | 내용 |
+|---|---|
+| 바꾼 것 | 기업 주제 탭의 "탐라아라길" 카드가 예전 한 화면(`local_screen.dart` · OSM 지도 `brewery_map.dart`, 지움) 대신 **도감 홈**(`screens/dogam/`)을 엶. 홈(첫 화면 · 01 ~ 04 맛보기 · 05 · 06 카드 · 맺음) + 오른쪽 위 책 단추 메뉴로 01 탐라아라길 · 02 알기 · 03 찾기 · 04 경험하기 · 05 즐기기 · 06 취향 찾기. 웹과 같은 서버 주소(`GET /topics/local`) 하나만 부름 |
+| 모델 | `models/local_guide.dart` 로 따로 빼고 새 칸(icon · profile · shops · regions · uses · places · restaurants · shop_url · aragil)을 읽음. 예전 서버처럼 칸이 없어도 기본값으로 읽음 |
+| 계산 | 웹 `aragil.ts` · `match.ts` · `jejuMap.ts` · `localIcons.ts` 와 같은 규칙을 `dogam.dart` · `dogam_match.dart` · `jeju_map.dart` · `dogam_icons.dart` 로. 그림 지도는 CustomPainter 로 같은 해안선 · 열두 지역 · 우도를 그림 |
+| 웹과 다른 점 | 명조체 글꼴 없음(Pretendard 굵게), lucide 대신 Material 그림, 홈의 장식 그림은 섬 풍경 하나만(술독 · 동백 · 초가 · 돌하르방은 옮기지 않음), 넓은 화면의 가로 연표 대신 세로 연표 |
+| 자동 테스트 | ✅ 앱 `flutter test` 190건(이전 164건 + 도감 계산 16 · 모델 2 · 화면 8). `flutter analyze` 오류 · 경고 0 — 남은 49건은 모두 Flutter 3.50 의 `package:flutter/material.dart` 지원 중단 안내(info)로 프로젝트의 모든 화면 파일에 원래 있던 것 |
+| 로컬 화면 — 앱 | ✅ `flutter build web` 을 휴대폰 폭(412px) Chrome 으로 열고 로컬 서버(`localhost:8000`, 도감 자료 6 · 16 · 6 · 6 · 8)에 연결. 홈과 여섯 장 모두 나옴, 옆으로 넘치지 않음. 취향 찾기 진하게 · 구수 · 고기 → 고소리술 100%(빚는 양조장 2 · 곁들일 곳 3 · 다른 후보 60% · 45%), 경험하기에서 제주술익는집을 고르면 표선이 금빛 |
+| ⏳ 확인 못 한 것 | 안드로이드 에뮬레이터 · 실제 폰(이 PC 에 기기가 없어 Chrome 으로만 확인). 구매 단추 · "대략의 위치 보기"가 바깥 브라우저를 여는 것(누르는 것까지는 하지 않음). 로컬 서버의 `/status` 는 DB(Docker)가 꺼져 있어 500 — 도감 자료는 파일 자료로 나옴 |

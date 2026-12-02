@@ -1,0 +1,142 @@
+// 제주 술 · 특산품 도감 화면들의 상태. 모두 같은 `GET /topics/local` 을 불러오는 LocalController 를 바탕으로,
+// 화면마다 고른 것(특산품 · 분류 · 시 · 양조장 · 술 · 음식점 · 취향 답)만 더해 들고 있습니다.
+// 화면은 이 값을 읽어 그리기만 하고, 고르는 규칙은 여기와 순수 함수(dogam.dart · dogam_match.dart)에 둡니다.
+
+import '../dogam.dart';
+import '../dogam_match.dart';
+import '../models/local_guide.dart';
+import 'topics_controllers.dart';
+
+/// 02 알기: 달 · 펼친 특산품.
+class SeasonController extends LocalController {
+  SeasonController({required super.api});
+
+  bool _touched = false; // 아직 고르지 않았으면 맨 앞(이 달에 제철인) 특산품을 펼쳐 둡니다
+  String? _picked; // 고른 특산품 id. _touched 인데 null 이면 닫은 것
+
+  /// 지금 펼친 특산품. 없으면 null.
+  LocalProduct? get openProduct {
+    final products = data?.products ?? const <LocalProduct>[];
+    final id = _touched ? _picked : (products.isEmpty ? null : products.first.id);
+    for (final p in products) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  /// 같은 것을 다시 누르면 닫습니다.
+  void pickProduct(String id) {
+    _picked = openProduct?.id == id ? null : id;
+    _touched = true;
+    notifyListeners();
+  }
+
+  void closeProduct() {
+    _picked = null;
+    _touched = true;
+    notifyListeners();
+  }
+
+  // 달을 바꾸면 특산품 차례가 달라지므로, 다시 맨 앞 것을 펼칩니다.
+  @override
+  void onLoaded(LocalGuide value) {
+    _touched = false;
+    _picked = null;
+  }
+}
+
+/// 03 찾기: 술 분류. "" 이면 전체.
+class DrinksController extends LocalController {
+  DrinksController({required super.api});
+
+  String kind = '';
+
+  List<String> get kinds => drinkKinds(data?.drinks ?? const []);
+  List<LocalDrink> get shown => filterDrinks(data?.drinks ?? const [], kind);
+  int countOf(String k) => filterDrinks(data?.drinks ?? const [], k).length;
+
+  void setKind(String value) {
+    kind = value;
+    notifyListeners();
+  }
+}
+
+/// 04 경험하기: 시 거르기 · 고른 양조장.
+class BreweriesController extends LocalController {
+  BreweriesController({required super.api});
+
+  static const cities = ['제주시', '서귀포시'];
+
+  String city = ''; // "" 이면 제주 전체
+  String? picked;
+
+  List<Brewery> get breweries => data?.breweries ?? const [];
+  Brewery? get pickedBrewery => _find(picked);
+  bool inCity(Brewery b) => city.isEmpty || b.area == city;
+
+  Brewery? _find(String? id) {
+    for (final b in breweries) {
+      if (b.id == id) return b;
+    }
+    return null;
+  }
+
+  void setCity(String value) {
+    city = value;
+    notifyListeners();
+  }
+
+  void pick(String id) {
+    picked = picked == id ? null : id;
+    notifyListeners();
+  }
+}
+
+/// 05 즐기기: 술로 거르기 · 고른 음식점.
+class TableController extends LocalController {
+  TableController({required super.api});
+
+  String drink = ''; // "" 이면 모든 술
+  String? picked;
+
+  List<LocalRestaurant> get places => data?.restaurants ?? const [];
+  List<String> get drinkNames => drinksWithTables(data?.drinks ?? const [], places);
+  bool fits(LocalRestaurant r) => drink.isEmpty || r.drinks.contains(drink);
+
+  LocalRestaurant? get pickedPlace {
+    for (final r in places) {
+      if (r.id == picked) return r;
+    }
+    return null;
+  }
+
+  void setDrink(String value) {
+    drink = value;
+    notifyListeners();
+  }
+
+  void pick(String id) {
+    picked = picked == id ? null : id;
+    notifyListeners();
+  }
+}
+
+/// 06 취향 찾기: 세 물음의 답과 결과.
+class MatchController extends LocalController {
+  MatchController({required super.api});
+
+  MatchAnswers answers = MatchAnswers.empty;
+
+  bool get done => answers.isComplete;
+  List<MatchResult> get results => done ? matchDrinks(data?.drinks ?? const [], answers) : const [];
+
+  void answer(MatchKey key, Object value) {
+    answers = choose(answers, key, value);
+    notifyListeners();
+  }
+
+  void reset() {
+    answers = MatchAnswers.empty;
+    notifyListeners();
+  }
+}

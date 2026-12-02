@@ -155,35 +155,161 @@ void main() {
     expect(find.text('Visit Jeju (official tourism site)'), findsOneWidget);
   });
 
-  testWidgets('탐라아라길: 양조장 소개 · 지금 피는 꽃 · 알기/찾기/경험하기 제목', (tester) async {
-    await openTopicsTab(tester, FakeApi());
-    await openCard(tester, 'local 샘플 기능');
-    await tester.scrollUntilVisible(find.text('경험하기 · 양조장'), 600, scrollable: find.byType(Scrollable).first);
+  group('제주 술 · 특산품 도감', () {
+    const heroTitle = '제주의 계절을,\n한 잔에.'; // 첫 화면 제목(두 줄)
 
-    expect(find.text('탐라아라길 양조장'), findsOneWidget);
-    expect(find.text('꽃술 3종'), findsOneWidget);
-    expect(find.text('동백꽃'), findsOneWidget);
-    expect(find.text('알기 · 그 달의 꽃'), findsOneWidget);
-    expect(find.text('지금 피는 꽃'), findsOneWidget); // 11월에는 메밀 하나만
-    expect(find.text('9 · 10 · 11월'), findsOneWidget);
-    expect(find.text('알기 · 11월 제철'), findsOneWidget);
-    expect(find.text('찾기 · 전통주 도감'), findsOneWidget);
+    /// 도감 메뉴(오른쪽 위 책 그림)를 열어 장 하나로 갑니다.
+    Future<void> openPage(WidgetTester tester, String label) async {
+      await tester.tap(find.byTooltip('도감 메뉴'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    // 도감은 기업 주제 목록 위에 쌓인 화면이라, 맨 위 화면의 스크롤(마지막 Scrollable)을 움직입니다.
+    Finder dogamList() => find.byType(Scrollable).last;
+
+    Future<void> scrollTo(WidgetTester tester, Finder finder, {double delta = 300}) async {
+      await tester.scrollUntilVisible(finder, delta, scrollable: dogamList());
+      await tester.ensureVisible(finder.first); // 화면 끝에 걸쳐 있으면 누르기가 빗나가므로 마저 보이게 합니다
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('홈: 첫 화면 · 학습용 안내 · 01 ~ 06 의 장이 차례로 보인다', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+
+      expect(find.text('제주 술 · 특산품 도감'), findsOneWidget); // 머리
+      expect(find.text(heroTitle, findRichText: true), findsOneWidget);
+      await scrollTo(tester, find.text('수업용 샘플 자료입니다.'));
+      await scrollTo(tester, find.text('꽃술 3종'));
+      expect(find.text('탐라아라길 양조장'), findsWidgets);
+      expect(find.byTooltip('탐라아라길 동백꽃 구매처 찾아보기'), findsOneWidget);
+      await scrollTo(tester, find.text('11월의 제주'));
+      await scrollTo(tester, find.text('방어'));
+      expect(find.text('한라봉'), findsNothing); // 제철이 아닌 것은 홈에 없음
+      await scrollTo(tester, find.text('제주 술 도감'));
+      await scrollTo(tester, find.text('양조장 찾아가기'));
+      await scrollTo(tester, find.text('나에게 맞는 제주 술'));
+      await scrollTo(tester, find.text('한 잔의 이야기, 곧 이어집니다'));
+    });
+
+    testWidgets('홈: 서버가 꺼져 있으면 첫 화면은 그대로 두고 다시 시도 단추', (tester) async {
+      await openTopicsTab(tester, _FailingLocalApi());
+      await openCard(tester, 'local 샘플 기능');
+      expect(find.text(heroTitle, findRichText: true), findsOneWidget);
+      await scrollTo(tester, find.text('다시 시도'));
+    });
+
+    testWidgets('01 탐라아라길: 양조장의 시간 연표 · 꽃술 3종 · 푸드페어링 4종', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '01  탐라아라길');
+
+      expect(find.text('구매처'), findsOneWidget);
+      await scrollTo(tester, find.text('양조장의 시간'));
+      expect(find.text('2017'), findsOneWidget);
+      expect(find.text('2026.4'), findsOneWidget);
+      await scrollTo(tester, find.text('지금'));
+      await scrollTo(tester, find.text('꽃술 3종'));
+      await scrollTo(tester, find.text('메밀꽃'));
+      await scrollTo(tester, find.text('푸드페어링 4종'));
+      await scrollTo(tester, find.text('돌담'));
+    });
+
+    testWidgets('02 알기: 맨 앞 특산품이 펼쳐져 있고, 달을 바꾸면 그 달로 다시 불러온다', (tester) async {
+      final api = _RecordingApi();
+      await openTopicsTab(tester, api);
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '02  알기');
+
+      expect(find.text('11월의 꽃'), findsOneWidget);
+      expect(find.text('지금 피는 꽃'), findsOneWidget); // 11월에는 메밀 하나만
+      await scrollTo(tester, find.text('이렇게 즐겨요'));
+      expect(find.text('방어회'), findsOneWidget);
+      await scrollTo(tester, find.text('모슬포항'));
+
+      await scrollTo(tester, find.text('3월'), delta: -300); // 달 단추는 위쪽에 있습니다
+      await tester.tap(find.text('3월'));
+      await tester.pumpAndSettle();
+      expect(api.months.last, 3);
+      expect(find.text('3월의 꽃'), findsOneWidget);
+    });
+
+    testWidgets('03 찾기: 분류 단추로 거른다', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '03  찾기');
+
+      expect(find.text('오메기술'), findsOneWidget);
+      expect(find.text('고소리술'), findsOneWidget);
+      await tester.tap(find.text('증류주').first);
+      await tester.pumpAndSettle();
+      expect(find.text('오메기술'), findsNothing);
+      expect(find.text('고소리술'), findsOneWidget);
+    });
+
+    testWidgets('04 경험하기: 목록을 누르면 펼쳐지고, 시 단추로 거른다', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '04  경험하기');
+
+      await scrollTo(tester, find.text('성읍 양조장'));
+      await tester.tap(find.text('성읍 양조장'));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('대략의 위치 보기'));
+      expect(find.text('서귀포시 · 표선 · 표선면 성읍리'), findsOneWidget);
+
+      await scrollTo(tester, find.text('제주 전체'));
+      await tester.tap(find.text('서귀포시').first);
+      await tester.pumpAndSettle();
+      expect(find.text('제주샘주'), findsNothing); // 제주시 목록이 빠짐
+    });
+
+    testWidgets('05 즐기기: 술 단추로 고르면 어울리지 않는 곳은 흐려진다', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '05  즐기기');
+
+      await scrollTo(tester, find.text('모슬포항 방어 식당가'));
+      await scrollTo(tester, find.text('오메기술').first);
+      await tester.tap(find.text('오메기술').first);
+      await tester.pumpAndSettle();
+      final faded = tester.widget<Opacity>(
+        find.ancestor(of: find.text('모슬포항 방어 식당가'), matching: find.byType(Opacity)).first,
+      );
+      expect(faded.opacity, lessThan(1));
+    });
+
+    testWidgets('06 취향 찾기: 세 가지를 고르면 가장 잘 맞는 술과 만나는 곳이 나온다', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '06  취향 찾기');
+
+      expect(find.text('0 / 3'), findsOneWidget);
+      for (final label in ['진하게', '구수하게', '고기']) {
+        await scrollTo(tester, find.text(label));
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('3 / 3'), findsOneWidget);
+      await scrollTo(tester, find.text('나에게 가장 잘 맞는 술'));
+      expect(find.text('100'), findsOneWidget);
+      expect(find.text('구수한 맛'), findsOneWidget);
+      await scrollTo(tester, find.text('빚는 양조장'));
+      await scrollTo(tester, find.text('다시 고르기'));
+      await tester.tap(find.text('다시 고르기'));
+      await tester.pumpAndSettle();
+      // 결과가 줄어들어 안내 상자가 화면 위쪽에 있을 수 있으므로 위로 올려 찾습니다.
+      await scrollTo(tester, find.text('세 가지를 모두 고르면 여기에 어울리는 술이 나와요.'), delta: -300);
+      await scrollTo(tester, find.text('0 / 3'), delta: -300);
+    });
   });
+}
 
-  testWidgets('탐라아라길: notice 가 보이고, 달을 바꾸면 그 달로 다시 불러온다', (tester) async {
-    final api = _RecordingApi();
-    await openTopicsTab(tester, api);
-    await openCard(tester, 'local 샘플 기능');
-
-    expect(find.text('수업용 샘플 자료입니다.'), findsOneWidget);
-    expect(find.text('알기 · 11월 제철'), findsOneWidget);
-    expect(find.text('제철'), findsOneWidget); // 제철인 방어 하나만
-
-    await tester.tap(find.text('3월'));
-    await tester.pumpAndSettle();
-    expect(api.months, [null, 3]);
-    expect(find.text('알기 · 3월 제철'), findsOneWidget);
-  });
+class _FailingLocalApi extends FakeApi {
+  @override
+  Future<LocalGuide> getLocalGuide({int? month}) async => throw const ApiException('서버에 연결할 수 없어요.');
 }
 
 class _FailingTopicsApi extends FakeApi {
