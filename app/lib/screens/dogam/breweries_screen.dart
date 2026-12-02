@@ -51,15 +51,15 @@ class BreweriesScreen extends StatelessWidget {
             ),
           ),
           if (chosen != null) Gutter(top: 12, child: _Detail(brewery: chosen)),
-          const Gutter(
+          Gutter(
             top: 20,
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: 10,
               runSpacing: 2,
               children: [
-                Text('술 종류로 보기', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
-                Text('고른 술을 빚는 양조장만 지도와 목록에 남습니다', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('술 종류로 보기', style: serifStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                const Text('고른 술을 빚는 양조장만 지도와 목록에 남습니다', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             ),
           ),
@@ -163,7 +163,8 @@ class _DrinkDot extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(color: Color.alphaBlend(entry.tone.soft, Colors.white), shape: BoxShape.circle),
-      child: Icon(entry.icon, size: size * 0.55, color: entry.tone.ink),
+      alignment: Alignment.center,
+      child: entry.draw(size * 0.55),
     );
   }
 }
@@ -181,7 +182,7 @@ class _CityHead extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(city, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+          Text(city, style: serifStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok)),
           const SizedBox(width: 10),
           Text('$count곳', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
         ],
@@ -211,7 +212,7 @@ class _BreweryRow extends StatelessWidget {
             children: [
               Text(brewery.name,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: here ? DogamColors.hanji : DogamColors.meok)),
+                  style: serifStyle(fontSize: 16, fontWeight: FontWeight.w700, color: here ? DogamColors.hanji : DogamColors.meok)),
               Text('${brewery.town} · ${regionOf(brewery.town, brewery.area)}',
                   style: TextStyle(fontSize: 12, color: here ? DogamColors.hanji.withValues(alpha: 0.7) : AppColors.muted)),
             ],
@@ -322,7 +323,7 @@ class _Detail extends StatelessWidget {
                     Text('${brewery.area} · ${regionOf(brewery.town, brewery.area)} · ${brewery.town}',
                         style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                     Text(brewery.name,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                        style: serifStyle(fontSize: 20, fontWeight: FontWeight.w700, color: DogamColors.meok)),
                   ],
                 ),
               ),

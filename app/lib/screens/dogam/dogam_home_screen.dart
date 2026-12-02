@@ -91,12 +91,12 @@ class _Hero extends StatelessWidget {
                   const Text('제주의 열두 달 · ${Dogam.mark}',
                       style: TextStyle(fontSize: 12, letterSpacing: 3, color: DogamColors.gold)),
                   const SizedBox(height: 18),
-                  const Text.rich(
+                  Text.rich(
                     TextSpan(children: [
                       TextSpan(text: '제주의 계절을,\n'),
                       TextSpan(text: '한 잔에.', style: TextStyle(color: DogamColors.gold)),
                     ]),
-                    style: TextStyle(fontSize: 40, height: 1.2, fontWeight: FontWeight.w700, color: DogamColors.hanji),
+                    style: serifStyle(fontSize: 40, height: 1.2, fontWeight: FontWeight.w700, color: DogamColors.hanji),
                   ),
                   const SizedBox(height: 18),
                   Container(height: 1, width: 72, color: DogamColors.gold),
@@ -175,7 +175,7 @@ class _LineupBox extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(group.group,
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: dark ? DogamColors.gold : DogamColors.meok)),
+              style: serifStyle(fontSize: 17, fontWeight: FontWeight.w700, color: dark ? DogamColors.gold : DogamColors.meok)),
           for (var i = 0; i < group.items.length; i++)
             Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -231,7 +231,7 @@ class _ThisMonth extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(f.name,
-                          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                          style: serifStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok)),
                     ),
                     Text(seasonText(f.months),
                         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: DogamColors.gold)),
@@ -256,7 +256,7 @@ class _ThisMonth extends StatelessWidget {
                 children: [
                   IconBadge(productIcon(p.kind), size: 36),
                   const SizedBox(height: 8),
-                  Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                  Text(p.name, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
                   Text('${p.kind} · ${p.area}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                 ],
               ),
@@ -350,7 +350,7 @@ class _Drinks extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(d.name,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                      style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
                   const SizedBox(height: 4),
                   // 분류 이름이 길면("맑은 술(약주)") 두 줄로 꺾이지 않게 한 줄 안에서 줄여 보입니다.
                   FittedBox(
@@ -395,7 +395,7 @@ class _Breweries extends StatelessWidget {
                 const BreweryMark(size: 36),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(b.name, style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                  child: Text(b.name, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
                 ),
                 Text(b.area, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
@@ -418,7 +418,7 @@ class _MoreWays extends StatelessWidget {
           id: DogamPageId.table,
           title: '술 곁들이는 음식점',
           line: '흑돼지 거리부터 모슬포 방어 식당가까지, 제주 술과 어울리는 곳',
-          icon: Icons.restaurant,
+          icon: 'utensils-crossed',
           dark: false,
         ),
         const SizedBox(height: 12),
@@ -426,7 +426,7 @@ class _MoreWays extends StatelessWidget {
           id: DogamPageId.match,
           title: '나에게 맞는 제주 술',
           line: '도수 · 맛 · 함께할 음식, 세 가지만 고르면 어울리는 한 잔을',
-          icon: Icons.liquor,
+          icon: 'sul',
           dark: true,
         ),
       ],
@@ -439,7 +439,7 @@ class _WayCard extends StatelessWidget {
   final DogamPageId id;
   final String title;
   final String line;
-  final IconData icon;
+  final String icon; // 그림 파일 이름
   final bool dark;
 
   @override
@@ -462,7 +462,7 @@ class _WayCard extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(color: dark ? DogamColors.gold : DogamColors.meok, shape: BoxShape.circle),
-                child: Icon(icon, color: dark ? DogamColors.meok : DogamColors.gold),
+                child: DogamGlyph(icon, size: 24, color: dark ? DogamColors.meok : DogamColors.gold),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -472,7 +472,7 @@ class _WayCard extends StatelessWidget {
                     Text('${page.mark} ${page.label}',
                         style: const TextStyle(fontSize: 12, letterSpacing: 3, color: DogamColors.gold)),
                     Text(title,
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: dark ? DogamColors.hanji : DogamColors.meok)),
+                        style: serifStyle(fontSize: 18, fontWeight: FontWeight.w700, color: dark ? DogamColors.hanji : DogamColors.meok)),
                     Text(line,
                         style: TextStyle(fontSize: 13, color: dark ? DogamColors.hanji.withValues(alpha: 0.7) : AppColors.muted)),
                   ],
@@ -504,11 +504,11 @@ class _Closing extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(Dogam.seal, style: TextStyle(fontSize: 48, color: DogamColors.gold.withValues(alpha: 0.4))),
+          Text(Dogam.seal, style: serifStyle(fontWeight: FontWeight.w600, fontSize: 48, color: DogamColors.gold.withValues(alpha: 0.4))),
           const SizedBox(height: 8),
-          const Text('한 잔의 이야기, 곧 이어집니다',
+          Text('한 잔의 이야기, 곧 이어집니다',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+              style: serifStyle(fontSize: 24, fontWeight: FontWeight.w700, color: DogamColors.meok)),
           const SizedBox(height: 8),
           Text('${company.name}의 꽃술과 푸드페어링을 먼저 만나 보세요.',
               textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),

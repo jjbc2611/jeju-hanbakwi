@@ -1,7 +1,6 @@
 // 도감의 순수 계산 테스트(lib/dogam.dart · dogam_match.dart · jeju_map.dart · dogam_icons.dart).
 // 웹의 aragil.test.ts · match.test.ts · jejuMap.test.ts · localIcons.test.ts 와 같은 규칙을 확인합니다.
 
-import 'package:flutter/material.dart' show Icons, Offset;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/dogam.dart';
 import 'package:jeju_hanbakwi/dogam_icons.dart';
@@ -225,7 +224,7 @@ void main() {
     });
 
     test('아는 이름은 그 그림, 모르는 이름은 기본 그림', () {
-      expect(drinkIcon('still').icon, Icons.local_fire_department);
+      expect(drinkIcon('still').glyph, 'flame'); // 웹과 같은 lucide 그림 이름
       expect(drinkIcon('없는그림').label, '술잔');
       expect(productIcon('수산물').label, '수산물');
       expect(productIcon('?').label, '특산품');

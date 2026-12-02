@@ -95,20 +95,20 @@ class JejuMapView extends StatelessWidget {
   /// 술 그림 이름이 있으면 그 술의 그림 · 색, 없으면 기본 표시(양조장은 옅은 노란 바탕에 먹색 양조 설비, 술병은 금빛, 수저는 동백빛).
   Widget _marker(MapPoint p, Offset at, double size, bool here) {
     final faded = dimmed?.call(p.id) ?? false;
-    final IconData? glyph;
+    final String? glyph; // 그림 파일 이름. null 이면 양조 설비 그림
     final IconTone tone;
     if (p.icon == null && marker == MapMarker.brewery) {
       glyph = null;
       tone = IconTone(DogamColors.yuchae.withValues(alpha: 0.20), DogamColors.meok);
     } else if (p.icon != null) {
       final entry = drinkIcon(p.icon!);
-      glyph = entry.icon;
+      glyph = entry.glyph;
       tone = entry.tone;
     } else if (marker == MapMarker.sul) {
-      glyph = Icons.liquor;
+      glyph = 'sul';
       tone = IconTone(DogamColors.gold.withValues(alpha: 0.15), DogamColors.gold);
     } else {
-      glyph = Icons.restaurant;
+      glyph = 'utensils-crossed';
       tone = IconTone(DogamColors.dongbaek.withValues(alpha: 0.10), DogamColors.dongbaek);
     }
     return Positioned(
@@ -140,7 +140,7 @@ class JejuMapView extends StatelessWidget {
                 alignment: Alignment.center,
                 child: glyph == null
                     ? BreweryGlyph(size: size * 0.55, color: tone.ink)
-                    : Icon(glyph, size: size * 0.5, color: tone.ink),
+                    : DogamGlyph(glyph, size: size * 0.5, color: tone.ink),
               ),
             ),
           ),
@@ -321,7 +321,7 @@ class _IslandPainter extends CustomPainter {
       (old.highlight?.join('|') ?? '\u0000') != (highlight?.join('|') ?? '\u0000');
 }
 
-/// 지역 · 섬 · 한라산 이름. 양조장 표시보다 위 층이라, 한지빛 테두리를 먼저 긋고 그 위에 글자를 칠해 표시 위에서도 읽히게 합니다.
+/// 지역 · 섬 · 한라산 이름(명조체). 양조장 표시보다 위 층이라, 한지빛 테두리를 먼저 긋고 그 위에 글자를 칠해 표시 위에서도 읽히게 합니다.
 class _NamesPainter extends CustomPainter {
   _NamesPainter({required this.highlight, required this.narrow});
   final List<String>? highlight;
@@ -348,7 +348,7 @@ class _NamesPainter extends CustomPainter {
         FontWeight.w600, 2);
     for (final islet in islets) {
       _text(canvas, islet.name, islet.label - const Offset(0, 4), narrow ? 15 : 11.5, DogamColors.bam.withValues(alpha: 0.7),
-          FontWeight.normal, 1.5,
+          FontWeight.w600, 1.5,
           alignLeft: !islet.centered);
     }
     _text(canvas, '한라산', hallasanAt + const Offset(0, 37), 16, DogamColors.gold, FontWeight.w700, 5);
@@ -360,7 +360,10 @@ class _NamesPainter extends CustomPainter {
     TextPainter painter(Paint? stroke) => TextPainter(
           text: TextSpan(
             text: text,
+            // 웹과 같은 명조체(글꼴에 없는 글자는 Pretendard 로)
             style: TextStyle(
+              fontFamily: serifFamily,
+              fontFamilyFallback: serifFallback,
               fontSize: size,
               fontWeight: weight,
               letterSpacing: spacing,

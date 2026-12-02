@@ -63,7 +63,7 @@ class SeasonScreen extends StatelessWidget {
   }
 
   static Widget _title(String text) =>
-      Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok));
+      Text(text, style: serifStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok));
 }
 
 // 열두 달 — 둥근 도장 모양. 고른 달은 먹색으로 채웁니다.
@@ -93,7 +93,7 @@ class _MonthPicker extends StatelessWidget {
                   height: 46,
                   child: Center(
                     child: Text('$m월',
-                        style: TextStyle(
+                        style: serifStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: m == month ? DogamColors.gold : DogamColors.meok)),
@@ -129,7 +129,7 @@ class _FlowerCard extends StatelessWidget {
             Row(
               children: [
                 Text(flower.name,
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                    style: serifStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
                 const SizedBox(width: 8),
                 if (flower.inBloom) const Tag('지금 피는 꽃', bg: DogamColors.dongbaek, fg: Colors.white),
                 const Spacer(),
@@ -143,7 +143,7 @@ class _FlowerCard extends StatelessWidget {
               const Divider(color: DogamColors.goldFaint, height: 20),
               Text.rich(TextSpan(children: [
                 const TextSpan(text: '탐라아라길 꽃술 · ', style: TextStyle(color: DogamColors.gold)),
-                TextSpan(text: flower.aragil, style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                TextSpan(text: flower.aragil, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
               ]), style: const TextStyle(fontSize: 12)),
             ],
           ],
@@ -193,7 +193,7 @@ class _ProductButton extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(product.name,
-                        style: TextStyle(fontWeight: FontWeight.w700, color: selected ? DogamColors.hanji : DogamColors.meok)),
+                        style: serifStyle(fontWeight: FontWeight.w700, color: selected ? DogamColors.hanji : DogamColors.meok)),
                     Text('${product.kind} · ${product.area}',
                         style: TextStyle(
                             fontSize: 12, color: selected ? DogamColors.hanji.withValues(alpha: 0.7) : AppColors.muted)),
@@ -252,7 +252,7 @@ class _ProductStory extends StatelessWidget {
                               style: const TextStyle(fontSize: 12, letterSpacing: 2, color: DogamColors.gold)),
                           const SizedBox(height: 4),
                           Text(product.name,
-                              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
+                              style: serifStyle(fontSize: 26, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
                           const SizedBox(height: 6),
                           Text(product.note,
                               style: TextStyle(height: 1.5, color: DogamColors.hanji.withValues(alpha: 0.8))),
@@ -345,7 +345,7 @@ class _UseRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(use.name, style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                Text(use.name, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
                 Text(use.note, style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted)),
               ],
             ),
@@ -385,7 +385,7 @@ class _PlaceRow extends StatelessWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(place.name, style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                    Text(place.name, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
                     Tag(place.kind, bg: kind.tone.soft, fg: kind.tone.ink),
                   ],
                 ),

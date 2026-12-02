@@ -1,6 +1,7 @@
 // 술 · 양조장 · 특산품 · 다루는 곳의 그림과 색. 서버가 준 이름(icon, kind)으로 고릅니다(웹의 lib/localIcons.ts 와 같은 짝).
 // 모르는 이름이 와도 기본 그림을 돌려주므로, 서버 자료에 술을 더해도 앱은 고치지 않아도 됩니다.
-// 웹은 lucide 그림을, 앱은 Material 그림을 씁니다. 새 그림이 필요하면 아래 표에 한 줄 더하세요.
+// 그림은 웹과 같은 lucide 선을 그림 파일(assets/icons, 1x · 2x · 3x)로 넣어 두고 색만 입혀 씁니다 — 웹과 모양이 같게.
+// 새 그림이 필요하면 웹의 lucide 이름으로 그림 파일을 만들어 넣고 아래 표에 한 줄 더하세요.
 
 import 'package:flutter/material.dart';
 
@@ -13,11 +14,25 @@ class IconTone {
   final Color ink;
 }
 
+/// 그림 파일 하나(assets/icons/[name].png)를 [color] 로 칠해 그립니다. 선만 있는 검은 그림이라 어떤 색이든 입힐 수 있습니다.
+class DogamGlyph extends StatelessWidget {
+  const DogamGlyph(this.name, {super.key, this.size = 20, this.color});
+  final String name; // lucide 그림 이름(amphora · flame …) 또는 sul(호리병)
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => ImageIcon(AssetImage('assets/icons/$name.png'), size: size, color: color);
+}
+
 class IconEntry {
-  const IconEntry(this.icon, this.label, this.tone);
-  final IconData icon;
+  const IconEntry(this.glyph, this.label, this.tone);
+  final String glyph; // 그림 파일 이름(웹의 lucide 이름과 같음)
   final String label; // 그림을 설명하는 짧은 말(화면 읽기용)
   final IconTone tone;
+
+  /// 이 그림을 [size] 로, 색은 tone 의 진한 색으로.
+  Widget draw(double size) => DogamGlyph(glyph, size: size, color: tone.ink);
 }
 
 final _gold = IconTone(DogamColors.gold.withValues(alpha: 0.15), DogamColors.gold);
@@ -29,43 +44,43 @@ final _meok = IconTone(DogamColors.meok.withValues(alpha: 0.10), DogamColors.meo
 
 // 술 · 양조장 그림(서버의 icon 값)
 final _drinkIcons = <String, IconEntry>{
-  'amphora': IconEntry(Icons.liquor, '술 항아리', _gold),
-  'still': IconEntry(Icons.local_fire_department, '고소리(소줏고리)의 불', _dongbaek),
-  'citrus': IconEntry(Icons.brightness_5, '감귤', _yuchae),
-  'bowl': IconEntry(Icons.soup_kitchen, '막걸리 사발', _memil),
-  'beer': IconEntry(Icons.sports_bar, '맥주잔', _yuchae),
-  'bottle': IconEntry(Icons.local_drink, '술병', _bada),
-  'wheat': IconEntry(Icons.grass, '밀 이삭', _yuchae),
-  'mountain': IconEntry(Icons.terrain, '한라산', _bada),
-  'bird': IconEntry(Icons.flutter_dash, '까치', _meok),
+  'amphora': IconEntry('amphora', '술 항아리', _gold),
+  'still': IconEntry('flame', '고소리(소줏고리)의 불', _dongbaek),
+  'citrus': IconEntry('citrus', '감귤', _yuchae),
+  'bowl': IconEntry('soup', '막걸리 사발', _memil),
+  'beer': IconEntry('beer', '맥주잔', _yuchae),
+  'bottle': IconEntry('milk', '술병', _bada),
+  'wheat': IconEntry('wheat', '밀 이삭', _yuchae),
+  'mountain': IconEntry('mountain', '한라산', _bada),
+  'bird': IconEntry('bird', '까치', _meok),
 };
-final _drinkDefault = IconEntry(Icons.wine_bar, '술잔', _gold);
+final _drinkDefault = IconEntry('wine', '술잔', _gold);
 
 // 특산품 종류(서버의 kind 값)
 final _productIcons = <String, IconEntry>{
-  '과일': IconEntry(Icons.brightness_5, '과일', _yuchae),
-  '채소': IconEntry(Icons.eco, '채소', _dongbaek),
-  '나물': IconEntry(Icons.spa, '나물', _memil),
-  '차': IconEntry(Icons.emoji_food_beverage, '차', _gold),
-  '수산물': IconEntry(Icons.set_meal, '수산물', _bada),
-  '견과': IconEntry(Icons.grain, '견과', _gold),
-  '곡물': IconEntry(Icons.grass, '곡물', _yuchae),
-  '축산물': IconEntry(Icons.kebab_dining, '축산물', _meok),
-  '떡': IconEntry(Icons.cookie, '떡', _memil),
+  '과일': IconEntry('citrus', '과일', _yuchae),
+  '채소': IconEntry('carrot', '채소', _dongbaek),
+  '나물': IconEntry('sprout', '나물', _memil),
+  '차': IconEntry('leaf', '차', _gold),
+  '수산물': IconEntry('fish', '수산물', _bada),
+  '견과': IconEntry('nut', '견과', _gold),
+  '곡물': IconEntry('wheat', '곡물', _yuchae),
+  '축산물': IconEntry('beef', '축산물', _meok),
+  '떡': IconEntry('cookie', '떡', _memil),
 };
-final _productDefault = IconEntry(Icons.shopping_basket, '특산품', _gold);
+final _productDefault = IconEntry('shopping-basket', '특산품', _gold);
 
 // 특산품을 다루는 곳 · 음식점의 종류(서버의 kind 값)
 final _placeIcons = <String, IconEntry>{
-  '시장': IconEntry(Icons.storefront, '시장', _gold),
-  '음식점 거리': IconEntry(Icons.restaurant, '음식점 거리', _dongbaek),
-  '마을 식당': IconEntry(Icons.restaurant, '마을 식당', _dongbaek),
-  '가게': IconEntry(Icons.shopping_basket, '가게', _bada),
-  '축제': IconEntry(Icons.celebration, '축제', _yuchae),
-  '체험': IconEntry(Icons.agriculture, '체험', _memil),
-  '구경': IconEntry(Icons.photo_camera, '구경', _meok),
+  '시장': IconEntry('store', '시장', _gold),
+  '음식점 거리': IconEntry('utensils-crossed', '음식점 거리', _dongbaek),
+  '마을 식당': IconEntry('utensils-crossed', '마을 식당', _dongbaek),
+  '가게': IconEntry('shopping-basket', '가게', _bada),
+  '축제': IconEntry('party-popper', '축제', _yuchae),
+  '체험': IconEntry('tractor', '체험', _memil),
+  '구경': IconEntry('camera', '구경', _meok),
 };
-final _placeDefault = IconEntry(Icons.storefront, '다루는 곳', _gold);
+final _placeDefault = IconEntry('store', '다루는 곳', _gold);
 
 /// 술 · 양조장의 그림. 모르는 이름이면 술잔.
 IconEntry drinkIcon(String name) => _drinkIcons[name] ?? _drinkDefault;

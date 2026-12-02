@@ -79,7 +79,7 @@ class _Hero extends StatelessWidget {
                   style: const TextStyle(fontSize: 12, letterSpacing: 3, color: DogamColors.gold)),
               const SizedBox(height: 14),
               Text(company.name,
-                  style: const TextStyle(fontSize: 32, height: 1.2, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
+                  style: serifStyle(fontSize: 32, height: 1.2, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
               const SizedBox(height: 14),
               Container(height: 1, width: 64, color: DogamColors.gold),
               const SizedBox(height: 14),
@@ -121,9 +121,9 @@ class _History extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text('양조장의 시간',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                    style: serifStyle(fontSize: 22, fontWeight: FontWeight.w700, color: DogamColors.meok)),
               ),
               if (span.isNotEmpty) Text(span, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
             ],
@@ -185,7 +185,7 @@ class _HistoryStep extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(mark,
-                      style: const TextStyle(fontSize: 26, height: 1.1, fontWeight: FontWeight.w700, color: DogamColors.gold)),
+                      style: serifStyle(fontSize: 26, height: 1.1, fontWeight: FontWeight.w700, color: DogamColors.gold)),
                   const SizedBox(height: 6),
                   Text(line, style: const TextStyle(height: 1.5, color: DogamColors.meok)),
                 ],
@@ -239,7 +239,7 @@ class _FlowerCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 48),
-                Text(name, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: tone.accent)),
+                Text(name, style: serifStyle(fontSize: 28, fontWeight: FontWeight.w700, color: tone.accent)),
                 const SizedBox(height: 12),
                 Container(height: 1, width: 40, color: DogamColors.gold),
                 const SizedBox(height: 12),
@@ -288,7 +288,7 @@ class _PairingCard extends StatelessWidget {
                       border: Border.all(color: tone.text.withValues(alpha: 0.25)),
                     ),
                   ),
-                Text(sealChar(name), style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: tone.text)),
+                Text(sealChar(name), style: serifStyle(fontSize: 34, fontWeight: FontWeight.w700, color: tone.text)),
               ],
             ),
           ),
@@ -301,7 +301,7 @@ class _PairingCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(name,
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                          style: serifStyle(fontSize: 20, fontWeight: FontWeight.w700, color: DogamColors.meok)),
                     ),
                     BuyButton(company: company, name: name, compact: true),
                   ],
@@ -344,8 +344,8 @@ class _Coming extends StatelessWidget {
         const SizedBox(height: 6),
         line(0.75),
         const SizedBox(height: 8),
-        const Text('곧 소개합니다',
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: DogamColors.gold)),
+        Text('곧 소개합니다',
+            style: serifStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: DogamColors.gold)),
       ],
     );
   }

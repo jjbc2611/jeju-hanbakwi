@@ -78,7 +78,7 @@ class _DrinkCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(drink.name,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                        style: serifStyle(fontSize: 20, fontWeight: FontWeight.w700, color: DogamColors.meok)),
                     const SizedBox(height: 4),
                     Wrap(
                       spacing: 6,
@@ -112,7 +112,7 @@ class _DrinkCard extends StatelessWidget {
         children: [
           SizedBox(
             width: 56,
-            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.gold)),
+            child: Text(label, style: serifStyle(fontWeight: FontWeight.w600, color: DogamColors.gold)),
           ),
           Expanded(child: value),
         ],
@@ -131,12 +131,12 @@ class _ComingSoon extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: DogamColors.goldLine, width: 2),
       ),
-      child: const Column(
+      child: Column(
         children: [
-          Text('＋', style: TextStyle(fontSize: 28, color: DogamColors.gold)),
-          SizedBox(height: 4),
-          Text('다음 술을 기다리는 자리', style: TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
-          Text('제주의 술은 계속 더해집니다', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          const Text('＋', style: TextStyle(fontSize: 28, color: DogamColors.gold)),
+          const SizedBox(height: 4),
+          Text('다음 술을 기다리는 자리', style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+          const Text('제주의 술은 계속 더해집니다', style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ],
       ),
     );

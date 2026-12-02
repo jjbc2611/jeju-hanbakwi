@@ -52,7 +52,7 @@ class TableScreen extends StatelessWidget {
                 for (final name in c.drinkNames)
                   PillButton(
                     label: name,
-                    icon: drinkIcon(g.drinks.firstWhere((d) => d.name == name).icon).icon,
+                    icon: drinkIcon(g.drinks.firstWhere((d) => d.name == name).icon).glyph,
                     selected: c.drink == name,
                     onTap: () => c.setDrink(name),
                   ),
@@ -91,7 +91,7 @@ class TableScreen extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(city, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+            Text(city, style: serifStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok)),
             const SizedBox(width: 10),
             Text('$count곳', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
           ],
@@ -141,7 +141,7 @@ class _PlaceCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  Text(place.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                  Text(place.name, style: serifStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok)),
                   Text(place.town, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                   const SizedBox(height: 6),
                   Text(place.note, style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted)),

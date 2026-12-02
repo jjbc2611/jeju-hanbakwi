@@ -76,7 +76,7 @@ class _DogamScaffoldState<C extends LocalController> extends State<DogamScaffold
       backgroundColor: AppColors.sand,
       appBar: AppBar(
         backgroundColor: DogamColors.hanji,
-        title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+        title: Text(widget.title, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
         actions: [DogamMenuButton(current: widget.current)],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
@@ -189,16 +189,16 @@ class ChapterHead extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(mark, style: const TextStyle(fontSize: 40, height: 1, color: DogamColors.gold)),
+          Text(mark, style: serifStyle(fontWeight: FontWeight.w600, fontSize: 40, height: 1, color: DogamColors.gold)),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (label != null) Text(label!, style: const TextStyle(fontSize: 12, letterSpacing: 3, color: DogamColors.gold)),
-                Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                Text(title, style: serifStyle(fontSize: 22, fontWeight: FontWeight.w700, color: DogamColors.meok)),
                 const SizedBox(height: 2),
-                Text(line, style: const TextStyle(color: AppColors.muted)),
+                Text(line, style: serifStyle(fontWeight: FontWeight.w600, color: AppColors.muted)),
               ],
             ),
           ),
@@ -247,7 +247,7 @@ class Seal extends StatelessWidget {
         border: tone.night || onDark ? Border.all(color: DogamColors.gold) : null,
         boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 2, offset: Offset(0, 1))],
       ),
-      child: Text(char, style: TextStyle(fontSize: small ? 18 : 24, fontWeight: FontWeight.w700, color: tone.text)),
+      child: Text(char, style: serifStyle(fontSize: small ? 18 : 24, fontWeight: FontWeight.w700, color: tone.text)),
     );
   }
 }
@@ -266,7 +266,8 @@ class IconBadge extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(color: entry.tone.soft, shape: BoxShape.circle),
-        child: Icon(entry.icon, size: size * 0.5, color: entry.tone.ink),
+        alignment: Alignment.center,
+        child: entry.draw(size * 0.5),
       ),
     );
   }
@@ -296,7 +297,7 @@ class PillButton extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final IconData? icon;
+  final String? icon; // 그림 파일 이름(웹의 lucide 이름)
   final int? count;
 
   @override
@@ -315,7 +316,7 @@ class PillButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (icon != null) ...[Icon(icon, size: 15, color: DogamColors.gold), const SizedBox(width: 4)],
+                if (icon != null) ...[DogamGlyph(icon!, size: 15, color: DogamColors.gold), const SizedBox(width: 4)],
                 Text(label,
                     style: TextStyle(
                         fontSize: 14, fontWeight: FontWeight.w700, color: selected ? DogamColors.hanji : DogamColors.meok)),
@@ -388,7 +389,7 @@ class AgeNote extends StatelessWidget {
   }
 }
 
-/// 술 모양 표시(양조장). 웹은 직접 그린 호리병 그림을, 앱은 Material 의 술병 그림을 씁니다.
+/// 술 모양 표시 — 웹의 SulIcon 과 같은 호리병 그림.
 class SulMark extends StatelessWidget {
   const SulMark({super.key, this.size = 36, this.inverted = false});
   final double size;
@@ -400,7 +401,8 @@ class SulMark extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(color: inverted ? DogamColors.gold : DogamColors.meok, shape: BoxShape.circle),
-      child: Icon(Icons.liquor, size: size * 0.5, color: inverted ? DogamColors.meok : DogamColors.gold),
+      alignment: Alignment.center,
+      child: DogamGlyph('sul', size: size * 0.5, color: inverted ? DogamColors.meok : DogamColors.gold),
     );
   }
 }

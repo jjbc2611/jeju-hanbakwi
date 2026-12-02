@@ -103,11 +103,11 @@ class _Question extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text('${index + 1}', style: const TextStyle(fontSize: 28, height: 1, color: DogamColors.gold)),
+            Text('${index + 1}', style: serifStyle(fontWeight: FontWeight.w600, fontSize: 28, height: 1, color: DogamColors.gold)),
             const SizedBox(width: 10),
             Expanded(
               child: Text(question.title,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                  style: serifStyle(fontSize: 18, fontWeight: FontWeight.w700, color: DogamColors.meok)),
             ),
           ],
         ),
@@ -168,7 +168,7 @@ class _Option extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(option.label,
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: on ? DogamColors.hanji : DogamColors.meok)),
+                          style: serifStyle(fontSize: 16, fontWeight: FontWeight.w700, color: on ? DogamColors.hanji : DogamColors.meok)),
                       const SizedBox(height: 2),
                       Text(option.hint,
                           style: TextStyle(fontSize: 12, color: on ? DogamColors.hanji.withValues(alpha: 0.7) : AppColors.muted)),
@@ -249,7 +249,7 @@ class _Result extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(d.name,
-                            style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
+                            style: serifStyle(fontSize: 30, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
                         Text('${d.kind} · ${d.strength}', style: TextStyle(fontSize: 13, color: hanji70)),
                       ],
                     ),
@@ -302,7 +302,7 @@ class _Result extends StatelessWidget {
         ),
         if (results.length > 1) ...[
           const SizedBox(height: 20),
-          const Text('이 술도 어울려요', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+          Text('이 술도 어울려요', style: serifStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
           const SizedBox(height: 10),
           for (final r in results.skip(1).take(2)) _OtherRow(result: r),
         ],
@@ -339,7 +339,7 @@ class _OtherRow extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(result.drink.name,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                          style: serifStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
                     ),
                     Text('${result.percent}%', style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.gold)),
                   ],
@@ -395,7 +395,7 @@ class _MeetBox extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 children: [
-                  Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w700, color: DogamColors.meok))),
+                  Expanded(child: Text(name, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok))),
                   Tag(region, bg: DogamColors.gold.withValues(alpha: 0.15), fg: DogamColors.gold),
                 ],
               ),
@@ -430,7 +430,7 @@ class _PercentRing extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$percent', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: DogamColors.gold)),
+                Text('$percent', style: serifStyle(fontSize: 24, fontWeight: FontWeight.w700, color: DogamColors.gold)),
                 Text('% 맞춤', style: TextStyle(fontSize: 10, color: DogamColors.hanji.withValues(alpha: 0.7))),
               ],
             ),

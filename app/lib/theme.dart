@@ -27,6 +27,23 @@ class DogamColors {
   static const goldFaint = Color(0x4DA8834A); // 옅은 금빛 선(30%): 카드 테 · 구분선
 }
 
+/// 명조체(웹의 font-serif). 도감의 장 제목 · 이름 · 지도 지역 이름에 씁니다.
+/// 글꼴에 없는 글자는 Pretendard 로 대신 그립니다(자주 쓰는 한글 2,350자만 넣은 글꼴이라).
+const serifFamily = 'NotoSerifKR';
+const serifFallback = ['Pretendard'];
+
+/// 명조체 글자 모양. 굵기는 600 · 700 만 들어 있어, 그보다 가는 굵기를 주면 600 으로 그려집니다.
+TextStyle serifStyle({double? fontSize, FontWeight fontWeight = FontWeight.w700, Color? color, double? letterSpacing, double? height}) =>
+    TextStyle(
+      fontFamily: serifFamily,
+      fontFamilyFallback: serifFallback,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+
 class AppRadius {
   static const double card = 16;
   static const double pill = 999;
