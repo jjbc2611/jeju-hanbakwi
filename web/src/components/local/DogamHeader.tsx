@@ -1,6 +1,6 @@
 "use client";
 
-// 도감 홈페이지의 머리. 한지 바탕에 금빛 밑줄, 왼쪽에 도장 로고, 오른쪽에 네 장의 메뉴.
+// 도감 홈페이지의 머리. 한지 바탕에 금빛 밑줄, 왼쪽에 도장 로고, 오른쪽에 여섯 장의 메뉴.
 // 좁은 화면에서는 메뉴가 로고 아래 한 줄로 내려가 옆으로 밀어 봅니다.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -38,9 +38,6 @@ export function DogamHeader() {
                       here ? "bg-meok text-hanji" : "text-meok hover:bg-gold/15"
                     }`}
                   >
-                    <span aria-hidden="true" className="font-serif text-gold">
-                      {page.mark}
-                    </span>
                     {page.label}
                   </Link>
                 </li>

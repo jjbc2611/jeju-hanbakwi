@@ -269,8 +269,14 @@ export type LocalDrink = {
   story: string;
   taste: string;
   pairing: string[];
+  profile: DrinkProfile;
 };
-/** shops 는 이 특산품을 파는 시장(LocalShop 의 id). */
+/** 취향 찾기에 쓰는 술의 성격. strength 1 가볍게 · 2 적당히 · 3 진하게. */
+export type DrinkProfile = { strength: number; flavors: string[]; foods: string[] };
+/** 특산품으로 만드는 음식 · 제품, 그리고 그 특산품을 다루는 곳(시장 · 음식점 거리 · 축제 …). */
+export type ProductUse = { name: string; note: string };
+export type ProductPlace = { name: string; kind: string; town: string; note: string };
+/** shops 는 이 특산품을 파는 시장(LocalShop 의 id). regions 는 나는 지역(지도의 지역 이름, 빈 목록이면 제주 전역). */
 export type LocalProduct = {
   id: string;
   name: string;
@@ -280,6 +286,23 @@ export type LocalProduct = {
   note: string;
   in_season: boolean;
   shops: string[];
+  regions: string[];
+  uses: ProductUse[];
+  places: ProductPlace[];
+};
+/** 술을 곁들이는 음식점 거리 · 시장. drinks 는 어울리는 술(LocalDrink 의 name), region 은 지도의 지역 이름. */
+export type LocalRestaurant = {
+  id: string;
+  name: string;
+  kind: string;
+  area: string;
+  region: string;
+  town: string;
+  lat: number;
+  lng: number;
+  dishes: string[];
+  drinks: string[];
+  note: string;
 };
 /** 특산품을 살 수 있는 시장. days 는 "매일" 또는 오일장의 날짜 끝자리("2 · 7일"). */
 export type LocalShop = {
@@ -327,4 +350,5 @@ export type LocalGuide = {
   products: LocalProduct[];
   shops: LocalShop[];
   breweries: Brewery[];
+  restaurants: LocalRestaurant[];
 };

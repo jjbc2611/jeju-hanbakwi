@@ -5,16 +5,16 @@
 // 술 이름 · 양조장 이야기는 서버(/topics/local 의 company)에서 받고, 맛 · 원료 같은 제품 정보는
 // 회사에 확인하라는 조건이 있어 아직 적지 않습니다. 그 자리는 "준비 중" 으로 비워 둡니다.
 // 술마다 구매 단추(가방 그림)를 붙였습니다. 공식 구매처를 받기 전에는 쇼핑 검색으로 잇습니다.
-import { AgeNote, BuyButton, LocalNotice } from "@/components/local/LocalParts";
+import { AgeNote, BuyButton, LocalNotice, Seal } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
 import { FLOWER_TONES, PAIRING_TONES, historyMark, lineupItems, sealChar, toneAt, type Tone } from "@/lib/aragil";
 import type { LocalCompany } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
 
-// 이 화면의 두 장. 도감 전체의 차례(壹 · 貳 · 參)와 헷갈리지 않게 꽃(花) · 맛(味)으로 표시합니다.
+// 이 화면의 두 장. 장 머리에는 차례 번호를 씁니다(한자는 어지러워 보여 쓰지 않습니다).
 const CHAPTERS = [
-  { id: "flower", no: "花", keyword: "꽃술", title: "꽃술", line: "제주의 계절을 한 잔에 담습니다" },
-  { id: "pairing", no: "味", keyword: "푸드페어링", title: "푸드페어링", line: "제주의 맛 곁에 놓일 한 잔" },
+  { id: "flower", no: "01", keyword: "꽃술", title: "꽃술", line: "제주의 계절을 한 잔에 담습니다" },
+  { id: "pairing", no: "02", keyword: "푸드페어링", title: "푸드페어링", line: "제주의 맛 곁에 놓일 한 잔" },
 ] as const;
 
 export default function AragilPage() {
@@ -60,7 +60,7 @@ function Brand({ company }: { company: LocalCompany }) {
   );
 }
 
-// 첫 화면: 먹색 바탕에 옅은 창살 무늬, 오른쪽에 세로로 쓴 옛 이름 "耽羅"(탐라).
+// 첫 화면: 먹색 바탕에 옅은 창살 무늬, 오른쪽에 세로로 쓴 옛 이름 "탐라".
 function Hero({ company }: { company: LocalCompany }) {
   return (
     <section className="relative overflow-hidden rounded-card bg-meok px-6 py-14 text-hanji md:px-12 md:py-20">
@@ -79,15 +79,14 @@ function Hero({ company }: { company: LocalCompany }) {
                 href={`#${c.id}`}
                 className="inline-flex items-center gap-2 rounded-pill border border-gold/60 px-5 py-2.5 text-sm font-semibold text-hanji transition-colors hover:bg-gold hover:text-meok"
               >
-                <span className="font-serif text-gold">{c.no}</span>
                 {c.title}
               </a>
             ))}
           </div>
           <AgeNote company={company} dark />
         </div>
-        <p aria-hidden="true" className="hidden font-serif text-8xl leading-none text-gold/60 [writing-mode:vertical-rl] md:block">
-          耽羅
+        <p aria-hidden="true" className="hidden font-serif text-7xl leading-none tracking-[0.2em] text-gold/50 [writing-mode:vertical-rl] md:block">
+          탐라
         </p>
       </div>
     </section>
@@ -207,10 +206,6 @@ function History({ company }: { company: LocalCompany }) {
       className="relative overflow-hidden rounded-card border border-gold/30 bg-hanji px-6 py-10 md:px-12 md:py-14"
     >
       <div aria-hidden="true" className="aragil-lattice absolute inset-0 opacity-[0.05]" />
-      {/* 오른쪽 위에 옅게 깐 "史"(역사) — 장식이라 읽지 않습니다 */}
-      <span aria-hidden="true" className="pointer-events-none absolute -right-4 -top-10 font-serif text-[11rem] leading-none text-gold/10 md:text-[14rem]">
-        史
-      </span>
 
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
@@ -243,19 +238,6 @@ function History({ company }: { company: LocalCompany }) {
         {company.confirm} (출처: {company.source})
       </p>
     </section>
-  );
-}
-
-function Seal({ char, tone }: { char: string; tone: Tone }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`relative flex h-14 w-14 items-center justify-center rounded-md font-serif text-2xl font-bold shadow-sm ${tone.bg} ${tone.text} ${
-        tone.night ? "ring-1 ring-gold" : ""
-      }`}
-    >
-      {char}
-    </span>
   );
 }
 

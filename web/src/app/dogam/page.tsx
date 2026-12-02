@@ -1,27 +1,30 @@
 "use client";
 
 // 제주 술 · 특산품 도감 — 홈
-// 한 화면에서 도감 전체를 맛보게 하고, 각 장(主 · 壹 · 貳 · 參)으로 들어가게 합니다.
-//   첫 화면(무엇을 담은 곳인지) → 학습용 · 음주 안내 → 主 탐라아라길(이 도감의 주인공, 구매 단추)
-//   → 壹 이 달의 제주(꽃 · 제철 특산품) → 貳 제주 술 도감(그림 카드) → 參 양조장 지도 → 맺음(구매로 이어 주기)
+// 한 화면에서 도감 전체를 맛보게 하고, 각 장(01 ~ 06)으로 들어가게 합니다.
+//   첫 화면(무엇을 담은 곳인지) → 학습용 · 음주 안내 → 01 탐라아라길(이 도감의 주인공, 구매 단추)
+//   → 02 이 달의 제주(꽃 · 제철 특산품) → 03 제주 술 도감(그림 카드) → 04 양조장 지도
+//   → 05 · 06 즐기기 · 취향 찾기로 가는 길 → 맺음(구매로 이어 주기)
+// 숫자 요약(술 몇 가지 · 양조장 몇 곳)은 자료가 아직 다 모이지 않아 보여 주지 않습니다. 한자도 쓰지 않습니다.
 // 도수 · 원료 같은 제품 정보는 회사에 확인하라는 조건이 있어, 탐라아라길의 술은 이름과 구매 단추만 둡니다.
 // 제주다움은 직접 그린 그림(JejuScenes — 한라산 · 오름 · 동백 · 초가 · 돌하르방)으로 냅니다. 사진이 아니라 저작권 걱정이 없습니다.
 import { useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, UtensilsCrossed } from "lucide-react";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
 import { CamelliaGyul, Choga, Dolhareubang, JejuLandscape, Onggi } from "@/components/local/JejuScenes";
-import { AgeNote, BuyButton, IconBadge, LocalNotice } from "@/components/local/LocalParts";
+import { AgeNote, BuyButton, IconBadge, LocalNotice, Seal } from "@/components/local/LocalParts";
+import { SulIcon } from "@/components/local/SulIcon";
 import { ErrorBox, Loading } from "@/components/States";
-import { bloomFirst, drinkKinds, sealChar } from "@/lib/aragil";
+import { FLOWER_TONES, PAIRING_TONES, bloomFirst, drinkKinds, sealChar, toneAt } from "@/lib/aragil";
 import { DOGAM, DOGAM_PAGES } from "@/lib/brand";
 import { drinkIcon, productIcon } from "@/lib/localIcons";
 import { seasonText } from "@/lib/topics";
 import type { LocalCompany, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
 
-const [ARAGIL, SEASON, DRINKS, BREWERIES] = DOGAM_PAGES;
+const [ARAGIL, SEASON, DRINKS, BREWERIES, TABLE, MATCH] = DOGAM_PAGES;
 
 export default function DogamHome() {
   const guide = useLocalGuide();
@@ -38,6 +41,7 @@ export default function DogamHome() {
             <ThisMonth guide={guide.data} />
             <Drinks guide={guide.data} />
             <Breweries guide={guide.data} />
+            <MoreWays />
             <Closing company={guide.data.company} />
           </>
         )}
@@ -46,19 +50,12 @@ export default function DogamHome() {
   );
 }
 
-// 첫 화면 — 화면 폭을 다 쓰는 먹색 띠. 자료가 오기 전에도 글은 바로 보이고, 숫자만 자료가 오면 채워집니다.
+// 첫 화면 — 화면 폭을 다 쓰는 먹색 띠. 자료가 오기 전에도 글은 바로 보입니다.
 function Hero({ guide }: { guide: LocalGuide | null }) {
-  const stats = guide
-    ? [
-        { label: "제주 술", value: guide.drinks.length, unit: "가지" },
-        { label: "제철 특산품", value: guide.products.length, unit: "가지" },
-        { label: "양조장", value: guide.breweries.length, unit: "곳" },
-      ]
-    : [];
   return (
     <section className="relative overflow-hidden bg-meok text-hanji">
       <div aria-hidden="true" className="aragil-lattice absolute inset-0 opacity-[0.07]" />
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-16 md:grid-cols-[1fr_auto] md:items-end md:pb-8 md:pt-28">
+      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-12 md:grid-cols-[1fr_auto] md:items-end md:pb-6 md:pt-20">
         <div className="space-y-7">
           <p className="text-xs font-semibold tracking-[0.4em] text-gold">
             {guide ? `${guide.month}월의 제주` : "제주의 열두 달"} · {DOGAM.mark}
@@ -88,27 +85,14 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
               이 달의 꽃 보기
             </Link>
           </div>
-          {stats.length > 0 && (
-            <dl className="flex flex-wrap gap-x-10 gap-y-4 border-t border-gold/20 pt-6">
-              {stats.map((s) => (
-                <div key={s.label}>
-                  <dt className="text-xs text-hanji/60">{s.label}</dt>
-                  <dd className="font-serif text-3xl font-bold text-gold">
-                    {s.value}
-                    <span className="ml-1 text-sm text-hanji/70">{s.unit}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </div>
-        <p aria-hidden="true" className="hidden font-serif text-9xl leading-none text-gold/50 [writing-mode:vertical-rl] md:block">
-          耽羅
+        <p aria-hidden="true" className="hidden font-serif text-8xl leading-none tracking-[0.2em] text-gold/40 [writing-mode:vertical-rl] md:block">
+          탐라
         </p>
       </div>
       {/* 섬 풍경(달 · 한라산 · 오름 · 성산일출봉 · 바다)을 글 아래에 둡니다. 산꼭대기만 글 쪽으로 살짝 올라오게 겹칩니다.
-          좁은 화면은 그림을 덜 납작하게(5:2) 보이고 양 끝을 잘라 한라산이 가운데 오게 합니다 */}
-      <JejuLandscape className="pointer-events-none relative -mt-4 block aspect-[5/2] w-full md:-mt-20 md:aspect-[15/4]" />
+          배경이 화면을 너무 차지하지 않게 넓은 화면은 5:1, 좁은 화면은 3:1 로 낮게 깔고, 양 끝을 잘라 한라산이 가운데 오게 합니다 */}
+      <JejuLandscape className="pointer-events-none relative -mt-2 block aspect-[3/1] w-full md:-mt-12 md:aspect-[5/1]" />
     </section>
   );
 }
@@ -138,7 +122,7 @@ function SectionHead({ page, title, line, art }: { page: (typeof DOGAM_PAGES)[nu
   );
 }
 
-// 主 — 이 도감의 주인공. 술 이름마다 구매 단추를 붙입니다.
+// 01 — 이 도감의 주인공. 술 이름마다 탐라아라길 화면과 같은 색 도장 · 구매 단추를 붙입니다.
 function Aragil({ company }: { company: LocalCompany }) {
   return (
     <section className="space-y-8">
@@ -148,16 +132,9 @@ function Aragil({ company }: { company: LocalCompany }) {
           <div key={group.group} className={`space-y-4 rounded-card p-6 ${g === 0 ? "bg-hanji ring-1 ring-gold/30" : "bg-meok text-hanji"}`}>
             <p className={`font-serif text-lg font-bold ${g === 0 ? "text-meok" : "text-gold"}`}>{group.group}</p>
             <ul className="space-y-3">
-              {group.items.map((name) => (
+              {group.items.map((name, i) => (
                 <li key={name} className="flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-9 w-9 items-center justify-center rounded-md border font-serif ${
-                      g === 0 ? "border-gold/50 text-gold" : "border-gold/40 text-gold"
-                    }`}
-                  >
-                    {sealChar(name)}
-                  </span>
+                  <Seal char={sealChar(name)} tone={toneAt(g === 0 ? FLOWER_TONES : PAIRING_TONES, i)} size="sm" onDark={g === 1} />
                   <span className="flex-1 font-serif text-lg">{name}</span>
                   <BuyButton company={company} name={name} compact dark={g === 1} />
                 </li>
@@ -171,7 +148,7 @@ function Aragil({ company }: { company: LocalCompany }) {
   );
 }
 
-// 壹 — 이 달의 제주. 지금 피는 꽃과 지금 제철인 특산품만 골라 보여 줍니다.
+// 02 — 이 달의 제주. 지금 피는 꽃과 지금 제철인 특산품만 골라 보여 줍니다.
 function ThisMonth({ guide }: { guide: LocalGuide }) {
   const flowers = bloomFirst(guide.flowers).filter((f) => f.in_bloom);
   const products = guide.products.filter((p) => p.in_season);
@@ -220,7 +197,7 @@ function ThisMonth({ guide }: { guide: LocalGuide }) {
   );
 }
 
-// 貳 — 제주 술 도감. 술마다 아기자기한 그림 카드로, 누르면 도감으로 들어갑니다.
+// 03 — 제주 술 도감. 술마다 아기자기한 그림 카드로, 누르면 도감으로 들어갑니다.
 function Drinks({ guide }: { guide: LocalGuide }) {
   return (
     <section className="space-y-8">
@@ -246,11 +223,11 @@ function Drinks({ guide }: { guide: LocalGuide }) {
   );
 }
 
-// 參 — 양조장 지도. 그림을 누르면 양조장 찾아가기 화면으로 갑니다.
+// 04 — 양조장 지도. 그림을 누르면 양조장 찾아가기 화면으로 갑니다.
 function Breweries({ guide }: { guide: LocalGuide }) {
   const router = useRouter();
   const points: MapPoint[] = useMemo(
-    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng, entry: drinkIcon(b.icon) })),
+    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng })),
     [guide.breweries],
   );
   return (
@@ -259,18 +236,50 @@ function Breweries({ guide }: { guide: LocalGuide }) {
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-center">
         <JejuMap points={points} selected={null} dimmed={() => false} onPick={() => router.push(BREWERIES.href)} />
         <ul className="space-y-2">
-          {guide.breweries.map((b) => {
-            const entry = drinkIcon(b.icon);
-            return (
-              <li key={b.id} className="flex items-center gap-3 border-b border-gold/20 pb-2">
-                <IconBadge icon={entry.icon} tone={entry.tone} label={entry.label} size="sm" />
-                <span className="flex-1 font-serif font-bold text-meok">{b.name}</span>
-                <span className="text-xs text-muted">{b.area}</span>
-              </li>
-            );
-          })}
+          {guide.breweries.map((b) => (
+            <li key={b.id} className="flex items-center gap-3 border-b border-gold/20 pb-2">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-meok text-gold">
+                <SulIcon size={18} />
+              </span>
+              <span className="flex-1 font-serif font-bold text-meok">{b.name}</span>
+              <span className="text-xs text-muted">{b.area}</span>
+            </li>
+          ))}
         </ul>
       </div>
+    </section>
+  );
+}
+
+// 05 · 06 — 즐기기(음식점)와 취향 찾기로 가는 두 장의 카드.
+function MoreWays() {
+  const cards = [
+    { page: TABLE, title: "술 곁들이는 음식점", line: "흑돼지 거리부터 모슬포 방어 식당가까지, 제주 술과 어울리는 곳", icon: <UtensilsCrossed size={26} aria-hidden="true" />, dark: false },
+    { page: MATCH, title: "나에게 맞는 제주 술", line: "도수 · 맛 · 함께할 음식, 세 가지만 고르면 어울리는 한 잔을", icon: <SulIcon size={28} />, dark: true },
+  ];
+  return (
+    <section aria-label="더 즐기기" className="grid gap-4 md:grid-cols-2">
+      {cards.map((c) => (
+        <Link
+          key={c.page.href}
+          href={c.page.href}
+          className={`group flex items-center gap-5 rounded-card p-6 transition-transform hover:-translate-y-1 md:p-8 ${
+            c.dark ? "bg-meok text-hanji" : "bg-hanji text-meok ring-1 ring-gold/30"
+          }`}
+        >
+          <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${c.dark ? "bg-gold text-meok" : "bg-meok text-gold"}`}>
+            {c.icon}
+          </span>
+          <span className="min-w-0 flex-1 space-y-1">
+            <span className="block text-xs font-semibold tracking-[0.3em] text-gold">
+              {c.page.mark} {c.page.label}
+            </span>
+            <span className="block font-serif text-xl font-bold">{c.title}</span>
+            <span className={`block text-sm ${c.dark ? "text-hanji/70" : "text-muted"}`}>{c.line}</span>
+          </span>
+          <ArrowRight size={20} aria-hidden="true" className="shrink-0 text-gold transition-transform group-hover:translate-x-1" />
+        </Link>
+      ))}
     </section>
   );
 }

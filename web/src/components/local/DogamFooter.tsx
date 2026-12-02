@@ -23,9 +23,6 @@ export function DogamFooter() {
               <li key={page.href}>
                 <Link href={page.href} className="group block">
                   <span className="flex items-baseline gap-2">
-                    <span aria-hidden="true" className="font-serif text-gold">
-                      {page.mark}
-                    </span>
                     <span className="font-serif font-bold group-hover:underline">{page.label}</span>
                   </span>
                   <span className="block text-xs text-hanji/50">{page.line}</span>

@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { COAST, MAP_HEIGHT, MAP_WIDTH, lineToPath, project, projectPercent, smoothPath, spreadPoints } from "./jejuMap";
+import {
+  COAST,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  REGIONS,
+  edgePath,
+  isCityEdge,
+  lineToPath,
+  project,
+  projectPercent,
+  regionOf,
+  regionPath,
+  smoothPath,
+  spreadPoints,
+} from "./jejuMap";
 
 /** 점이 다각형 안에 있는지(광선 쏘기). 해안선 안에 양조장이 서는지 확인하는 데 씁니다. */
 function inside(lng: number, lat: number, poly: [number, number][]): boolean {
@@ -74,5 +88,34 @@ describe("spreadPoints", () => {
   it("한림의 두 양조장 표시가 포개지지 않는다", () => {
     const [soju, beer] = spreadPoints([project(126.258, 33.405), project(126.235, 33.389)], 56);
     expect(Math.hypot(soju.x - beer.x, soju.y - beer.y)).toBeGreaterThanOrEqual(55.9);
+  });
+});
+
+describe("지역", () => {
+  it("제주시 여섯 · 서귀포시 여섯, 이름이 겹치지 않음", () => {
+    expect(REGIONS.filter((r) => r.city === "제주시")).toHaveLength(6);
+    expect(REGIONS.filter((r) => r.city === "서귀포시")).toHaveLength(6);
+    expect(new Set(REGIONS.map((r) => r.name)).size).toBe(12);
+  });
+
+  it("두 시의 경계는 구좌 | 성산, 대정 | 한경 두 줄", () => {
+    const edges = REGIONS.map((r, i) => (isCityEdge(i) ? r.name : null)).filter(Boolean);
+    expect(edges).toEqual(["구좌", "대정"]);
+  });
+
+  it("지역 모양과 경계선은 닫힌 · 열린 경로", () => {
+    REGIONS.forEach((_, i) => {
+      expect(regionPath(i)).toMatch(/^M[\d.-]+ [\d.-]+ L.* Z$/);
+      expect(edgePath(i)).toMatch(/^M[\d.-]+ [\d.-]+ L/);
+    });
+  });
+
+  it("마을 이름으로 지역을 찾음", () => {
+    expect(regionOf("애월읍", "제주시")).toBe("애월");
+    expect(regionOf("표선면 성읍리", "서귀포시")).toBe("표선");
+    expect(regionOf("한림읍 금능", "제주시")).toBe("한림");
+    expect(regionOf("회천동", "제주시")).toBe("제주 시내");
+    expect(regionOf("서귀동", "서귀포시")).toBe("서귀포 시내");
+    expect(regionOf("우도면", "제주시")).toBe("우도");
   });
 });

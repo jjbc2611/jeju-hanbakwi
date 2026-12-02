@@ -1,23 +1,27 @@
 "use client";
 
-// 參 경험하기 — 양조장 찾아가기.
-// 자세한 지도 대신 섬 모양만 그린 그림 지도에 지역(제주시 · 서귀포시)을 나누고, 양조장마다 특징을 담은 그림을 올렸습니다.
-// 지역 단추로 거르고, 그림을 누르면 아래에 그 양조장이 짧게 펼쳐집니다.
+// 04 경험하기 — 양조장 찾아가기.
+// 섬을 읍 · 면과 두 시내, 열두 지역으로 나눈 그림 지도 위에 양조장을 술 모양 표시 하나로 올렸습니다.
+// 시 단추로 거르고, 표시나 목록을 누르면 그 양조장이 짧게 펼쳐지며 지도에 그 지역이 금빛으로 칠해집니다.
+// 아래 목록은 제주시 · 서귀포시로 나누고, 양조장마다 어느 지역(애월 · 표선 …)인지 함께 적습니다.
 import { useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
-import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
+import { ChapterHead, LocalNotice } from "@/components/local/LocalParts";
+import { SulIcon } from "@/components/local/SulIcon";
 import { ErrorBox, Loading } from "@/components/States";
-import { drinkIcon } from "@/lib/localIcons";
+import { regionOf } from "@/lib/jejuMap";
 import { osmLink } from "@/lib/topics";
 import type { Brewery, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
 
+const CITIES = ["제주시", "서귀포시"] as const;
+
 export default function BreweriesPage() {
   const guide = useLocalGuide();
   return (
-    <div className="mx-auto max-w-6xl space-y-8 md:space-y-10 px-4 py-10 md:py-14">
-      <ChapterHead as="h1" mark="參" title="경험하기 · 양조장 찾아가기" line="술이 익어 가는 마을로" />
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 md:space-y-10 md:py-14">
+      <ChapterHead as="h1" mark="04" title="경험하기 · 양조장 찾아가기" line="술이 익어 가는 마을로" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
       {guide.data && <Breweries guide={guide.data} />}
@@ -26,32 +30,35 @@ export default function BreweriesPage() {
 }
 
 function Breweries({ guide }: { guide: LocalGuide }) {
-  const [area, setArea] = useState("");
+  const [city, setCity] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
-  const areas = [...new Set(guide.breweries.map((b) => b.area))];
   const points: MapPoint[] = useMemo(
-    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng, entry: drinkIcon(b.icon) })),
+    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng })),
     [guide.breweries],
   );
-  const inArea = (b: Brewery) => !area || b.area === area;
-  const shown = guide.breweries.filter(inArea);
+  const inCity = (b: Brewery) => !city || b.area === city;
   const brewery = guide.breweries.find((b) => b.id === picked) ?? null;
+  const pick = (id: string) => setPicked(id === picked ? null : id);
+
+  if (guide.breweries.length === 0) {
+    return <p className="text-sm text-muted">소개할 양조장을 준비하고 있어요.</p>;
+  }
 
   return (
     <div className="space-y-6">
       <LocalNotice text={guide.notice} />
-      <div role="group" aria-label="지역 고르기" className="flex flex-wrap gap-2">
-        {["", ...areas].map((a) => (
+      <div role="group" aria-label="시 고르기" className="flex flex-wrap gap-2">
+        {["", ...CITIES].map((c) => (
           <button
-            key={a || "all"}
+            key={c || "all"}
             type="button"
-            aria-pressed={area === a}
-            onClick={() => setArea(a)}
+            aria-pressed={city === c}
+            onClick={() => setCity(c)}
             className={`rounded-pill border px-4 py-2 text-sm font-semibold transition-colors ${
-              area === a ? "border-meok bg-meok text-hanji" : "border-gold/40 bg-hanji text-meok hover:border-gold"
+              city === c ? "border-meok bg-meok text-hanji" : "border-gold/40 bg-hanji text-meok hover:border-gold"
             }`}
           >
-            {a || "제주 전체"}
+            {c || "제주 전체"}
           </button>
         ))}
       </div>
@@ -59,49 +66,77 @@ function Breweries({ guide }: { guide: LocalGuide }) {
       <JejuMap
         points={points}
         selected={picked}
-        dimmed={(id) => !inArea(guide.breweries.find((b) => b.id === id)!)}
-        onPick={(id) => setPicked(id === picked ? null : id)}
+        dimmed={(id) => !inCity(guide.breweries.find((b) => b.id === id)!)}
+        onPick={pick}
+        highlight={brewery ? [regionOf(brewery.town, brewery.area)] : undefined}
       />
 
       {brewery && <Detail brewery={brewery} />}
 
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((b) => {
-          const entry = drinkIcon(b.icon);
+      <div className="grid gap-8 md:grid-cols-2">
+        {CITIES.filter((c) => !city || c === city).map((c) => {
+          const list = guide.breweries.filter((b) => b.area === c);
           return (
-            <li key={b.id}>
-              <button
-                type="button"
-                aria-pressed={b.id === picked}
-                onClick={() => setPicked(b.id === picked ? null : b.id)}
-                className={`flex w-full items-center gap-3 rounded-card border p-3 text-left transition-colors ${
-                  b.id === picked ? "border-meok bg-meok text-hanji" : "border-gold/30 bg-surface hover:border-gold"
-                }`}
-              >
-                <IconBadge icon={entry.icon} tone={entry.tone} label={entry.label} size="sm" />
-                <span className="min-w-0">
-                  <span className="block truncate font-serif font-bold">{b.name}</span>
-                  <span className={`block text-xs ${b.id === picked ? "text-hanji/70" : "text-muted"}`}>
-                    {b.area} · {b.town}
-                  </span>
-                </span>
-              </button>
-            </li>
+            <section key={c} aria-labelledby={`city-${c}`} className="space-y-3">
+              <h2 id={`city-${c}`} className="flex items-baseline gap-3 border-b border-gold/40 pb-2">
+                <span className="font-serif text-xl font-bold text-meok">{c}</span>
+                <span className="text-xs text-muted">{list.length}곳</span>
+              </h2>
+              {list.length === 0 ? (
+                <p className="text-sm text-muted">아직 소개한 양조장이 없어요.</p>
+              ) : (
+                <ul className="space-y-2">
+                  {list.map((b) => {
+                    const here = b.id === picked;
+                    return (
+                      <li key={b.id}>
+                        <button
+                          type="button"
+                          aria-pressed={here}
+                          onClick={() => pick(b.id)}
+                          className={`flex w-full items-center gap-3 rounded-card border p-3 text-left transition-colors ${
+                            here ? "border-meok bg-meok text-hanji" : "border-gold/30 bg-surface hover:border-gold"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${here ? "bg-gold text-meok" : "bg-meok text-gold"}`}
+                          >
+                            <SulIcon size={18} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-serif font-bold">{b.name}</span>
+                            <span className={`block text-xs ${here ? "text-hanji/70" : "text-muted"}`}>{b.town}</span>
+                          </span>
+                          <span
+                            className={`shrink-0 rounded-pill px-2.5 py-0.5 text-[11px] font-semibold ${
+                              here ? "bg-gold/30 text-hanji" : "bg-gold/15 text-gold"
+                            }`}
+                          >
+                            {regionOf(b.town, b.area)}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
           );
         })}
-      </ul>
+      </div>
     </div>
   );
 }
 
 function Detail({ brewery }: { brewery: Brewery }) {
-  const entry = drinkIcon(brewery.icon);
   return (
     <div aria-live="polite" className="flex flex-col gap-4 rounded-card border border-gold/40 bg-hanji p-5 sm:flex-row sm:items-center">
-      <IconBadge icon={entry.icon} tone={entry.tone} label={entry.label} size="lg" />
+      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-meok text-gold">
+        <SulIcon size={32} />
+      </span>
       <div className="flex-1 space-y-1">
         <p className="text-xs text-muted">
-          {brewery.area} · {brewery.town}
+          {brewery.area} · {regionOf(brewery.town, brewery.area)} · {brewery.town}
         </p>
         <h2 className="font-serif text-xl font-bold text-meok">{brewery.name}</h2>
         <p className="text-sm text-muted">{brewery.note}</p>

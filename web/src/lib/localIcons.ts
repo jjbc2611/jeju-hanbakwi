@@ -6,6 +6,7 @@ import {
   Beef,
   Beer,
   Bird,
+  Camera,
   Carrot,
   Citrus,
   Cookie,
@@ -15,9 +16,13 @@ import {
   Milk,
   Mountain,
   Nut,
+  PartyPopper,
   ShoppingBasket,
   Soup,
   Sprout,
+  Store,
+  Tractor,
+  UtensilsCrossed,
   Wheat,
   Wine,
   type LucideIcon,
@@ -73,4 +78,21 @@ export function drinkIcon(name: string): IconEntry {
 /** 특산품 종류의 그림. 모르는 종류면 장바구니. */
 export function productIcon(kind: string): IconEntry {
   return PRODUCT_ICONS[kind] ?? PRODUCT_DEFAULT;
+}
+
+// 특산품을 다루는 곳 · 음식점의 종류(서버의 kind 값)
+const PLACE_ICONS: Record<string, IconEntry> = {
+  시장: { icon: Store, label: "시장", tone: TONE.gold },
+  "음식점 거리": { icon: UtensilsCrossed, label: "음식점 거리", tone: TONE.dongbaek },
+  "마을 식당": { icon: UtensilsCrossed, label: "마을 식당", tone: TONE.dongbaek },
+  가게: { icon: ShoppingBasket, label: "가게", tone: TONE.bada },
+  축제: { icon: PartyPopper, label: "축제", tone: TONE.yuchae },
+  체험: { icon: Tractor, label: "체험", tone: TONE.memil },
+  구경: { icon: Camera, label: "구경", tone: TONE.meok },
+};
+const PLACE_DEFAULT: IconEntry = { icon: Store, label: "다루는 곳", tone: TONE.gold };
+
+/** 다루는 곳 · 음식점 종류의 그림. 모르는 종류면 가게 그림. */
+export function placeIcon(kind: string): IconEntry {
+  return PLACE_ICONS[kind] ?? PLACE_DEFAULT;
 }

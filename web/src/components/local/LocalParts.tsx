@@ -1,6 +1,7 @@
-// 도감 화면들이 함께 쓰는 작은 부품: 구매 단추 · 동그란 그림 · 학습용 안내 · 장 머리.
+// 도감 화면들이 함께 쓰는 작은 부품: 구매 단추 · 동그란 그림 · 학습용 안내 · 장 머리 · 술 도장.
 import { ShoppingBag } from "lucide-react";
 import { buyLink } from "@/lib/aragil";
+import type { Tone } from "@/lib/aragil";
 import type { IconTone } from "@/lib/localIcons";
 import type { LocalCompany } from "@/lib/types";
 import type { LucideIcon } from "lucide-react";
@@ -75,7 +76,7 @@ export function LocalNotice({ text }: { text: string }) {
   );
 }
 
-/** 장 머리: 한자 차례 · 명조체 제목 · 한 줄 소개. */
+/** 장 머리: 차례 번호 · 명조체 제목 · 한 줄 소개. */
 export function ChapterHead({ mark, title, line, as: Tag = "h2" }: { mark: string; title: string; line: string; as?: "h1" | "h2" }) {
   return (
     <header className="flex items-end gap-4 border-b border-gold/40 pb-4">
@@ -87,5 +88,23 @@ export function ChapterHead({ mark, title, line, as: Tag = "h2" }: { mark: strin
         <p className="font-serif text-muted">{line}</p>
       </div>
     </header>
+  );
+}
+
+/**
+ * 술 이름 첫 글자를 새긴 네모 도장. 탐라아라길의 꽃술 · 푸드페어링마다 색(Tone)이 정해져 있어,
+ * 탐라아라길 화면과 홈이 같은 도장을 씁니다. 흰 도장(메밀꽃)과 먹색 바탕 위의 도장(onDark)은 금빛 테를 둘러 바탕과 구별합니다.
+ */
+export function Seal({ char, tone, size = "md", onDark = false }: { char: string; tone: Tone; size?: "sm" | "md"; onDark?: boolean }) {
+  const box = size === "sm" ? "h-10 w-10 text-lg" : "h-14 w-14 text-2xl";
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative flex shrink-0 items-center justify-center rounded-md font-serif font-bold shadow-sm ${box} ${tone.bg} ${tone.text} ${
+        tone.night || onDark ? "ring-1 ring-gold" : ""
+      }`}
+    >
+      {char}
+    </span>
   );
 }
