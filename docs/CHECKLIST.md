@@ -618,3 +618,12 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 자동 테스트 | ✅ `flutter test` 190건 통과 |
 | 에뮬레이터 | ✅ `Medium_Phone_API_37.0`(emulator-5554)에서 `flutter run` 으로 빌드 · 설치 · 실행. 기업 주제 → 탐라아라길 → 도감 홈(첫 화면 · 이달 · 술 3열 · 지도 · 05 · 06 · 맺음), 메뉴 01 ~ 06, 경험하기(지도 + 제주시 4 · 서귀포시 2) 확인 |
 | ⏳ 확인 못 한 것 | 홈 탭은 로컬 DB(Docker)가 꺼져 있어 "문제가 생겼어요(오류 500)" 안내가 나옴 — 앱은 죽지 않음, DB 를 켠 상태는 이번에 못 봄. 실제 폰 미확인. 빌드에 JDK 21 이 필요(`flutter config --jdk-dir`) — Android Studio 의 Java 25 로는 안 됨 |
+
+## 앱을 배포한 서버에 붙여 에뮬레이터에서 실행 (2026-12-02)
+
+| 무엇 | 내용 |
+|---|---|
+| 설정 | `app/env.json`(git 에 안 올라감)의 `API_URL` 을 배포 서버, `WEB_URL` 을 배포 웹 주소로 두고 `flutter run -d emulator-5554 --dart-define-from-file=env.json` |
+| 배포 서버 | ✅ `/status` → `database: ok` · 관광지 68 · 사진 55 · `ai: rule` · `login: on`. `/spots` · `/weather` · `/topics/local` 모두 200 |
+| 에뮬레이터 | ✅ 홈(날씨 배너 · 테마 칩 · "지금 가기 좋은 곳" 사진 카드), 탐색(총 68곳 · 사진 카드), 기업 주제 → 탐라아라길 도감(꽃술 3종 · 푸드페어링 4종) 모두 배포 서버 자료로 나옴 |
+| ⏳ 확인 못 한 것 | 로그인: 앱 `env.json` 에 넣을 Supabase 주소 · 공개 키가 이 PC 에 없어 "로그인 설정이 아직 없어요" 상태(찜 · 일정 저장 미확인). AI 플래너는 서버가 `ai: rule`(Gemini 키가 배포 서버에 없음)이라 간단 추천으로만 나올 것 — 화면에서 눌러 보지는 않음. 3D 지도(배포 웹 `/embed/map3d`) 미확인 |
