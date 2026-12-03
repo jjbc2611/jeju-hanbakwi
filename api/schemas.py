@@ -498,6 +498,20 @@ class LocalFlower(BaseModel):
     in_bloom: bool
 
 
+class LocalPairing(BaseModel):
+    """짝 맞추기 — 제주 향토 음식과 어울리는 제주 술 한 쌍. 조합을 담은 공공데이터가 없어 지금은 예시(dummy)입니다."""
+    id: str
+    food: str
+    food_group: str     # 해산물 · 고기 · 가벼운 안주 — 취향 찾기(profile.foods)와 같은 말
+    drink: str          # 어울리는 술(LocalDrink 의 name)
+    motif: str          # 화면이 그릴 음식 그림의 이름. 모르는 이름이면 기본 그림
+    months: list[int]
+    season: str
+    tags: list[str]     # 맛 꼬리표
+    reason: str
+    dummy: bool = False
+
+
 class LocalGuide(BaseModel):
     month: int
     notice: str
@@ -508,3 +522,5 @@ class LocalGuide(BaseModel):
     shops: list[LocalShop]
     breweries: list[Brewery]
     restaurants: list[LocalRestaurant] = []
+    pairing_notice: str = ""
+    pairings: list[LocalPairing] = []

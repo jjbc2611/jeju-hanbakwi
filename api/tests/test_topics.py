@@ -222,6 +222,26 @@ def test_local_restaurants_pair_with_known_drinks():
     assert {place["area"] for place in data["restaurants"]} == {"제주시", "서귀포시"}
 
 
+def test_local_pairings_use_known_drinks_and_say_they_are_examples():
+    """짝 맞추기: 술은 도감에 있는 술만, 음식 무리는 취향 찾기와 같은 말, 예시라는 표시와 안내가 있어야 합니다."""
+    data = load_data("topic_local.json")
+    drink_names = {drink["name"] for drink in data["drinks"]}
+    pairings = data["pairings"]
+    assert len(pairings) == 20 and len({p["id"] for p in pairings}) == 20
+    for p in pairings:
+        assert p["drink"] in drink_names, p["id"]
+        assert p["food_group"] in ("해산물", "고기", "가벼운 안주"), p["id"]
+        assert p["months"] and set(p["months"]) <= set(range(1, 13)), p["id"]
+        assert p["reason"] and p["tags"] and p["motif"] and p["dummy"] is True, p["id"]
+    assert "예시" in data["pairing_notice"]
+
+
+def test_local_address_sends_pairings(client, monkeypatch):
+    body = client.get("/topics/local").json()
+    assert len(body["pairings"]) == 20 and body["pairing_notice"]
+    assert body["pairings"][0]["food"] == "옥돔구이" and body["pairings"][0]["drink"] == "오메기술"
+
+
 def test_local_drink_profiles_cover_every_choice():
     """취향 찾기: 술마다 성격이 있고, 화면의 어느 답을 골라도 맞는 술이 하나는 있어야 합니다."""
     profiles = [drink["profile"] for drink in load_data("topic_local.json")["drinks"]]
