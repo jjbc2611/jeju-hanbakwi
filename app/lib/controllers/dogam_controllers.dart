@@ -4,10 +4,51 @@
 
 import '../dogam.dart';
 import '../dogam_match.dart';
+import '../dogam_pairing.dart';
 import '../models/local_guide.dart';
 import 'topics_controllers.dart';
 
-/// 02 알기: 달 · 펼친 특산품.
+/// 01 짝 맞추기: 술로 거르기 · 음식 분류 · 고른 음식.
+class PairingController extends LocalController {
+  PairingController({required super.api});
+
+  String drink = ''; // "" 이면 모든 술
+  String group = ''; // "" 이면 모든 분류
+  String? _picked; // 아직 고르지 않았으면 맨 앞 짝
+
+  List<LocalPairing> get pairings => data?.pairings ?? const [];
+  List<DrinkCount> get drinkFilters => drinkCounts(pairings, data?.drinks ?? const []);
+  List<FoodGroupView> get groups => groupPairings(pairings, group);
+
+  LocalPairing? get picked {
+    for (final p in pairings) {
+      if (p.id == _picked) return p;
+    }
+    return pairings.isEmpty ? null : pairings.first;
+  }
+
+  /// 고른 술의 짝이 아닌 음식은 흐리게 보입니다.
+  bool dimmed(LocalPairing p) => drink.isNotEmpty && p.drink != drink;
+
+  void setDrink(String value) {
+    drink = value;
+    final now = picked;
+    if (now != null) _picked = keepPicked(pairings, now.id, value);
+    notifyListeners();
+  }
+
+  void setGroup(String value) {
+    group = value;
+    notifyListeners();
+  }
+
+  void pick(String id) {
+    _picked = id;
+    notifyListeners();
+  }
+}
+
+/// 03 알기: 달 · 펼친 특산품.
 class SeasonController extends LocalController {
   SeasonController({required super.api});
 
@@ -45,7 +86,7 @@ class SeasonController extends LocalController {
   }
 }
 
-/// 03 찾기: 술 분류. "" 이면 전체.
+/// 04 찾기: 술 분류. "" 이면 전체.
 class DrinksController extends LocalController {
   DrinksController({required super.api});
 
@@ -61,7 +102,7 @@ class DrinksController extends LocalController {
   }
 }
 
-/// 04 경험하기: 시 거르기 · 고른 양조장.
+/// 05 경험하기: 시 거르기 · 고른 양조장.
 class BreweriesController extends LocalController {
   BreweriesController({required super.api});
 
@@ -96,7 +137,7 @@ class BreweriesController extends LocalController {
   }
 }
 
-/// 05 즐기기: 술로 거르기 · 고른 음식점.
+/// 06 즐기기: 술로 거르기 · 고른 음식점.
 class TableController extends LocalController {
   TableController({required super.api});
 
@@ -125,7 +166,7 @@ class TableController extends LocalController {
   }
 }
 
-/// 06 취향 찾기: 세 물음의 답과 결과.
+/// 07 취향 찾기: 세 물음의 답과 결과.
 class MatchController extends LocalController {
   MatchController({required super.api});
 

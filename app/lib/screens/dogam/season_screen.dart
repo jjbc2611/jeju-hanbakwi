@@ -1,4 +1,4 @@
-// 02 알기 — 제주의 달마다 피는 꽃과 제철 특산품(웹의 /dogam/season).
+// 03 알기 — 제주의 달마다 피는 꽃과 제철 특산품(웹의 /dogam/season).
 // 달을 고르면 그 달에 피는 꽃과 제철 특산품이 또렷해지고(아닌 것은 흐리게 — "언제 오면 되는지" 보이도록),
 // 특산품을 고르면 아래에 그 이야기가 펼쳐집니다: 제철 띠 · 나는 곳(그림 지도) · 이렇게 즐겨요 · 다루는 곳.
 // 처음에는 맨 앞(이 달에 제철인) 특산품이 펼쳐져 있어, 누르지 않아도 무엇이 나오는지 보입니다.
@@ -26,7 +26,7 @@ class SeasonScreen extends StatelessWidget {
       current: page.id,
       create: (api) => SeasonController(api: api),
       header: const [
-        Gutter(top: 20, child: ChapterHead(mark: '02', title: '알기 · 꽃과 제철 특산품', line: '제주의 열두 달은 꽃이 먼저 알려 줍니다')),
+        Gutter(top: 20, child: ChapterHead(mark: '03', title: '알기 · 꽃과 제철 특산품', line: '제주의 열두 달은 꽃이 먼저 알려 줍니다')),
       ],
       builder: (context, c, g) {
         final open = c.openProduct;

@@ -191,20 +191,22 @@ void main() {
       expect(find.text('기업이 낸 조건'), findsNothing); // 웹 도감 홈처럼 조건 묶음 없음
 
       // 메뉴로 장에 들어갔다가 뒤로 오면 다시 도감 홈
-      await openPage(tester, '04  경험하기');
+      await openPage(tester, '05  경험하기');
       expect(find.byType(BackButton), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.text(heroTitle, findRichText: true), findsOneWidget);
     });
 
-    testWidgets('홈: 첫 화면 · 학습용 안내 · 01 ~ 06 의 장이 차례로 보인다', (tester) async {
+    testWidgets('홈: 첫 화면 · 학습용 안내 · 01 ~ 07 의 장이 차례로 보인다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
 
       expect(find.text('제주 술 · 특산품 도감'), findsOneWidget); // 머리
       expect(find.text(heroTitle, findRichText: true), findsOneWidget);
       await scrollTo(tester, find.text('수업용 샘플 자료입니다.'));
+      await scrollTo(tester, find.text('제주 음식과 술')); // 01 짝 맞추기가 탐라아라길보다 앞
+      expect(find.text('돔베고기'), findsOneWidget);
       await scrollTo(tester, find.text('꽃술 3종'));
       expect(find.text('탐라아라길 양조장'), findsWidgets);
       expect(find.byTooltip('탐라아라길 동백꽃 구매처 찾아보기'), findsOneWidget);
@@ -229,10 +231,37 @@ void main() {
       await scrollTo(tester, find.text('다시 시도'));
     });
 
-    testWidgets('01 탐라아라길: 양조장의 시간 연표 · 꽃술 3종 · 푸드페어링 4종', (tester) async {
+    testWidgets('01 짝 맞추기: 한 상자에서 음식을 고르고, 술로 거르면 짝이 아닌 음식은 흐려진다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '01  탐라아라길');
+      await openPage(tester, '01  짝 맞추기');
+
+      expect(find.textContaining('예시입니다'), findsOneWidget); // 예시라는 안내
+      expect(find.text('해산물'), findsWidgets); // 분류 탭과 묶음
+      // 맨 앞 짝(옥돔구이 × 오메기술)이 펼쳐져 있음
+      await scrollTo(tester, find.text('옥돔의 짠맛을 단맛이 감쌉니다.'));
+      expect(find.text('같은 술(오메기술)에 어울리는 음식'), findsOneWidget);
+
+      // 고소리술로 거르면 고른 음식이 고소리술의 짝(돔베고기)으로 옮겨 가고, 옥돔구이는 흐려짐
+      await scrollTo(tester, find.text('고소리술').first, delta: -300);
+      await tester.tap(find.text('고소리술').first);
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('기름기를 증류주가 끊어 줍니다.'));
+      final faded = tester.widget<Opacity>(find.ancestor(of: find.text('옥돔구이'), matching: find.byType(Opacity)).first);
+      expect(faded.opacity, lessThan(1));
+
+      // 사러 가기는 도감 안의 화면으로만 — 빚는 양조장을 누르면 경험하기로
+      await scrollTo(tester, find.text('빚는 양조장'));
+      expect(find.text('술 도감에서 보기'), findsOneWidget);
+      await tester.tap(find.text('빚는 양조장'));
+      await tester.pumpAndSettle();
+      expect(find.text('경험하기 · 양조장 찾아가기'), findsOneWidget);
+    });
+
+    testWidgets('02 탐라아라길: 양조장의 시간 연표 · 꽃술 3종 · 푸드페어링 4종', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '02  탐라아라길');
 
       expect(find.text('구매처'), findsOneWidget);
       await scrollTo(tester, find.text('양조장의 시간'));
@@ -245,11 +274,11 @@ void main() {
       await scrollTo(tester, find.text('돌담'));
     });
 
-    testWidgets('02 알기: 맨 앞 특산품이 펼쳐져 있고, 달을 바꾸면 그 달로 다시 불러온다', (tester) async {
+    testWidgets('03 알기: 맨 앞 특산품이 펼쳐져 있고, 달을 바꾸면 그 달로 다시 불러온다', (tester) async {
       final api = _RecordingApi();
       await openTopicsTab(tester, api);
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '02  알기');
+      await openPage(tester, '03  알기');
 
       expect(find.text('11월의 꽃'), findsOneWidget);
       expect(find.text('지금 피는 꽃'), findsOneWidget); // 11월에는 메밀 하나만
@@ -264,10 +293,10 @@ void main() {
       expect(find.text('3월의 꽃'), findsOneWidget);
     });
 
-    testWidgets('03 찾기: 분류 단추로 거른다', (tester) async {
+    testWidgets('04 찾기: 분류 단추로 거른다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '03  찾기');
+      await openPage(tester, '04  찾기');
 
       expect(find.text('오메기술'), findsOneWidget);
       expect(find.text('고소리술'), findsOneWidget);
@@ -277,10 +306,10 @@ void main() {
       expect(find.text('고소리술'), findsOneWidget);
     });
 
-    testWidgets('04 경험하기: 목록을 누르면 펼쳐지고, 술 종류 단추로 거른다', (tester) async {
+    testWidgets('05 경험하기: 목록을 누르면 펼쳐지고, 술 종류 단추로 거른다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '04  경험하기');
+      await openPage(tester, '05  경험하기');
 
       await scrollTo(tester, find.text('성읍 양조장'));
       await tester.tap(find.text('성읍 양조장'));
@@ -296,10 +325,10 @@ void main() {
       expect(find.text('성읍 양조장'), findsNothing); // 고소리술만 빚는 곳은 빠짐
     });
 
-    testWidgets('05 즐기기: 술 단추로 고르면 어울리지 않는 곳은 흐려진다', (tester) async {
+    testWidgets('06 즐기기: 술 단추로 고르면 어울리지 않는 곳은 흐려진다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '05  즐기기');
+      await openPage(tester, '06  즐기기');
 
       await scrollTo(tester, find.text('모슬포항 방어 식당가'));
       await scrollTo(tester, find.text('오메기술').first);
@@ -311,10 +340,10 @@ void main() {
       expect(faded.opacity, lessThan(1));
     });
 
-    testWidgets('06 취향 찾기: 세 가지를 고르면 가장 잘 맞는 술과 만나는 곳이 나온다', (tester) async {
+    testWidgets('07 취향 찾기: 세 가지를 고르면 가장 잘 맞는 술과 만나는 곳이 나온다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '06  취향 찾기');
+      await openPage(tester, '07  취향 찾기');
 
       expect(find.text('0 / 3'), findsOneWidget);
       for (final label in ['진하게', '구수하게', '고기']) {

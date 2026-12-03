@@ -247,4 +247,10 @@ Map<String, dynamic> localJson({int month = 11}) => {
       'note': '고기 굽는 거리',
     },
   ],
+  'pairing_notice': '짝은 화면을 보여 주려고 지은 예시입니다.',
+  'pairings': [
+    {'id': 'okdom-omegi', 'food': '옥돔구이', 'food_group': '해산물', 'drink': '오메기술', 'motif': 'fish', 'months': [10, 11], 'season': '가을', 'tags': ['짭짤'], 'reason': '옥돔의 짠맛을 단맛이 감쌉니다.', 'dummy': true},
+    {'id': 'dombae-gosori', 'food': '돔베고기', 'food_group': '고기', 'drink': '고소리술', 'motif': 'board', 'months': [1], 'season': '사철', 'tags': ['기름진'], 'reason': '기름기를 증류주가 끊어 줍니다.', 'dummy': true},
+    {'id': 'bingtteok-omegi', 'food': '빙떡', 'food_group': '가벼운 안주', 'drink': '오메기술', 'motif': 'roll', 'months': [12], 'season': '겨울', 'tags': ['담백'], 'reason': '메밀의 담백함.', 'dummy': true},
+  ],
 };

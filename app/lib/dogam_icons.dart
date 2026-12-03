@@ -88,5 +88,37 @@ IconEntry drinkIcon(String name) => _drinkIcons[name] ?? _drinkDefault;
 /// 특산품 종류의 그림. 모르는 종류면 장바구니.
 IconEntry productIcon(String kind) => _productIcons[kind] ?? _productDefault;
 
+// 짝 맞추기의 음식 그림(서버의 motif 값). 색은 음식 무리로 — 해산물은 바다, 고기는 먹, 떡 · 가벼운 안주는 메밀.
+const _foodMotifs = <String, (String, String)>{
+  'fish': ('fish', '생선구이'),
+  'sashimi': ('fish-symbol', '회'),
+  'squid': ('shrimp', '물회'),
+  'soup': ('soup', '국'),
+  'porridge': ('soup', '죽'),
+  'cold-bowl': ('ice-cream-bowl', '물회'),
+  'noodle': ('wheat', '국수'),
+  'pot': ('cooking-pot', '조림'),
+  'board': ('ham', '삶은 고기'),
+  'grill': ('beef', '고기구이'),
+  'pancake': ('egg-fried', '전'),
+  'roll': ('cylinder', '말이떡'),
+  'rice-cake': ('cookie', '떡'),
+};
+final _foodTones = <String, IconTone>{'해산물': _bada, '고기': _meok, '가벼운 안주': _memil};
+
+/// 짝 맞추기 음식의 그림. 모르는 motif 면 수저, 모르는 무리면 금빛.
+IconEntry foodIcon(String motif, String group) {
+  final found = _foodMotifs[motif] ?? ('utensils-crossed', '음식');
+  return IconEntry(found.$1, found.$2, _foodTones[group] ?? _gold);
+}
+
+/// 짝 맞추기의 "사러 가기" 그림(도감 안 화면으로 가는 길).
+final buyGlyphs = <String, IconEntry>{
+  'table': IconEntry('utensils-crossed', '곁들이는 음식점', _dongbaek),
+  'market': IconEntry('store', '시장', _gold),
+  'brewery': IconEntry('warehouse', '양조장', _gold),
+  'drinks': IconEntry('book-open', '술 도감', _bada),
+};
+
 /// 다루는 곳 · 음식점 종류의 그림. 모르는 종류면 가게.
 IconEntry placeIcon(String kind) => _placeIcons[kind] ?? _placeDefault;

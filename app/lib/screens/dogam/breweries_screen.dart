@@ -1,4 +1,4 @@
-// 04 경험하기 — 양조장 찾아가기(웹의 /dogam/breweries).
+// 05 경험하기 — 양조장 찾아가기(웹의 /dogam/breweries).
 // 섬을 열세 지역으로 나눈 그림 지도 위에 양조장을 양조 설비 그림으로 올렸습니다.
 // 지도 밑 "술 종류로 보기" 단추로 고르면, 그 술을 빚지 않는 양조장은 지도에서 흐려지고 목록에서 빠집니다.
 // 아래 목록은 제주시 · 서귀포시로 나누고, 양조장마다 빚는 술을 짧은 꼬리표(그림 · 이름 · 종류)로 적습니다.
@@ -27,7 +27,7 @@ class BreweriesScreen extends StatelessWidget {
       current: page.id,
       create: (api) => BreweriesController(api: api),
       header: const [
-        Gutter(top: 20, child: ChapterHead(mark: '04', title: '경험하기 · 양조장 찾아가기', line: '술이 익어 가는 마을로')),
+        Gutter(top: 20, child: ChapterHead(mark: '05', title: '경험하기 · 양조장 찾아가기', line: '술이 익어 가는 마을로')),
       ],
       builder: (context, c, g) {
         if (c.breweries.isEmpty) {

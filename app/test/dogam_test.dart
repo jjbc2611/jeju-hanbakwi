@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/dogam.dart';
 import 'package:jeju_hanbakwi/dogam_icons.dart';
 import 'package:jeju_hanbakwi/dogam_match.dart';
+import 'package:jeju_hanbakwi/dogam_pairing.dart';
 import 'package:jeju_hanbakwi/jeju_map.dart';
 import 'package:jeju_hanbakwi/jeju_map_shapes.dart';
 import 'package:jeju_hanbakwi/models/local_guide.dart';
@@ -230,6 +231,48 @@ void main() {
       expect(productIcon('?').label, '특산품');
       expect(placeIcon('축제').label, '축제');
       expect(placeIcon('?').label, '다루는 곳');
+    });
+  });
+  group('짝 맞추기', () {
+    LocalPairing pair(String id, String food, String group, String drink) => LocalPairing(
+        id: id, food: food, foodGroup: group, drink: drink, motif: 'soup', months: const [1], season: '겨울', tags: const ['구수'], reason: '이유');
+    final pairs = [
+      pair('a', '옥돔구이', '해산물', '오메기술'),
+      pair('b', '돔베고기', '고기', '고소리술'),
+      pair('c', '빙떡', '가벼운 안주', '오메기술'),
+      pair('d', '방어회', '해산물', '고소리술'),
+    ];
+
+    test('분류 차례(해산물 · 고기 · 떡 · 가벼운 안주)로 묶고, 고르면 그 분류만', () {
+      final groups = groupPairings(pairs);
+      expect([for (final g in groups) g.label], ['해산물', '고기', '떡 · 가벼운 안주']);
+      expect([for (final p in groups.first.items) p.food], ['옥돔구이', '방어회']);
+      expect([for (final g in groupPairings(pairs, '고기')) g.id], ['고기']);
+      expect([for (final g in groupPairings([pair('x', '몸국', '국', '고소리술')])) g.id], ['그 밖']);
+    });
+
+    test('술로 거르기 단추는 술 도감 차례 · 짝이 있는 술만 · 앞의 "제주 "를 뗀다', () {
+      final counts = drinkCounts([...pairs, pair('e', '보말칼국수', '해산물', '제주 수제 맥주')], [
+        drink('오메기술', 2, const [], const []),
+        drink('제주 수제 맥주', 1, const [], const []),
+        drink('감귤 와인', 2, const [], const []),
+      ]);
+      expect([for (final d in counts) '${d.label} ${d.count}'], ['오메기술 2', '수제 맥주 1']);
+    });
+
+    test('술로 거른 뒤 고른 음식이 짝이 아니면 그 술의 첫 짝으로', () {
+      expect(keepPicked(pairs, 'a', ''), 'a');
+      expect(keepPicked(pairs, 'a', '오메기술'), 'a');
+      expect(keepPicked(pairs, 'a', '고소리술'), 'b');
+      expect(sameDrinkFoods(pairs, pairs.first), ['빙떡']);
+      expect([for (final p in pickVariety(pairs, 3)) p.id], ['a', 'b', 'c']); // 술마다 첫 짝 먼저
+    });
+
+    test('음식 그림은 motif 로, 색은 음식 무리로. 모르면 수저 · 금빛', () {
+      expect(foodIcon('fish', '해산물').glyph, 'fish');
+      expect(foodIcon('board', '고기').glyph, 'ham');
+      expect(foodIcon('?', '?').glyph, 'utensils-crossed');
+      expect(foodGroupLabel('가벼운 안주'), '떡 · 가벼운 안주');
     });
   });
 }

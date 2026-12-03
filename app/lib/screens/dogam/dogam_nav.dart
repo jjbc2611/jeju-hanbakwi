@@ -7,10 +7,12 @@ import 'aragil_screen.dart';
 import 'breweries_screen.dart';
 import 'drinks_screen.dart';
 import 'match_screen.dart';
+import 'pairing_screen.dart';
 import 'season_screen.dart';
 import 'table_screen.dart';
 
 Widget dogamScreen(DogamPageId id) => switch (id) {
+      DogamPageId.pairing => const PairingScreen(),
       DogamPageId.aragil => const AragilScreen(),
       DogamPageId.season => const SeasonScreen(),
       DogamPageId.drinks => const DrinksScreen(),

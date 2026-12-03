@@ -323,6 +323,47 @@ class LocalRestaurant {
       );
 }
 
+/// 짝 맞추기 — 제주 향토 음식과 어울리는 제주 술 한 쌍. [drink] 는 LocalDrink 의 name, [motif] 는 음식 그림 이름.
+/// 조합을 담은 공공데이터가 없어 지금은 예시([dummy])입니다.
+class LocalPairing {
+  final String id;
+  final String food;
+  final String foodGroup; // 해산물 · 고기 · 가벼운 안주
+  final String drink;
+  final String motif;
+  final List<int> months;
+  final String season;
+  final List<String> tags;
+  final String reason;
+  final bool dummy;
+
+  const LocalPairing({
+    required this.id,
+    required this.food,
+    required this.foodGroup,
+    required this.drink,
+    required this.motif,
+    required this.months,
+    required this.season,
+    required this.tags,
+    required this.reason,
+    this.dummy = false,
+  });
+
+  factory LocalPairing.fromJson(Map<String, dynamic> json) => LocalPairing(
+        id: json['id'] as String,
+        food: json['food'] as String,
+        foodGroup: json['food_group'] as String,
+        drink: json['drink'] as String,
+        motif: json['motif'] as String? ?? '',
+        months: json['months'] == null ? const [] : (json['months'] as List).cast<int>(),
+        season: json['season'] as String? ?? '',
+        tags: _strings(json['tags']),
+        reason: json['reason'] as String,
+        dummy: json['dummy'] as bool? ?? false,
+      );
+}
+
 /// 제주 술 · 특산품 도감 한 벌. products 는 [month] 에 제철인 것이 앞에 옵니다.
 class LocalGuide {
   final int month;
@@ -334,6 +375,8 @@ class LocalGuide {
   final List<LocalShop> shops;
   final List<Brewery> breweries;
   final List<LocalRestaurant> restaurants;
+  final String pairingNotice; // 짝이 예시라는 안내. 짝 맞추기 화면에 늘 보여 줍니다
+  final List<LocalPairing> pairings;
 
   const LocalGuide({
     required this.month,
@@ -345,6 +388,8 @@ class LocalGuide {
     this.shops = const [],
     required this.breweries,
     this.restaurants = const [],
+    this.pairingNotice = '',
+    this.pairings = const [],
   });
 
   factory LocalGuide.fromJson(Map<String, dynamic> json) => LocalGuide(
@@ -357,5 +402,7 @@ class LocalGuide {
         shops: _list(json['shops'], LocalShop.fromJson),
         breweries: _list(json['breweries'], Brewery.fromJson),
         restaurants: _list(json['restaurants'], LocalRestaurant.fromJson),
+        pairingNotice: json['pairing_notice'] as String? ?? '',
+        pairings: _list(json['pairings'], LocalPairing.fromJson),
       );
 }

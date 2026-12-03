@@ -1,4 +1,4 @@
-// 03 찾기 — 제주 술 도감(웹의 /dogam/drinks).
+// 04 찾기 — 제주 술 도감(웹의 /dogam/drinks).
 // 분류 단추와 그림은 모두 서버 자료(drinks 의 kind · icon)에서 만듭니다. 그래서 술을 더할 때는
 // api/data/topic_local.json 에 한 줄만 더하면 되고, 새 분류도 단추로 저절로 생깁니다. 모르는 그림 이름은 술잔으로 그립니다.
 
@@ -23,7 +23,7 @@ class DrinksScreen extends StatelessWidget {
       current: page.id,
       create: (api) => DrinksController(api: api),
       header: const [
-        Gutter(top: 20, child: ChapterHead(mark: '03', title: '찾기 · 제주 술 도감', line: '섬의 곡식과 열매가 술이 되기까지')),
+        Gutter(top: 20, child: ChapterHead(mark: '04', title: '찾기 · 제주 술 도감', line: '섬의 곡식과 열매가 술이 되기까지')),
       ],
       builder: (context, c, g) {
         final shown = c.shown;

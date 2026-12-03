@@ -1,8 +1,8 @@
 // 제주 술 · 특산품 도감 — 홈(웹의 첫 주소 / = /dogam). 앱을 켜면 바로 이 화면이 나옵니다(app.dart).
 // (강사 샘플의 기업 주제 탭 → "탐라아라길" 카드로 와도 같은 화면입니다)
-// 한 화면에서 도감 전체를 맛보게 하고, 각 장(01 ~ 06)으로 들어가게 합니다.
-//   첫 화면 → 학습용 · 음주 안내 → (기업의 과제 조건) → 01 탐라아라길(구매 단추) → 02 이 달의 제주
-//   → 03 제주 술 도감 → 04 양조장 지도 → 05 · 06 으로 가는 카드 → 맺음(구매로 이어 주기)
+// 한 화면에서 도감 전체를 맛보게 하고, 각 장(01 ~ 07)으로 들어가게 합니다.
+//   첫 화면 → 학습용 · 음주 안내 → (기업의 과제 조건) → 01 짝 맞추기(음식 × 술 몇 쌍) → 02 탐라아라길(구매 단추)
+//   → 03 이 달의 제주 → 04 제주 술 도감 → 05 양조장 지도 → 06 · 07 로 가는 카드 → 맺음(구매로 이어 주기)
 // 도수 · 원료 같은 제품 정보는 회사에 확인하라는 조건이 있어, 탐라아라길의 술은 이름과 구매 단추만 둡니다.
 
 import 'package:flutter/material.dart';
@@ -11,6 +11,7 @@ import '../../brand.dart';
 import '../../controllers/topics_controllers.dart';
 import '../../dogam.dart';
 import '../../dogam_icons.dart';
+import '../../dogam_pairing.dart';
 import '../../models/topic.dart';
 import '../../theme.dart';
 import '../topics/topic_brief.dart';
@@ -35,6 +36,7 @@ class DogamHomeScreen extends StatelessWidget {
       builder: (context, c, g) => [
         Gutter(top: 16, child: DogamNotice(g.notice)),
         if (topic != null) Gutter(top: 8, child: TopicBriefSection(topic: topic)),
+        if (g.pairings.isNotEmpty) Gutter(top: 32, child: _Pairings(guide: g)),
         Gutter(top: 32, child: _Aragil(company: g.company)),
         Gutter(top: 40, child: _ThisMonth(guide: g)),
         Gutter(top: 40, child: _Drinks(guide: g)),
@@ -134,7 +136,7 @@ class _Hero extends StatelessWidget {
   }
 }
 
-// 01 — 이 도감의 주인공. 술 이름마다 탐라아라길 화면과 같은 색 도장 · 구매 단추를 붙입니다.
+// 02 — 이 도감의 주인공. 술 이름마다 탐라아라길 화면과 같은 색 도장 · 구매 단추를 붙입니다.
 class _Aragil extends StatelessWidget {
   const _Aragil({required this.company});
   final LocalCompany company;
@@ -200,7 +202,7 @@ class _LineupBox extends StatelessWidget {
   }
 }
 
-// 02 — 이 달의 제주. 지금 피는 꽃과 지금 제철인 특산품만 골라 보여 줍니다.
+// 03 — 이 달의 제주. 지금 피는 꽃과 지금 제철인 특산품만 골라 보여 줍니다.
 class _ThisMonth extends StatelessWidget {
   const _ThisMonth({required this.guide});
   final LocalGuide guide;
@@ -321,7 +323,58 @@ class _MiniCard extends StatelessWidget {
   }
 }
 
-// 03 — 제주 술 도감. 술마다 그림 카드로, 누르면 도감으로 들어갑니다.
+// 01 — 짝 맞추기. 술마다 고르게 여섯 쌍만 음식 그림 × 술 그림으로 보여 주고, 누르면 짝 맞추기 화면으로 갑니다.
+class _Pairings extends StatelessWidget {
+  const _Pairings({required this.guide});
+  final LocalGuide guide;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _SectionHead(id: DogamPageId.pairing, title: '제주 음식과 술', line: '향토 음식마다 어울리는 제주 술 한 잔'),
+        const SizedBox(height: 12),
+        _MiniGrid(
+          children: [
+            for (final p in pickVariety(guide.pairings, 6))
+              _MiniCard(
+                center: true,
+                onTap: () => openDogamPage(context, DogamPageId.pairing),
+                children: [
+                  // 좁은 휴대폰에서는 카드가 90px 남짓이라, 넘치지 않게 그림 둘을 함께 줄입니다.
+                  FittedBox(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconBadge(foodIcon(p.motif, p.foodGroup), size: 30),
+                        Text(' × ', style: serifStyle(color: DogamColors.gold)),
+                        IconBadge(drinkIcon(_iconOf(guide, p.drink)), size: 30),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(p.food,
+                      textAlign: TextAlign.center,
+                      style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                  Text(p.drink, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static String _iconOf(LocalGuide guide, String name) {
+    for (final d in guide.drinks) {
+      if (d.name == name) return d.icon;
+    }
+    return '';
+  }
+}
+
+// 04 — 제주 술 도감. 술마다 그림 카드로, 누르면 도감으로 들어갑니다.
 class _Drinks extends StatelessWidget {
   const _Drinks({required this.guide});
   final LocalGuide guide;
@@ -364,7 +417,7 @@ class _Drinks extends StatelessWidget {
   }
 }
 
-// 04 — 양조장 지도. 표시를 누르면 양조장 찾아가기 화면으로 갑니다.
+// 05 — 양조장 지도. 표시를 누르면 양조장 찾아가기 화면으로 갑니다.
 class _Breweries extends StatelessWidget {
   const _Breweries({required this.guide});
   final LocalGuide guide;
@@ -404,7 +457,7 @@ class _Breweries extends StatelessWidget {
   }
 }
 
-// 05 · 06 — 즐기기(음식점)와 취향 찾기로 가는 두 장의 카드.
+// 06 · 07 — 즐기기(음식점)와 취향 찾기로 가는 두 장의 카드.
 class _MoreWays extends StatelessWidget {
   const _MoreWays();
 
