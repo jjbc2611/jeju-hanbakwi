@@ -33,7 +33,7 @@ export function JejuLandscape({ className = "" }: Art) {
   // 한 화면에 그림이 둘 이상 있어도 그라데이션 이름이 겹치지 않게 합니다.
   const id = useId().replace(/:/g, "");
   return (
-    <svg aria-hidden="true" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" className={className}>
+    <svg aria-hidden="true" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" overflow="visible" className={className}>
       <defs>
         <radialGradient id={`${id}-moon`}>
           <stop offset="0%" stopColor="var(--color-gold)" stopOpacity="0.42" />
@@ -57,10 +57,10 @@ export function JejuLandscape({ className = "" }: Art) {
         </linearGradient>
       </defs>
 
-      {/* 달과 달무리 — 달무리가 그림 위 끝(y=0)에 닿으면 네모나게 끊겨 보여서 반지름을 달 높이(70) 안쪽으로 둡니다 */}
-      <circle cx="880" cy="70" r="68"fill={`url(#${id}-moon)`} />
-      <circle cx="880" cy="70" r="30" className="fill-gold" fillOpacity="0.55" />
-      <circle cx="880" cy="70" r="40" fill="none" className="stroke-gold" strokeOpacity="0.25" />
+      {/* 달과 달무리 — 하늘 높이 띄웁니다. 달무리가 그림 위 끝을 넘어도 끊기지 않게 svg 에 overflow="visible" 을 줍니다 */}
+      <circle cx="880" cy="30" r="68" fill={`url(#${id}-moon)`} />
+      <circle cx="880" cy="30" r="30" className="fill-gold" fillOpacity="0.55" />
+      <circle cx="880" cy="30" r="40" fill="none" className="stroke-gold" strokeOpacity="0.25" />
 
       {/* 구름무늬와 새 */}
       <g fill="none" className="stroke-gold" strokeOpacity="0.4" strokeLinecap="round">
