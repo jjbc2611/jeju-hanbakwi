@@ -1,6 +1,6 @@
 "use client";
 
-// 05 즐기기 — 제주 술을 곁들이기 좋은 음식점.
+// 06 즐기기 — 제주 술을 곁들이기 좋은 음식점.
 // 가게 하나하나가 아니라 음식점 거리 · 시장 · 포구 단위로 소개합니다(가게 이름은 확인한 뒤에 더합니다).
 // 술 단추로 거르면 그 술과 어울리는 곳만 또렷해지고, 지도의 수저 표시나 카드를 누르면 그 지역이 금빛으로 칠해집니다.
 import { useMemo, useState } from "react";
@@ -17,7 +17,7 @@ export default function TablePage() {
   const guide = useLocalGuide();
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 md:space-y-10 md:py-14">
-      <ChapterHead as="h1" mark="05" title="즐기기 · 술 곁들이는 음식점" line="제주의 맛 곁에 놓일 한 잔" />
+      <ChapterHead as="h1" mark="06" title="즐기기 · 술 곁들이는 음식점" line="제주의 맛 곁에 놓일 한 잔" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
       {guide.data && <Table guide={guide.data} />}

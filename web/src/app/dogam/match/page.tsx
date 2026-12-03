@@ -1,6 +1,6 @@
 "use client";
 
-// 06 취향 찾기 — 세 가지(도수 · 맛 · 함께할 음식)를 고르면 도감의 제주 술 가운데 잘 맞는 차례로 골라 줍니다.
+// 07 취향 찾기 — 세 가지(도수 · 맛 · 함께할 음식)를 고르면 도감의 제주 술 가운데 잘 맞는 차례로 골라 줍니다.
 // 견주는 계산은 lib/match.ts(순수 함수), 술의 성격은 서버(drinks[].profile)에서 옵니다.
 // 결과에는 "이 술을 만나는 곳" — 빚는 양조장과 곁들이기 좋은 음식점 — 을 함께 보여 경험하기 · 즐기기로 잇습니다.
 import { useEffect, useRef, useState } from "react";
@@ -19,7 +19,7 @@ export default function MatchPage() {
   const guide = useLocalGuide();
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 md:space-y-10 md:py-14">
-      <ChapterHead as="h1" mark="06" title="취향 찾기 · 나에게 맞는 제주 술" line="세 가지만 고르면 어울리는 한 잔을 찾아 드려요" />
+      <ChapterHead as="h1" mark="07" title="취향 찾기 · 나에게 맞는 제주 술" line="세 가지만 고르면 어울리는 한 잔을 찾아 드려요" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
       {guide.data && <Match guide={guide.data} />}

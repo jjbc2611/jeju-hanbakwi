@@ -10,8 +10,15 @@ import {
   Carrot,
   Citrus,
   Cookie,
+  CookingPot,
+  Cylinder,
+  EggFried,
   Fish,
+  FishSymbol,
   Flame,
+  Ham,
+  IceCreamBowl,
+  Shrimp,
   Leaf,
   Milk,
   Mountain,
@@ -91,6 +98,30 @@ const PLACE_ICONS: Record<string, IconEntry> = {
   구경: { icon: Camera, label: "구경", tone: TONE.meok },
 };
 const PLACE_DEFAULT: IconEntry = { icon: Store, label: "다루는 곳", tone: TONE.gold };
+
+// 짝 맞추기의 음식 그림(서버의 motif 값). 색은 음식 무리(food_group)로 칠합니다 — 해산물은 바다, 고기는 먹, 떡 · 가벼운 안주는 메밀.
+const FOOD_MOTIFS: Record<string, { icon: LucideIcon; label: string }> = {
+  fish: { icon: Fish, label: "생선구이" },
+  sashimi: { icon: FishSymbol, label: "회" },
+  squid: { icon: Shrimp, label: "물회" },
+  soup: { icon: Soup, label: "국" },
+  porridge: { icon: Soup, label: "죽" },
+  "cold-bowl": { icon: IceCreamBowl, label: "물회" },
+  noodle: { icon: Wheat, label: "국수" },
+  pot: { icon: CookingPot, label: "조림" },
+  board: { icon: Ham, label: "삶은 고기" },
+  grill: { icon: Beef, label: "고기구이" },
+  pancake: { icon: EggFried, label: "전" },
+  roll: { icon: Cylinder, label: "말이떡" },
+  "rice-cake": { icon: Cookie, label: "떡" },
+};
+const FOOD_TONES: Record<string, IconTone> = { 해산물: TONE.bada, 고기: TONE.meok, "가벼운 안주": TONE.memil };
+
+/** 짝 맞추기 음식의 그림. 모르는 motif 면 수저, 모르는 무리면 금빛. */
+export function foodIcon(motif: string, group: string): IconEntry {
+  const found = FOOD_MOTIFS[motif];
+  return { icon: found?.icon ?? UtensilsCrossed, label: found?.label ?? "음식", tone: FOOD_TONES[group] ?? TONE.gold };
+}
 
 /** 다루는 곳 · 음식점 종류의 그림. 모르는 종류면 가게 그림. */
 export function placeIcon(kind: string): IconEntry {

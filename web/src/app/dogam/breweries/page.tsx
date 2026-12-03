@@ -1,6 +1,6 @@
 "use client";
 
-// 04 경험하기 — 양조장 찾아가기.
+// 05 경험하기 — 양조장 찾아가기.
 // 섬을 읍 · 면과 시내, 열세 지역으로 나눈 그림 지도 위에 양조장을 양조 설비 그림으로 올렸습니다.
 // 지도 밑 "술 종류로 보기" 단추로 고르면, 그 술을 빚지 않는 양조장은 지도에서 흐려지고 목록에서 빠집니다.
 // 표시나 목록을 누르면 그 양조장이 짧게 펼쳐지며 지도에 그 지역이 금빛으로 칠해집니다.
@@ -24,7 +24,7 @@ export default function BreweriesPage() {
   const guide = useLocalGuide();
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 md:space-y-10 md:py-14">
-      <ChapterHead as="h1" mark="04" title="경험하기 · 양조장 찾아가기" line="술이 익어 가는 마을로" />
+      <ChapterHead as="h1" mark="05" title="경험하기 · 양조장 찾아가기" line="술이 익어 가는 마을로" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
       {guide.data && <Breweries guide={guide.data} />}

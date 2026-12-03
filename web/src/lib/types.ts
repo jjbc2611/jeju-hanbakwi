@@ -351,4 +351,19 @@ export type LocalGuide = {
   shops: LocalShop[];
   breweries: Brewery[];
   restaurants: LocalRestaurant[];
+  pairing_notice?: string;
+  pairings?: LocalPairing[];
+};
+/** 짝 맞추기 — 제주 향토 음식과 어울리는 제주 술 한 쌍. drink 는 LocalDrink 의 name, motif 는 음식 그림 이름. 지금은 예시(dummy). */
+export type LocalPairing = {
+  id: string;
+  food: string;
+  food_group: string;
+  drink: string;
+  motif: string;
+  months: number[];
+  season: string;
+  tags: string[];
+  reason: string;
+  dummy: boolean;
 };

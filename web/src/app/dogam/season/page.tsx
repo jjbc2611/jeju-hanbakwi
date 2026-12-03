@@ -1,6 +1,6 @@
 "use client";
 
-// 02 알기 — 제주의 달마다 피는 꽃과 제철 특산품.
+// 03 알기 — 제주의 달마다 피는 꽃과 제철 특산품.
 // 달을 고르면 그 달에 피는 꽃과 제철 특산품이 또렷해지고(아닌 것은 흐리게 — "언제 오면 되는지" 보이도록),
 // 특산품을 고르면 아래에 그 특산품의 이야기가 펼쳐집니다:
 //   제철 띠(열두 달) · 나는 곳(그림 지도에 금빛으로) · 이렇게 즐겨요(음식 · 제품) · 다루는 곳(시장 · 음식점 거리 · 축제 …)
@@ -28,7 +28,7 @@ export default function SeasonPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 md:space-y-10 md:py-14">
-      <ChapterHead as="h1" mark="02" title="알기 · 꽃과 제철 특산품" line="제주의 열두 달은 꽃이 먼저 알려 줍니다" />
+      <ChapterHead as="h1" mark="03" title="알기 · 꽃과 제철 특산품" line="제주의 열두 달은 꽃이 먼저 알려 줍니다" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
       {guide.data && <Season guide={guide.data} onMonth={setMonth} />}

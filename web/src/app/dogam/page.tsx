@@ -1,10 +1,10 @@
 "use client";
 
 // 제주 술 · 특산품 도감 — 홈
-// 한 화면에서 도감 전체를 맛보게 하고, 각 장(01 ~ 06)으로 들어가게 합니다.
-//   첫 화면(무엇을 담은 곳인지) → 학습용 · 음주 안내 → 01 탐라아라길(이 도감의 주인공, 구매 단추)
-//   → 02 이 달의 제주(꽃 · 제철 특산품) → 03 제주 술 도감(그림 카드) → 04 양조장 지도
-//   → 05 · 06 즐기기 · 취향 찾기로 가는 길 → 맺음(구매로 이어 주기)
+// 한 화면에서 도감 전체를 맛보게 하고, 각 장(01 ~ 07)으로 들어가게 합니다.
+//   첫 화면(무엇을 담은 곳인지) → 학습용 · 음주 안내 → 01 짝 맞추기(음식 × 술 몇 쌍) → 02 탐라아라길(이 도감의 주인공, 구매 단추)
+//   → 03 이 달의 제주(꽃 · 제철 특산품) → 04 제주 술 도감(그림 카드) → 05 양조장 지도
+//   → 06 · 07 즐기기 · 취향 찾기로 가는 길 → 맺음(구매로 이어 주기)
 // 숫자 요약(술 몇 가지 · 양조장 몇 곳)은 자료가 아직 다 모이지 않아 보여 주지 않습니다. 한자도 쓰지 않습니다.
 // 도수 · 원료 같은 제품 정보는 회사에 확인하라는 조건이 있어, 탐라아라길의 술은 이름과 구매 단추만 둡니다.
 // 제주다움은 직접 그린 그림(JejuScenes — 한라산 · 오름 · 동백 · 초가 · 돌하르방)으로 냅니다. 사진이 아니라 저작권 걱정이 없습니다.
@@ -20,12 +20,13 @@ import { SulIcon } from "@/components/local/SulIcon";
 import { ErrorBox, Loading } from "@/components/States";
 import { FLOWER_TONES, PAIRING_TONES, bloomFirst, drinkKinds, sealChar, toneAt } from "@/lib/aragil";
 import { DOGAM, DOGAM_PAGES } from "@/lib/brand";
-import { drinkIcon, productIcon } from "@/lib/localIcons";
+import { drinkIcon, foodIcon, productIcon } from "@/lib/localIcons";
+import { pickVariety } from "@/lib/pairing";
 import { seasonText } from "@/lib/topics";
 import type { LocalCompany, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
 
-const [ARAGIL, SEASON, DRINKS, BREWERIES, TABLE, MATCH] = DOGAM_PAGES;
+const [PAIRING, ARAGIL, SEASON, DRINKS, BREWERIES, TABLE, MATCH] = DOGAM_PAGES;
 
 export default function DogamHome() {
   const guide = useLocalGuide();
@@ -38,6 +39,7 @@ export default function DogamHome() {
         {guide.data && (
           <>
             <LocalNotice text={guide.data.notice} />
+            <Pairings guide={guide.data} />
             <Aragil company={guide.data.company} />
             <ThisMonth guide={guide.data} />
             <Drinks guide={guide.data} />
@@ -127,7 +129,44 @@ function SectionHead({ page, title, line, art }: { page: (typeof DOGAM_PAGES)[nu
   );
 }
 
-// 01 — 이 도감의 주인공. 술 이름마다 탐라아라길 화면과 같은 색 도장 · 구매 단추를 붙입니다.
+// 01 — 짝 맞추기. 술마다 고르게 여섯 쌍만 음식 그림 × 술 그림으로 보여 주고, 누르면 짝 맞추기 화면으로 갑니다. 짝이 없으면 칸을 그리지 않습니다.
+function Pairings({ guide }: { guide: LocalGuide }) {
+  const pairings = pickVariety(guide.pairings ?? [], 6);
+  if (pairings.length === 0) return null;
+  return (
+    <section className="space-y-8">
+      <SectionHead page={PAIRING} title="제주 음식과 술" line="향토 음식마다 어울리는 제주 술 한 잔" />
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {pairings.map((p) => {
+          const food = foodIcon(p.motif, p.food_group);
+          const drink = drinkIcon(guide.drinks.find((d) => d.name === p.drink)?.icon ?? "");
+          return (
+            <li key={p.id}>
+              <Link
+                href={PAIRING.href}
+                className="flex h-full flex-col items-center gap-3 rounded-card border border-gold/30 bg-surface px-3 py-5 text-center transition-transform hover:-translate-y-1"
+              >
+                <span className="flex items-center gap-1">
+                  <IconBadge icon={food.icon} tone={food.tone} label={food.label} size="sm" />
+                  <span aria-hidden="true" className="font-serif text-gold">
+                    ×
+                  </span>
+                  <IconBadge icon={drink.icon} tone={drink.tone} label={drink.label} size="sm" />
+                </span>
+                <span className="font-serif font-bold leading-snug text-meok">
+                  {p.food}
+                  <span className="block text-sm font-normal text-muted">{p.drink}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+// 02 — 이 도감의 주인공. 술 이름마다 탐라아라길 화면과 같은 색 도장 · 구매 단추를 붙입니다.
 function Aragil({ company }: { company: LocalCompany }) {
   return (
     <section className="space-y-8">
@@ -157,7 +196,7 @@ function Aragil({ company }: { company: LocalCompany }) {
   );
 }
 
-// 02 — 이 달의 제주. 지금 피는 꽃과 지금 제철인 특산품만 골라 보여 줍니다.
+// 03 — 이 달의 제주. 지금 피는 꽃과 지금 제철인 특산품만 골라 보여 줍니다.
 function ThisMonth({ guide }: { guide: LocalGuide }) {
   const flowers = bloomFirst(guide.flowers).filter((f) => f.in_bloom);
   const products = guide.products.filter((p) => p.in_season);
@@ -206,7 +245,7 @@ function ThisMonth({ guide }: { guide: LocalGuide }) {
   );
 }
 
-// 03 — 제주 술 도감. 술마다 아기자기한 그림 카드로, 누르면 도감으로 들어갑니다.
+// 04 — 제주 술 도감. 술마다 아기자기한 그림 카드로, 누르면 도감으로 들어갑니다.
 function Drinks({ guide }: { guide: LocalGuide }) {
   return (
     <section className="space-y-8">
@@ -232,7 +271,7 @@ function Drinks({ guide }: { guide: LocalGuide }) {
   );
 }
 
-// 04 — 양조장 지도. 그림을 누르면 양조장 찾아가기 화면으로 갑니다.
+// 05 — 양조장 지도. 그림을 누르면 양조장 찾아가기 화면으로 갑니다.
 function Breweries({ guide }: { guide: LocalGuide }) {
   const router = useRouter();
   const points: MapPoint[] = useMemo(
@@ -261,7 +300,7 @@ function Breweries({ guide }: { guide: LocalGuide }) {
   );
 }
 
-// 05 · 06 — 즐기기(음식점)와 취향 찾기로 가는 두 장의 카드.
+// 06 · 07 — 즐기기(음식점)와 취향 찾기로 가는 두 장의 카드.
 function MoreWays() {
   const cards = [
     { page: TABLE, title: "술 곁들이는 음식점", line: "흑돼지 거리부터 모슬포 방어 식당가까지, 제주 술과 어울리는 곳", icon: <UtensilsCrossed size={26} aria-hidden="true" />, dark: false },
