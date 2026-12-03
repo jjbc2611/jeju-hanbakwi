@@ -181,12 +181,10 @@ class _LineupBox extends StatelessWidget {
               padding: const EdgeInsets.only(top: 12),
               child: Row(
                 children: [
-                  Seal(
-                    char: sealChar(group.items[i]),
-                    tone: toneAt(dark ? pairingTones : flowerTones, i),
-                    small: true,
-                    onDark: dark,
-                  ),
+                  // 꽃술은 꽃 색의 꽃잎, 푸드페어링은 술 색 동그라미와 물결(웹 홈과 같은 표시)
+                  dark
+                      ? PairingSeal(char: sealChar(group.items[i]), tone: toneAt(pairingTones, i))
+                      : FlowerSeal(tone: toneAt(flowerTones, i)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(group.items[i],

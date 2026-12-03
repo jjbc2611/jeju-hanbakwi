@@ -5,6 +5,7 @@ import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/screens/home_shell.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/topic.dart';
+import 'package:jeju_hanbakwi/screens/dogam/dogam_parts.dart';
 
 import 'support.dart';
 
@@ -207,6 +208,11 @@ void main() {
       await scrollTo(tester, find.text('꽃술 3종'));
       expect(find.text('탐라아라길 양조장'), findsWidgets);
       expect(find.byTooltip('탐라아라길 동백꽃 구매처 찾아보기'), findsOneWidget);
+      // 머리의 로고(술병과 잔) · 꽃술은 꽃잎 표시 3개 · 푸드페어링은 물결 동그라미 4개(웹 홈과 같게)
+      expect(find.byType(DogamLogo), findsOneWidget);
+      expect(find.byType(FlowerSeal), findsNWidgets(3));
+      await scrollTo(tester, find.text('푸드페어링 4종'));
+      expect(find.byType(PairingSeal), findsNWidgets(4));
       await scrollTo(tester, find.text('11월의 제주'));
       await scrollTo(tester, find.text('방어'));
       expect(find.text('한라봉'), findsNothing); // 제철이 아닌 것은 홈에 없음

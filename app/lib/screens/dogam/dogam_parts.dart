@@ -76,7 +76,13 @@ class _DogamScaffoldState<C extends LocalController> extends State<DogamScaffold
       backgroundColor: AppColors.sand,
       appBar: AppBar(
         backgroundColor: DogamColors.hanji,
-        title: Text(widget.title, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+        title: Row(
+          children: [
+            const DogamLogo(),
+            const SizedBox(width: 10),
+            Flexible(child: Text(widget.title, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok))),
+          ],
+        ),
         actions: [DogamMenuButton(current: widget.current)],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
@@ -250,6 +256,180 @@ class Seal extends StatelessWidget {
       child: Text(char, style: serifStyle(fontSize: small ? 18 : 24, fontWeight: FontWeight.w700, color: tone.text)),
     );
   }
+}
+
+/// 꽃술 표시: 그 꽃의 색 한 가지로 칠한 갸름한 다섯 꽃잎. 흰 꽃(메밀꽃)은 바깥에 금빛 테를 얇게 두릅니다.
+class FlowerSeal extends StatelessWidget {
+  const FlowerSeal({super.key, required this.tone, this.size = 40});
+  final Tone tone;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(child: CustomPaint(size: Size.square(size), painter: _FlowerSealPainter(tone)));
+  }
+}
+
+class _FlowerSealPainter extends CustomPainter {
+  const _FlowerSealPainter(this.tone);
+  final Tone tone;
+
+  // 40 × 40 그림 위쪽의 꽃잎 한 장(웹 LocalParts.tsx 의 PETAL 과 같은 모양)
+  static Path _petal() => Path()
+    ..moveTo(20, 19.5)
+    ..cubicTo(13.4, 15.4, 12.6, 5.4, 20, 2.8)
+    ..cubicTo(27.4, 5.4, 26.6, 15.4, 20, 19.5)
+    ..close();
+
+  static Path _flower() {
+    final flower = Path();
+    for (var i = 0; i < 5; i++) {
+      final turn = Matrix4.identity()
+        ..translateByDouble(20, 20, 0, 1)
+        ..rotateZ(i * 72 * 3.141592653589793 / 180)
+        ..translateByDouble(-20, -20, 0, 1);
+      flower.addPath(_petal().transform(turn.storage), Offset.zero);
+    }
+    flower.addOval(Rect.fromCircle(center: const Offset(20, 20), radius: 2.4));
+    return flower;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 그림 단위는 -1 ~ 41(테 두께 자리)이라 42 로 나눠 맞춥니다.
+    canvas.scale(size.width / 42, size.height / 42);
+    canvas.translate(1, 1);
+    final flower = _flower();
+    if (tone.night) {
+      canvas.drawPath(
+        flower,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.2
+          ..strokeJoin = StrokeJoin.round
+          ..color = DogamColors.gold,
+      );
+    }
+    canvas.drawPath(flower, Paint()..color = tone.accent);
+  }
+
+  @override
+  bool shouldRepaint(_FlowerSealPainter old) => old.tone != tone;
+}
+
+/// 푸드페어링 표시: 술 색 동그라미 안에 술잔에 이는 물결(겹친 동그라미)과 이름 첫 글자. 금빛 테를 두릅니다.
+class PairingSeal extends StatelessWidget {
+  const PairingSeal({super.key, required this.char, required this.tone});
+  final String char;
+  final Tone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: tone.bg,
+        shape: BoxShape.circle,
+        border: Border.all(color: DogamColors.gold.withValues(alpha: 0.75)),
+        boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 2, offset: Offset(0, 1))],
+      ),
+      child: CustomPaint(
+        painter: _RipplePainter(tone.text),
+        child: Center(
+          child: ExcludeSemantics(
+            child: Text(char, style: serifStyle(fontSize: 18, fontWeight: FontWeight.w700, color: tone.text)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RipplePainter extends CustomPainter {
+  const _RipplePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final unit = size.width / 100;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2 * unit
+      ..color = color.withValues(alpha: 0.4);
+    for (final r in [46.0, 36.0, 26.0]) {
+      canvas.drawCircle(size.center(Offset.zero), r * unit, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RipplePainter old) => old.color != color;
+}
+
+/// 도감 로고: 먹색 네모 위에 금빛 선으로 그린 술병과 잔(웹 SulIcon.tsx 의 BottleCupIcon 과 같은 그림).
+class DogamLogo extends StatelessWidget {
+  const DogamLogo({super.key, this.size = 36});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        padding: EdgeInsets.all(size * 0.2),
+        decoration: BoxDecoration(color: DogamColors.meok, borderRadius: BorderRadius.circular(6)),
+        child: const CustomPaint(painter: _BottleCupPainter()),
+      ),
+    );
+  }
+}
+
+class _BottleCupPainter extends CustomPainter {
+  const _BottleCupPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24, size.height / 24);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..color = DogamColors.gold;
+    // 병 입과 목 · 둥근 배. 오른쪽 배는 잔 뒤로 숨습니다
+    canvas.drawOval(Rect.fromCenter(center: const Offset(9, 3.4), width: 4.8, height: 1.8), line);
+    canvas.drawPath(
+      Path()
+        ..moveTo(6.7, 3.6)
+        ..cubicTo(6.7, 5.6, 7.6, 6.3, 7.6, 7.7)
+        ..cubicTo(7.6, 9.4, 3.5, 11.6, 3.5, 16.3)
+        ..cubicTo(3.5, 19.4, 5.6, 20.8, 9.0, 20.8)
+        ..lineTo(10.6, 20.8),
+      line,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(11.3, 3.6)
+        ..cubicTo(11.3, 5.6, 10.4, 6.3, 10.4, 7.7)
+        ..cubicTo(10.4, 9.1, 13.0, 10.7, 13.9, 13.4),
+      line,
+    );
+    // 잔
+    canvas.drawOval(Rect.fromCenter(center: const Offset(16.8, 14.6), width: 7.2, height: 2.2), line);
+    canvas.drawPath(
+      Path()
+        ..moveTo(13.2, 14.6)
+        ..lineTo(13.2, 18.1)
+        ..cubicTo(13.2, 19.5, 14.8, 20.7, 16.8, 20.7)
+        ..cubicTo(18.8, 20.7, 20.4, 19.5, 20.4, 18.1)
+        ..lineTo(20.4, 14.6),
+      line,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BottleCupPainter old) => false;
 }
 
 /// 동그란 옅은 바탕 위의 그림.
