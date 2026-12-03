@@ -56,7 +56,7 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
   return (
     <section className="relative overflow-hidden bg-meok text-hanji">
       <div aria-hidden="true" className="aragil-lattice absolute inset-0 opacity-[0.07]" />
-      <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-12 md:grid-cols-[1fr_auto] md:items-end md:pb-6 md:pt-20">
+      <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-12 md:grid-cols-[1fr_auto] md:items-end md:pb-6 md:pt-20">
         <div className="space-y-7">
           <p className="text-xs font-semibold tracking-[0.4em] text-gold">
             {guide ? `${guide.month}월의 제주` : "제주의 열두 달"} · {DOGAM.mark}
@@ -87,13 +87,11 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
             </Link>
           </div>
         </div>
-        <p aria-hidden="true" className="hidden font-serif text-8xl leading-none tracking-[0.2em] text-gold/40 [writing-mode:vertical-rl] md:block">
-          탐라
-        </p>
       </div>
-      {/* 섬 풍경(달 · 한라산 · 오름 · 성산일출봉 · 바다)을 글 아래에 둡니다. 산꼭대기만 글 쪽으로 살짝 올라오게 겹칩니다.
-          배경이 화면을 너무 차지하지 않게 넓은 화면은 5:1, 좁은 화면은 3:1 로 낮게 깔고, 양 끝을 잘라 한라산이 가운데 오게 합니다 */}
-      <JejuLandscape className="pointer-events-none relative -mt-2 block aspect-[3/1] w-full md:-mt-12 md:aspect-[5/1]" />
+      {/* 섬 풍경(달 · 한라산 · 오름 · 성산일출봉 · 바다)을 글 아래에 둡니다. 좁은 화면은 3:1 로 낮게 깔고 양 끝을 잘라 한라산이 가운데 오게 합니다.
+          넓은 화면은 그림 전체(15:4)를 잘리지 않게 보여 주되, 늘어난 높이만큼 위로 끌어올려 하늘(달 · 구름)이 글 영역과 겹치게 합니다.
+          그래서 해가 잘리지 않으면서 첫 화면 높이와 한라산 크기는 그대로입니다. 글은 z-10 으로 그림 위에 둡니다 */}
+      <JejuLandscape className="pointer-events-none relative -mt-2 block aspect-[3/1] w-full md:-mt-[calc(3rem+6.67vw)] md:aspect-[15/4]" />
     </section>
   );
 }

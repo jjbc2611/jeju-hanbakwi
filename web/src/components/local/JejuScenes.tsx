@@ -36,7 +36,7 @@ export function JejuLandscape({ className = "" }: Art) {
     <svg aria-hidden="true" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" className={className}>
       <defs>
         <radialGradient id={`${id}-moon`}>
-          <stop offset="0%" stopColor="var(--color-gold)" stopOpacity="0.35" />
+          <stop offset="0%" stopColor="var(--color-gold)" stopOpacity="0.42" />
           <stop offset="100%" stopColor="var(--color-gold)" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${id}-halla`} x1="0" y1="0" x2="0" y2="1">
@@ -57,8 +57,8 @@ export function JejuLandscape({ className = "" }: Art) {
         </linearGradient>
       </defs>
 
-      {/* 달과 달무리 */}
-      <circle cx="880" cy="70" r="110" fill={`url(#${id}-moon)`} />
+      {/* 달과 달무리 — 달무리가 그림 위 끝(y=0)에 닿으면 네모나게 끊겨 보여서 반지름을 달 높이(70) 안쪽으로 둡니다 */}
+      <circle cx="880" cy="70" r="68"fill={`url(#${id}-moon)`} />
       <circle cx="880" cy="70" r="30" className="fill-gold" fillOpacity="0.55" />
       <circle cx="880" cy="70" r="40" fill="none" className="stroke-gold" strokeOpacity="0.25" />
 
