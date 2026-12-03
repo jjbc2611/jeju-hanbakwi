@@ -23,3 +23,29 @@ export function SulIcon({ size = 20, className = "" }: { size?: number; classNam
     </svg>
   );
 }
+
+// 로고 그림 — 입이 벌어진 술병과 그 앞의 작은 잔. 머리글 · 바닥글의 도장 로고에 금빛 선으로 넣습니다.
+export function BottleCupIcon({ size = 24, className = "" }: { size?: number; className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {/* 병 입과 목 · 둥근 배. 오른쪽 배는 잔 뒤로 숨습니다 */}
+      <ellipse cx="9" cy="3.4" rx="2.4" ry=".9" />
+      <path d="M6.7 3.6c0 2 .9 2.7.9 4.1 0 1.7-4.1 3.9-4.1 8.6 0 3.1 2.1 4.5 5.5 4.5h1.6" />
+      <path d="M11.3 3.6c0 2-.9 2.7-.9 4.1 0 1.4 2.6 3 3.5 5.7" />
+      {/* 잔 */}
+      <ellipse cx="16.8" cy="14.6" rx="3.6" ry="1.1" />
+      <path d="M13.2 14.6v3.5c0 1.4 1.6 2.6 3.6 2.6s3.6-1.2 3.6-2.6v-3.5" />
+    </svg>
+  );
+}

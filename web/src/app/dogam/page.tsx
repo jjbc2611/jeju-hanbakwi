@@ -15,7 +15,7 @@ import { ArrowRight, UtensilsCrossed } from "lucide-react";
 import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
 import { CamelliaGyul, Choga, Dolhareubang, JejuLandscape, Onggi } from "@/components/local/JejuScenes";
-import { AgeNote, BuyButton, IconBadge, LocalNotice, Seal } from "@/components/local/LocalParts";
+import { AgeNote, BuyButton, FlowerSeal, IconBadge, LocalNotice, PairingSeal } from "@/components/local/LocalParts";
 import { SulIcon } from "@/components/local/SulIcon";
 import { ErrorBox, Loading } from "@/components/States";
 import { FLOWER_TONES, PAIRING_TONES, bloomFirst, drinkKinds, sealChar, toneAt } from "@/lib/aragil";
@@ -54,14 +54,21 @@ export default function DogamHome() {
 // 첫 화면 — 화면 폭을 다 쓰는 먹색 띠. 자료가 오기 전에도 글은 바로 보입니다.
 function Hero({ guide }: { guide: LocalGuide | null }) {
   return (
-    <section className="relative overflow-hidden bg-meok text-hanji">
+    // 넓은 화면은 대문 높이를 정해(그림 높이 + 글 자리 150px) 섬 풍경을 바닥에 깔고, 글을 그 위에 겹쳐 얹습니다.
+    // 산 크기는 그대로 두고 대문만 낮아져, 첫 화면 아래 내용이 더 일찍 보입니다.
+    <section className="relative overflow-hidden bg-meok text-hanji md:h-[calc(150px+26.67vw)] md:min-h-[520px]">
       <div aria-hidden="true" className="aragil-lattice absolute inset-0 opacity-[0.07]" />
-      <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-12 md:grid-cols-[1fr_auto] md:items-end md:pb-6 md:pt-20">
-        <div className="space-y-7">
+      {/* 글 쪽(왼쪽)에만 먹빛을 옅게 깔아 겹친 그림 위에서도 글씨가 또렷하게. 오른쪽(산 꼭대기 · 해)과 바다 쪽으로 갈수록 사라집니다 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[5] hidden bg-gradient-to-r from-meok/90 via-meok/70 via-28% to-transparent to-50% [mask-image:linear-gradient(180deg,#000_55%,transparent_88%)] md:block"
+      />
+      <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-12 md:grid-cols-[1fr_auto] md:items-end md:pt-14">
+        <div className="space-y-7 md:space-y-5">
           <p className="text-xs font-semibold tracking-[0.4em] text-gold">
             {guide ? `${guide.month}월의 제주` : "제주의 열두 달"} · {DOGAM.mark}
           </p>
-          <h1 className="font-serif text-5xl font-bold leading-[1.15] md:text-7xl">
+          <h1 className="font-serif text-5xl font-bold leading-[1.15] [text-shadow:0_2px_18px_rgb(0_0_0/0.5)] md:text-[4.25rem]">
             제주의 계절을,
             <br />
             <span className="text-gold">한 잔에.</span>
@@ -88,10 +95,9 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
           </div>
         </div>
       </div>
-      {/* 섬 풍경(달 · 한라산 · 오름 · 성산일출봉 · 바다)을 글 아래에 둡니다. 좁은 화면은 3:1 로 낮게 깔고 양 끝을 잘라 한라산이 가운데 오게 합니다.
-          넓은 화면은 그림 전체(15:4)를 잘리지 않게 보여 주되, 늘어난 높이만큼 위로 끌어올려 하늘(달 · 구름)이 글 영역과 겹치게 합니다.
-          그래서 해가 잘리지 않으면서 첫 화면 높이와 한라산 크기는 그대로입니다. 글은 z-10 으로 그림 위에 둡니다 */}
-      <JejuLandscape className="pointer-events-none relative -mt-2 block aspect-[3/1] w-full md:-mt-[calc(3rem+6.67vw)] md:aspect-[15/4]" />
+      {/* 섬 풍경(달 · 한라산 · 오름 · 성산일출봉 · 바다). 좁은 화면은 글 아래에 3:1 로 낮게 깔고 양 끝을 잘라 한라산이 가운데 오게 합니다.
+          넓은 화면은 그림 전체(15:4)를 대문 바닥에 붙여 깔고, 글(z-10)이 하늘과 왼쪽 산자락 위에 겹쳐 놓이게 합니다 */}
+      <JejuLandscape className="pointer-events-none relative -mt-2 block aspect-[3/1] w-full md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:aspect-[15/4]" />
     </section>
   );
 }
@@ -133,7 +139,11 @@ function Aragil({ company }: { company: LocalCompany }) {
             <ul className="space-y-3">
               {group.items.map((name, i) => (
                 <li key={name} className="flex items-center gap-3">
-                  <Seal char={sealChar(name)} tone={toneAt(g === 0 ? FLOWER_TONES : PAIRING_TONES, i)} size="sm" onDark={g === 1} />
+                  {g === 0 ? (
+                    <FlowerSeal tone={toneAt(FLOWER_TONES, i)} />
+                  ) : (
+                    <PairingSeal char={sealChar(name)} tone={toneAt(PAIRING_TONES, i)} />
+                  )}
                   <span className="flex-1 font-serif text-lg">{name}</span>
                   <BuyButton company={company} name={name} compact dark={g === 1} />
                 </li>

@@ -62,16 +62,16 @@ export function JejuLandscape({ className = "" }: Art) {
       <circle cx="880" cy="30" r="30" className="fill-gold" fillOpacity="0.55" />
       <circle cx="880" cy="30" r="40" fill="none" className="stroke-gold" strokeOpacity="0.25" />
 
-      {/* 구름무늬와 새 */}
+      {/* 구름무늬와 새. 첫 화면은 글이 왼쪽 하늘에 겹쳐 놓이므로, 옅은 구름 하나와 새 떼는 해 양옆 하늘에 둡니다 */}
       <g fill="none" className="stroke-gold" strokeOpacity="0.4" strokeLinecap="round">
         <path d={cloudPath(150, 96, 1.2)} />
         <path d={cloudPath(960, 128, 0.9)} />
-        <path d={cloudPath(420, 60, 0.8)} strokeOpacity="0.25" />
+        <path d={cloudPath(650, 24, 0.8)} strokeOpacity="0.25" />
       </g>
       <g fill="none" className="stroke-hanji" strokeOpacity="0.55" strokeWidth="1.5" strokeLinecap="round">
-        <path d={birdPath(300, 120, 12)} />
-        <path d={birdPath(326, 108, 9)} />
-        <path d={birdPath(350, 126, 7)} />
+        <path d={birdPath(1020, 62, 12)} />
+        <path d={birdPath(1046, 50, 9)} />
+        <path d={birdPath(1070, 68, 7)} />
       </g>
 
       {/* 한라산 — 완만하게 퍼진 방패 모양 화산. 꼭대기는 백록담 분화구라 평평하고 눈이 남아 있습니다 */}

@@ -1,11 +1,12 @@
 "use client";
 
-// 도감 홈페이지의 머리. 한지 바탕에 금빛 밑줄, 왼쪽에 도장 로고, 오른쪽에 여섯 장의 메뉴.
+// 도감 홈페이지의 머리. 한지 바탕에 금빛 밑줄, 왼쪽에 도장 로고(먹색 네모에 금빛 술병과 잔), 오른쪽에 여섯 장의 메뉴.
 // 좁은 화면에서는 메뉴가 로고 아래 한 줄로 내려가 옆으로 밀어 봅니다.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isCurrent } from "@/lib/aragil";
 import { DOGAM, DOGAM_PAGES } from "@/lib/brand";
+import { BottleCupIcon } from "./SulIcon";
 
 export function DogamHeader() {
   const pathname = usePathname();
@@ -15,9 +16,9 @@ export function DogamHeader() {
         <Link href="/" className="group flex items-center gap-3" aria-label={`${DOGAM.name} 처음으로`}>
           <span
             aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-md bg-meok font-serif text-xl text-gold shadow-sm transition-transform group-hover:-rotate-6"
+            className="flex h-10 w-10 items-center justify-center rounded-md bg-meok text-gold shadow-sm transition-transform group-hover:-rotate-6"
           >
-            {DOGAM.seal}
+            <BottleCupIcon size={24} />
           </span>
           <span className="leading-tight">
             <span className="block font-serif text-lg font-bold text-meok">{DOGAM.name}</span>

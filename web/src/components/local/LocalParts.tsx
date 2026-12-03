@@ -108,3 +108,57 @@ export function Seal({ char, tone, size = "md", onDark = false }: { char: string
     </span>
   );
 }
+
+// 갸름한 꽃잎 한 장(40 × 40 그림의 위쪽). 다섯 번 돌려 꽃 한 송이를 만듭니다.
+const PETAL = "M20 19.5 C13.4 15.4 12.6 5.4 20 2.8 C27.4 5.4 26.6 15.4 20 19.5 Z";
+const FIVE = [0, 72, 144, 216, 288];
+
+function Petals() {
+  return (
+    <>
+      {FIVE.map((deg) => (
+        <path key={deg} d={PETAL} transform={`rotate(${deg} 20 20)`} />
+      ))}
+      <circle cx="20" cy="20" r="2.4" />
+    </>
+  );
+}
+
+/**
+ * 꽃술 표시: 그 꽃의 색 한 가지로 칠한 다섯 꽃잎. 글자 도장보다 "꽃으로 빚은 술"이 한눈에 보이게 합니다.
+ * 흰 꽃(메밀꽃, tone.night)은 한지 바탕에 묻히지 않게 바깥에 금빛 테를 얇게 두릅니다.
+ */
+export function FlowerSeal({ tone, size = 40 }: { tone: Tone; size?: number }) {
+  return (
+    <svg aria-hidden="true" viewBox="-1 -1 42 42" width={size} height={size} className={`shrink-0 ${tone.accent}`}>
+      {tone.night && (
+        <g className="fill-gold stroke-gold" strokeWidth="2.2">
+          <Petals />
+        </g>
+      )}
+      <g fill="currentColor">
+        <Petals />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * 푸드페어링 표시: 술 색 동그라미 안에 술잔에 이는 물결(겹친 동그라미)과 이름 첫 글자.
+ * 먹색 카드 위에서도 보이게 금빛 테를 두릅니다.
+ */
+export function PairingSeal({ char, tone }: { char: string; tone: Tone }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-serif text-lg font-bold shadow-sm ring-1 ring-gold/75 ${tone.bg} ${tone.text}`}
+    >
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full opacity-40">
+        {[46, 36, 26].map((r) => (
+          <circle key={r} cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeWidth="2" />
+        ))}
+      </svg>
+      <span className="relative">{char}</span>
+    </span>
+  );
+}

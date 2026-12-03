@@ -1,6 +1,7 @@
 // 도감 홈페이지의 바닥글. 먹색 바탕에 로고 · 메뉴 · 학습용과 음주 안내를 둡니다.
 import Link from "next/link";
 import { DOGAM, DOGAM_PAGES } from "@/lib/brand";
+import { BottleCupIcon } from "./SulIcon";
 
 export function DogamFooter() {
   return (
@@ -9,8 +10,8 @@ export function DogamFooter() {
       <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[1.2fr_1fr]">
         <div className="space-y-4">
           <p className="flex items-center gap-3">
-            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-md border border-gold/60 font-serif text-xl text-gold">
-              {DOGAM.seal}
+            <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-md border border-gold/60 text-gold">
+              <BottleCupIcon size={24} />
             </span>
             <span className="font-serif text-xl font-bold">{DOGAM.name}</span>
           </p>
