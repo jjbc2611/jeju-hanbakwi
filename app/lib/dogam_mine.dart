@@ -42,6 +42,9 @@ WayKey wayOf(String? value) {
 
 Way wayInfo(WayKey key) => ways.firstWhere((w) => w.key == key);
 
+/// 홈 대문의 "오늘은 ○○" 단추 — 0 ≤ r < 1 의 무작위 수로 네 갈래 중 하나(웹 randomWay 와 같음). 화면은 Random().nextDouble() 을 넘깁니다.
+Way randomWay(double r) => ways[(r * ways.length).floor().clamp(0, ways.length - 1)];
+
 class Season {
   const Season(this.id, this.label, this.months);
   final String id; // "" 이면 전체

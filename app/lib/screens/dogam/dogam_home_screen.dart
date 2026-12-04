@@ -1,9 +1,11 @@
 // 제주 술 · 특산품 도감 — 홈(웹의 첫 주소 / = /dogam). 앱을 켜면 바로 이 화면이 나옵니다(app.dart).
 // (강사 샘플의 기업 주제 탭 → "탐라아라길" 카드로 와도 같은 화면입니다)
 // 한 화면에서 도감 전체를 맛보게 하고, 각 장(01 ~ 06)으로 들어가게 합니다.
-//   첫 화면 → 학습용 · 음주 안내 → (기업의 과제 조건) → 01 나의 제주술(네 갈래 목차 + 먹색 무대) → 02 탐라아라길의(구매 단추)
+//   첫 화면 → 학습용 · 음주 안내 → (기업의 과제 조건) → 01 나의 제주술(네 갈래 목차 + 먹색 무대) → 02 탐라아라길로(구매 단추)
 //   → 03 이 달의 제주 → 04 제주 술 도감 → 05 양조장 지도 → 맺음(구매로 이어 주기)
 // 도수 · 원료 같은 제품 정보는 회사에 확인하라는 조건이 있어, 탐라아라길의 술은 이름과 구매 단추만 둡니다.
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -11,6 +13,7 @@ import '../../brand.dart';
 import '../../controllers/topics_controllers.dart';
 import '../../dogam.dart';
 import '../../dogam_icons.dart';
+import '../../dogam_mine.dart';
 import '../../models/topic.dart';
 import '../../theme.dart';
 import '../topics/topic_brief.dart';
@@ -117,14 +120,7 @@ class _Hero extends StatelessWidget {
                         onPressed: () => openDogamPage(context, DogamPageId.aragil),
                         child: const Text('탐라아라길의 술 보기 →'),
                       ),
-                      OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: DogamColors.hanji,
-                          side: BorderSide(color: DogamColors.gold.withValues(alpha: 0.6)),
-                        ),
-                        onPressed: () => openDogamPage(context, DogamPageId.season),
-                        child: const Text('이 달의 꽃 보기'),
-                      ),
+                      const _TodayWay(),
                     ],
                   ),
                 ],
@@ -134,6 +130,32 @@ class _Hero extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// 대문의 둘째 단추 — "이 달의 꽃" 대신 나의 제주술 네 갈래 중 하나를 무작위로(웹 TodayWay 와 같음).
+// 화면을 열 때 한 번만 고르고(initState), 다시 그려도 바뀌지 않게 합니다.
+class _TodayWay extends StatefulWidget {
+  const _TodayWay();
+
+  @override
+  State<_TodayWay> createState() => _TodayWayState();
+}
+
+class _TodayWayState extends State<_TodayWay> {
+  late final Way _way = randomWay(math.Random().nextDouble());
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: DogamColors.hanji,
+        side: BorderSide(color: DogamColors.gold.withValues(alpha: 0.6)),
+      ),
+      onPressed: () => openMine(context, _way.key),
+      icon: Icon(wayIcons[_way.key], size: 16, color: DogamColors.gold),
+      label: Text('오늘은 ${_way.label}'),
     );
   }
 }

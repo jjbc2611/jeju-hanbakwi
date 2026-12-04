@@ -269,7 +269,7 @@ void main() {
     testWidgets('02 탐라아라길: 양조장의 시간 연표 · 꽃술 3종 · 푸드페어링 4종', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '02  탐라아라길의');
+      await openPage(tester, '02  탐라아라길로');
 
       expect(find.text('구매처'), findsOneWidget);
       await scrollTo(tester, find.text('양조장의 시간'));

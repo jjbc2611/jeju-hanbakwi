@@ -58,6 +58,12 @@ export function heritageDrinks(heritage: LocalHeritage[], drinks: LocalDrink[]):
 /** 사진 주소. */
 export const colorPhoto = (id: string) => `/mine/${id}.jpg`;
 
+/** 홈 대문의 "오늘의 나의 제주술" 단추 — 0 ≤ r < 1 의 무작위 수로 네 갈래 중 하나. 화면은 Math.random() 을 넘깁니다. */
+export function randomWay(r: number) {
+  const i = Math.min(WAYS.length - 1, Math.max(0, Math.floor(r * WAYS.length)));
+  return WAYS[i];
+}
+
 /** 고리의 한 조각(부채꼴 띠) 그림 경로. a0 ~ a1 은 도(°), R 바깥 · r 안쪽 반지름, (cx, cy) 가운데. */
 export function arcPath(a0: number, a1: number, R: number, r: number, cx: number, cy: number): string {
   const pt = (a: number, rad: number) => [cx + rad * Math.cos((a * Math.PI) / 180), cy + rad * Math.sin((a * Math.PI) / 180)].map((n) => +n.toFixed(2));
