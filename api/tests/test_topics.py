@@ -377,3 +377,26 @@ def test_local_address_sends_colors_and_heritage(client, monkeypatch):
     body = client.get("/topics/local").json()
     assert len(body["colors"]) == 8 and body["colors"][0]["name"] == "동백 붉은빛"
     assert [h["drink"] for h in body["heritage"]] == ["오메기술", "고소리술"]
+
+
+def test_local_enjoy_marks_examples_and_uses_known_drinks():
+    """즐기기: 실제 행사는 출처 주소가 있고, 나머지는 예시(dummy)로 표시. 술 이름은 도감에 있는 것만."""
+    data = load_data("topic_local.json")
+    names = {d["name"] for d in data["drinks"]}
+    enjoy = data["enjoy"]
+    assert "예시" in enjoy["notice"]
+    for f in enjoy["festivals"]:
+        assert f["dummy"] or f["source_url"].startswith("https://")
+        assert f["credit"]["license"]
+    for p in enjoy["promotions"]:
+        assert p["dummy"] and set(p["drinks"]) <= names and "(예시)" in p["name"]
+        assert p["area"] in ("제주시", "서귀포시")
+    for o in enjoy["online"]:
+        assert set(o["drinks"]) <= names
+        assert o["dummy"] or o["url"].startswith("https://")
+
+
+def test_local_address_sends_enjoy(client):
+    body = client.get("/topics/local").json()
+    assert body["enjoy"]["festivals"][0]["name"].startswith("2026 제주한잔")
+    assert len(body["enjoy"]["promotions"]) == 5 and len(body["enjoy"]["online"]) == 4

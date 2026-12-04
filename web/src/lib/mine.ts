@@ -1,6 +1,6 @@
 // 나의 제주술 — 네 갈래(색 · 취향 · 음식 · 전통)로 술을 찾는 화면의 계산. 화면 없이 테스트할 수 있게 순수 함수로 둡니다.
 // 색 짝은 서버(guide.colors), 취향 · 음식 계산은 match.ts · pairing.ts 를 그대로 씁니다.
-import type { LocalColor, LocalDrink, LocalHeritage } from "./types";
+import type { LocalColor, LocalDrink, LocalHeritage, LocalRestaurant } from "./types";
 
 /** 네 갈래. key 는 주소의 ?way= 값, mark 는 로마 숫자, ask 는 홈 목차에 나오는 질문입니다. */
 export const WAYS = [
@@ -66,4 +66,13 @@ export function arcPath(a0: number, a1: number, R: number, r: number, cx: number
   const [x3, y3] = pt(a1, r);
   const [x4, y4] = pt(a0, r);
   return `M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r} ${r} 0 0 0 ${x4} ${y4}Z`;
+}
+
+/**
+ * 음식으로 찾기 아래의 곁들이는 곳 — 고른 음식을 내는 곳 → 고른 술과 어울리는 곳 → 나머지 차례(같으면 적힌 차례 그대로).
+ * food · drink 가 비면 그 기준은 건너뜁니다.
+ */
+export function placesForFood(places: LocalRestaurant[], food: string, drink = ""): LocalRestaurant[] {
+  const rank = (p: LocalRestaurant) => (food && p.dishes.includes(food) ? 0 : 2) + (drink && p.drinks.includes(drink) ? 0 : 1);
+  return places.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map(({ p }) => p);
 }

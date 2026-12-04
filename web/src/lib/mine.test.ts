@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { WAYS, arcPath, colorIdsInSeason, colorsInMonth, drinksOfColor, heritageDrinks, seasonOfMonth, wayOf } from "./mine";
-import type { LocalColor, LocalDrink } from "./types";
+import { WAYS, arcPath, placesForFood, colorIdsInSeason, colorsInMonth, drinksOfColor, heritageDrinks, seasonOfMonth, wayOf } from "./mine";
+import type { LocalColor, LocalDrink, LocalRestaurant } from "./types";
 
 const color = (id: string, months: number[], drinks: string[]): LocalColor => ({
   id, no: "01", name: id, en: id, hex: "#000", place: "", line: "", notes: [], drinks, food: [], months, credit: { author: "a", license: "CC0" },
@@ -41,5 +41,11 @@ describe("나의 제주술 계산", () => {
     const out = heritageDrinks([{ drink: "고소리술", history: "x" }, { drink: "없음", history: "y" }], [drink("오메기술"), drink("고소리술")]);
     expect(out).toHaveLength(1);
     expect(out[0].history).toBe("x");
+  });
+  it("곁들이는 곳은 음식이 있는 곳 → 술이 맞는 곳 → 나머지 차례", () => {
+    const place = (id: string, dishes: string[], drinks: string[]) => ({ id, dishes, drinks }) as unknown as LocalRestaurant;
+    const ps = [place("a", [], []), place("b", [], ["오메기술"]), place("c", ["돔베고기"], []), place("d", ["돔베고기"], ["오메기술"])];
+    expect(placesForFood(ps, "돔베고기", "오메기술").map((p) => p.id)).toEqual(["d", "c", "b", "a"]);
+    expect(placesForFood(ps, "", "").map((p) => p.id)).toEqual(["a", "b", "c", "d"]);
   });
 });

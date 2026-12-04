@@ -319,5 +319,26 @@
   "heritage": [
     {"drink": "오메기술", "history": "쌀이 귀한 섬에서 차조로 빚어 온 술."},
     {"drink": "고소리술", "history": "그 오메기술을 고소리에 올려 한 번 더 내려 만든 술."}
-  ]
+  ],
+  "enjoy": {
+    "notice": "축제 한 곳(2026 제주한잔 우리술 페스티벌)만 제주 관광 공식 안내(비짓제주)에서 확인한 실제 행사이고, 나머지 행사 · 프로모션 · 온라인 상점은 화면을 보여 주려고 지은 예시입니다. 가기 전 · 사기 전에 꼭 확인하세요.",
+    "festivals": [
+      {"id": "jesulpe-2026", "name": "2026 제주한잔 우리술 페스티벌(제5회 제술페)", "when": "2026. 10. 3.(토) ~ 10. 4.(일) 12:00 ~ 21:00", "place": "복합문화공간 레미콘 (제주시 거로남8길)", "region": "제주 시내", "lat": 33.516, "lng": 126.566, "summary": "'제주의 술, 시간을 담다'를 주제로 오메기술 · 고소리술부터 오늘의 제주술까지 맛과 이야기로 만나는 우리술 축제. 입장은 무료이고 시음 · 체험 · 다이닝은 따로 값을 받습니다.", "programs": ["도슨트 투어", "전통주 미식 페어링", "양조사 술빚기 시연", "농부장 × 제주술 로컬마켓"], "source": "비짓제주", "source_url": "https://www.visitjeju.net/kr/festival/view?contentsid=CNTS_300000000014908", "status": "지난 행사", "dummy": false, "image": "/enjoy/festival.jpg", "credit": {"author": "jinho kim", "license": "CC0"}},
+      {"id": "gosori-demo", "name": "고소리술 내림 시연 주간 (예시)", "when": "매년 겨울 (예시)", "place": "성읍민속마을 일대 (예시)", "region": "표선", "lat": 33.389, "lng": 126.8, "summary": "소줏고리(고소리)에 불을 지펴 한 방울씩 술을 받아 내는 모습을 보고, 갓 내린 술의 향을 맡아 보는 행사 예시입니다.", "programs": ["내림 시연", "시음(만 19세 이상)"], "source": "", "source_url": "", "status": "예시", "dummy": true, "image": "/enjoy/gosori-still.jpg", "credit": {"author": "국립중앙박물관", "license": "공공누리 제1유형"}},
+      {"id": "omegi-week", "name": "오메기술 빚기 체험 주간 (예시)", "when": "봄 · 가을 주말 (예시)", "place": "서귀포 시내 (예시)", "region": "서귀포 시내", "lat": 33.25, "lng": 126.563, "summary": "차조로 오메기떡을 빚어 술을 담그는 과정을 따라 해 보는 체험 예시입니다.", "programs": ["오메기떡 빚기", "술 담그기", "옹기 이야기"], "source": "", "source_url": "", "status": "예시", "dummy": true, "image": "/enjoy/onggi.jpg", "credit": {"author": "14GTR", "license": "CC0"}}
+    ],
+    "promotions": [
+      {"id": "promo-oldtown", "name": "원도심 전통주 바 (예시)", "kind": "술집", "region": "제주 시내", "area": "제주시", "town": "제주시 원도심", "lat": 33.513, "lng": 126.522, "offer": "제주 전통주 석 잔 맛보기 세트 10% 할인", "period": "12월 한 달 (예시)", "drinks": ["오메기술", "고소리술"], "dummy": true, "image": "/enjoy/bottles.jpg", "credit": {"author": "Walnussbäumchen", "license": "CC0"}},
+      {"id": "promo-market", "name": "시장 안 제주술 가게 (예시)", "kind": "가게", "region": "서귀포 시내", "area": "서귀포시", "town": "서귀포 시내 시장", "lat": 33.249, "lng": 126.565, "offer": "오메기술 · 막걸리 두 병 사면 오메기떡 한 팩", "period": "주말 (예시)", "drinks": ["오메기술", "제주 막걸리"], "dummy": true, "image": "/enjoy/market.jpg", "credit": {"author": "Abasaa", "license": "퍼블릭 도메인"}},
+      {"id": "promo-aewol", "name": "애월 바닷가 펍 (예시)", "kind": "술집", "region": "애월", "area": "제주시", "town": "애월읍 해안", "lat": 33.463, "lng": 126.31, "offer": "감귤 와인 한 잔 주문 시 귤 디저트", "period": "해 질 녘 (예시)", "drinks": ["감귤 와인", "제주 수제 맥주"], "dummy": true, "image": "/enjoy/festival.jpg", "credit": {"author": "jinho kim", "license": "CC0"}},
+      {"id": "promo-seongsan", "name": "성산 향토 주막 (예시)", "kind": "식당", "region": "성산", "area": "서귀포시", "town": "성산읍", "lat": 33.437, "lng": 126.913, "offer": "고소리술 한 잔 + 돔베고기 작은 접시 세트", "period": "겨울 (예시)", "drinks": ["고소리술"], "dummy": true, "image": "/enjoy/gosori-still.jpg", "credit": {"author": "국립중앙박물관", "license": "공공누리 제1유형"}},
+      {"id": "promo-daejeong", "name": "모슬포 포구 횟집 (예시)", "kind": "식당", "region": "대정", "area": "서귀포시", "town": "대정읍 하모리", "lat": 33.217, "lng": 126.252, "offer": "방어회 주문 시 제주 막걸리 한 병", "period": "방어 철 11 ~ 2월 (예시)", "drinks": ["제주 막걸리", "고소리술"], "dummy": true, "image": "/enjoy/onggi.jpg", "credit": {"author": "14GTR", "license": "CC0"}}
+    ],
+    "online": [
+      {"id": "thesool", "name": "더술닷컴", "kind": "전통주 안내 포털", "url": "https://thesool.com", "note": "농림축산식품부 · 한국농수산식품유통공사가 운영하는 우리술 안내 사이트. 술마다 만드는 곳과 사는 곳을 찾아볼 수 있습니다.", "drinks": [], "dummy": false},
+      {"id": "online-jeju-mall", "name": "제주 술 온라인 상점 (예시)", "kind": "온라인 상점", "url": "", "note": "제주 양조장의 술을 모아 파는 상점 예시. 성인 인증 뒤 주문할 수 있습니다.", "drinks": ["오메기술", "고소리술", "제주 막걸리"], "dummy": true},
+      {"id": "online-brewery-store", "name": "양조장 직영 스토어 (예시)", "kind": "양조장 직영", "url": "", "note": "양조장이 직접 파는 온라인 가게 예시. 갓 빚은 술을 날짜 맞춰 보내 줍니다.", "drinks": ["오메기술", "감귤 와인"], "dummy": true},
+      {"id": "online-gift", "name": "제주 특산품 선물 몰 (예시)", "kind": "선물 몰", "url": "", "note": "제주 술과 특산품을 묶은 선물 세트 예시.", "drinks": ["감귤 와인", "제주 수제 맥주"], "dummy": true}
+    ]
+  }
 }

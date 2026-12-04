@@ -421,7 +421,18 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
   "colors": [ { "id": "camellia", "no": "01", "name": "동백 붉은빛", "en": "Camellia Red", "hex": "#A3202C", "place": "위미 동백군락",
                 "line": "...", "notes": ["묵직함", "구수"], "drinks": ["고소리술", "오메기술"], "food": ["흑돼지 수육"],
                 "months": [11, 12, 1, 2, 3], "credit": { "author": "국립생태원", "license": "공공누리 제1유형" } } ],
-  "heritage": [ { "drink": "오메기술", "history": "쌀이 귀한 섬에서 차조로 빚어 온 술." } ]
+  "heritage": [ { "drink": "오메기술", "history": "쌀이 귀한 섬에서 차조로 빚어 온 술." } ],
+  "enjoy": {
+    "notice": "축제 한 곳(...)만 ... 실제 행사이고, 나머지 ... 예시입니다. ...",
+    "festivals": [ { "id": "jesulpe-2026", "name": "2026 제주한잔 우리술 페스티벌(제5회 제술페)", "when": "...", "place": "...",
+                     "region": "제주 시내", "lat": 33.516, "lng": 126.566, "summary": "...", "programs": ["도슨트 투어"],
+                     "source": "비짓제주", "source_url": "https://www.visitjeju.net/...", "status": "지난 행사",
+                     "image": "/enjoy/festival.jpg", "credit": { "author": "jinho kim", "license": "CC0" }, "dummy": false } ],
+    "promotions": [ { "id": "promo-oldtown", "name": "원도심 전통주 바 (예시)", "kind": "술집", "region": "제주 시내", "area": "제주시",
+                      "town": "제주시 원도심", "lat": 33.513, "lng": 126.522, "offer": "...", "period": "...",
+                      "drinks": ["오메기술", "고소리술"], "image": "/enjoy/bottles.jpg", "credit": { ... }, "dummy": true } ],
+    "online": [ { "id": "thesool", "name": "더술닷컴", "kind": "전통주 안내 포털", "url": "https://thesool.com", "note": "...", "drinks": [], "dummy": false } ]
+  }
 }
 ```
 
@@ -439,4 +450,5 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `restaurants` 는 제주 술을 곁들이기 좋은 음식점 거리 · 시장 · 마을 식당입니다. `drinks` 는 어울리는 술(`drinks` 의 `name`), `region` 은 지도의 지역 이름입니다. 위치는 대략 값입니다.
 - `breweries` 의 위치는 마을 수준의 대략 값입니다. 화면은 `notice` 를 반드시 함께 보여 줍니다.
 - `colors` 는 나의 제주술 · 색으로 찾기의 제주의 빛 여덟 가지입니다. `id` 는 사진 파일 이름(`web/public/mine/<id>.jpg`)과 같고, `drinks` 는 도감 술의 `name`(앞이 으뜸), `months` 는 그 빛이 제철인 달, `credit` 은 사진 출처입니다. `heritage` 는 전통주로 찾기의 술(`drinks` 의 `name`)마다 역사 한 줄입니다. 짝은 예시라 화면은 `mine_notice` 를 함께 보여 줍니다. 파일(`topic_local.json`)에서만 읽습니다(DB 표 없음).
+- `enjoy` 는 06 즐기기 화면의 자료입니다. `festivals` 는 제주 전통주를 맛볼 수 있는 축제 · 행사(`dummy: false` 는 `source_url` 에서 확인한 실제 행사), `promotions` 는 전통주 프로모션을 하는 곳(`area` 는 제주시 · 서귀포시, `region` 은 지도의 지역 이름), `online` 은 제주 술을 사거나 찾아보는 사이트(`url` 이 빈 글자면 아직 잇지 않은 예시)입니다. `image` 는 웹의 사진 주소(`web/public/enjoy/`), `drinks` 는 `drinks` 의 `name` 입니다. 실제 행사 하나 말고는 예시라 화면은 `enjoy.notice` 를 함께 보여 줍니다. 파일(`topic_local.json`)에서만 읽습니다(DB 표 없음).
 - `pairings` 는 음식으로 찾기(나의 제주술) 화면의 제주 향토 음식 × 제주 술 한 쌍입니다. `drink` 는 `drinks` 의 `name`, `food_group` 은 해산물 · 고기 · 가벼운 안주(취향 찾기 `profile.foods` 와 같은 말), `motif` 는 화면이 그릴 음식 그림 이름(fish · soup · noodle · board · sashimi · squid · roll · rice-cake · cold-bowl · porridge · pot · pancake · grill — 모르는 이름이면 기본 그림), `tags` 는 맛 꼬리표입니다. 조합을 담은 공공데이터가 없어 지금은 예시(`dummy: true`)이고, 화면은 `pairing_notice` 를 함께 보여 줍니다. 파일(`topic_local.json`)에서만 읽습니다(DB 표 없음). 조사 내용은 [pairing/README.md](pairing/README.md).

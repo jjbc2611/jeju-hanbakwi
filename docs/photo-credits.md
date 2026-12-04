@@ -215,3 +215,15 @@
 | `mine/hydrangea.jpg` | Bea.miau | CC0 |
 | `mine/cherry.jpg` | 국가유산청 | 공공누리 제1유형 |
 
+## 06 즐기기 사진 (`web/public/enjoy/`)
+
+Wikimedia Commons 의 CC0 · 퍼블릭 도메인 · 공공누리 제1유형 사진입니다. 행사 · 가게의 실제 모습이 아니라 분위기용이며, 화면은 사진 위에 작가와 라이선스를 보여 줍니다(`enjoy.*[].credit`).
+
+| 파일 | 원본 | 작가 | 라이선스 |
+|---|---|---|---|
+| `enjoy/festival.jpg` | [Makgeolli 4.jpg](https://commons.wikimedia.org/wiki/File:Makgeolli_4.jpg) | jinho kim | CC0 |
+| `enjoy/gosori-still.jpg` | [Soju distiller.jpg](https://commons.wikimedia.org/wiki/File:Soju_distiller.jpg) | 국립중앙박물관 | 공공누리 제1유형 |
+| `enjoy/bottles.jpg` | [Different makgeolli bottles.jpg](https://commons.wikimedia.org/wiki/File:Different_makgeolli_bottles.jpg) | Walnussbäumchen | CC0 |
+| `enjoy/market.jpg` | [Dongmun Market 01.JPG](https://commons.wikimedia.org/wiki/File:Dongmun_Market_01.JPG) | Abasaa | 퍼블릭 도메인 |
+| `enjoy/onggi.jpg` | [Onggi jars from Korea, British Museum 01.jpg](https://commons.wikimedia.org/wiki/File:Onggi_jars_from_Korea,_British_Museum_01.jpg) | 14GTR | CC0 |
+

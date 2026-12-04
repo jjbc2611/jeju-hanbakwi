@@ -8,6 +8,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Store, UtensilsCrossed, Warehouse, type LucideIcon } from "lucide-react";
 import { IconBadge } from "@/components/local/LocalParts";
+import { TablePlaces } from "@/components/local/TablePlaces";
 import { DOGAM_PAGES } from "@/lib/brand";
 import { drinkIcon, foodIcon } from "@/lib/localIcons";
 import { FOOD_GROUPS, buyLinks, drinkCounts, groupPairings, keepPicked, sameDrinkFoods, type BuyLink } from "@/lib/pairing";
@@ -22,6 +23,8 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
   const [drink, setDrink] = useState("");
   const [group, setGroup] = useState("");
   const [pickedId, setPickedId] = useState(pairings[0]?.id ?? "");
+  // 아래 "곁들이는 곳"의 술 — 처음에는 고른 짝의 술, 음식을 바꾸면 다시 그 짝의 술로 돌아갑니다
+  const [placeDrink, setPlaceDrink] = useState<string | null>(null);
 
   if (pairings.length === 0) {
     return <p className="text-sm text-muted">소개할 짝을 준비하고 있어요.</p>;
@@ -32,6 +35,11 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
   const chooseDrink = (name: string) => {
     setDrink(name);
     setPickedId(keepPicked(pairings, pickedId, name));
+    setPlaceDrink(null);
+  };
+  const pickFood = (id: string) => {
+    setPickedId(id);
+    setPlaceDrink(null);
   };
 
   return (
@@ -80,7 +88,7 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
                 <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:px-0">
                   {g.items.map((p) => (
                     <li key={p.id} className="shrink-0">
-                      <FoodButton pairing={p} on={p.id === picked.id} dim={!!drink && p.drink !== drink} tone={drinkTone(guide, p.drink)} onClick={() => setPickedId(p.id)} />
+                      <FoodButton pairing={p} on={p.id === picked.id} dim={!!drink && p.drink !== drink} tone={drinkTone(guide, p.drink)} onClick={() => pickFood(p.id)} />
                     </li>
                   ))}
                 </ul>
@@ -90,6 +98,27 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
         </div>
 
         <Detail guide={guide} pairings={pairings} picked={picked} />
+      </section>
+
+      {/* 고른 짝에서 이어지는 "곁들이는 곳"(06 즐기기의 음식점). 금빛 세로줄로 위 상자와 잇습니다 */}
+      <section aria-labelledby="food-places" className="space-y-5">
+        <div className="flex flex-col items-center gap-2" aria-hidden="true">
+          <span className="h-10 w-px bg-gradient-to-b from-gold/0 via-gold to-gold" />
+          <span className="h-2 w-2 rotate-45 bg-gold" />
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-gold/40 pb-3">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold tracking-[0.3em] text-gold">곁들이는 곳</p>
+            <h2 id="food-places" className="font-serif text-2xl font-bold text-meok">
+              {picked.food} <span className="font-normal text-gold">×</span> {picked.drink}, 어디서 맛볼까요?
+            </h2>
+          </div>
+          <Link href={PAGE.table} className="inline-flex items-center gap-1 text-sm font-semibold text-meok hover:underline">
+            즐기기에서 모두 보기
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        <TablePlaces guide={guide} food={picked.food} drink={placeDrink ?? picked.drink} onDrink={setPlaceDrink} />
       </section>
     </div>
   );

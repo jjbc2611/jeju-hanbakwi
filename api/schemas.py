@@ -539,6 +539,61 @@ class LocalHeritage(BaseModel):
     history: str
 
 
+class EnjoyFestival(BaseModel):
+    """즐기기 · 오프라인 — 제주 술을 맛볼 수 있는 축제 · 행사. dummy 면 예시, 아니면 source_url 에서 확인한 실제 행사."""
+    id: str
+    name: str
+    when: str
+    place: str
+    region: str          # 그림 지도의 지역 이름
+    lat: float
+    lng: float
+    summary: str
+    programs: list[str]
+    source: str = ""
+    source_url: str = ""
+    status: str = ""     # 지난 행사 · 예시 …
+    image: str = ""      # 웹의 사진 주소(/enjoy/….jpg)
+    credit: LocalColorCredit | None = None
+    dummy: bool = False
+
+
+class EnjoyPromotion(BaseModel):
+    """즐기기 · 오프라인 — 제주 전통주 프로모션을 하는 곳(지금은 모두 예시)."""
+    id: str
+    name: str
+    kind: str
+    region: str
+    area: str  # 제주시 · 서귀포시 — 음식점처럼 시 별로 묶어 보여 주려고
+    town: str
+    lat: float
+    lng: float
+    offer: str
+    period: str
+    drinks: list[str]
+    image: str = ""
+    credit: LocalColorCredit | None = None
+    dummy: bool = False
+
+
+class EnjoyOnline(BaseModel):
+    """즐기기 · 온라인 — 제주 술을 사거나 찾아보는 사이트. url 이 비면 아직 잇지 않은 예시."""
+    id: str
+    name: str
+    kind: str
+    url: str = ""
+    note: str
+    drinks: list[str] = []
+    dummy: bool = False
+
+
+class EnjoyGuide(BaseModel):
+    notice: str = ""
+    festivals: list[EnjoyFestival] = []
+    promotions: list[EnjoyPromotion] = []
+    online: list[EnjoyOnline] = []
+
+
 class LocalGuide(BaseModel):
     month: int
     notice: str
@@ -554,3 +609,4 @@ class LocalGuide(BaseModel):
     mine_notice: str = ""
     colors: list[LocalColor] = []
     heritage: list[LocalHeritage] = []
+    enjoy: EnjoyGuide = EnjoyGuide()
