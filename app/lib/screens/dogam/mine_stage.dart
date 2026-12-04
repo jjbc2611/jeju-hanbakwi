@@ -14,6 +14,14 @@ import 'dogam_nav.dart';
 import 'dogam_parts.dart';
 import 'mine_color_way.dart';
 
+/// 네 갈래의 그림 — 홈 목차와 대문의 "오늘은 ○○" 단추가 함께 씁니다(웹 wayIcons.ts 와 같은 뜻).
+const wayIcons = <WayKey, IconData>{
+  WayKey.color: Icons.palette_outlined,
+  WayKey.taste: Icons.auto_awesome_outlined,
+  WayKey.food: Icons.restaurant,
+  WayKey.heritage: Icons.history_edu_outlined,
+};
+
 class MineStage extends StatefulWidget {
   const MineStage({super.key, required this.guide});
   final LocalGuide guide;
@@ -61,7 +69,8 @@ class _MineStageState extends State<MineStage> {
                 ],
               ),
               Container(
-                height: 280,
+                // 웹과 함께 무대 높이를 약 23% 줄였습니다(280 → 216).
+                height: 216,
                 alignment: Alignment.center,
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
@@ -89,7 +98,7 @@ class _MineStageState extends State<MineStage> {
   }
 }
 
-// 목차 한 줄: 로마 숫자 · 이름 · (고르면) 질문과 화살표.
+// 목차 한 줄: 갈래 그림 · 이름 · (고르면) 질문과 화살표. 큰 로마 숫자 대신 그림 — 고른 줄은 먹색 동그라미에 금빛.
 class _Row extends StatelessWidget {
   const _Row({required this.way, required this.on, required this.onTap});
   final Way way;
@@ -111,11 +120,17 @@ class _Row extends StatelessWidget {
           ),
           child: Row(
             children: [
-              SizedBox(
-                width: 48,
-                child: Text(way.mark,
-                    style: serifStyle(fontSize: 28, fontWeight: FontWeight.w600, color: on ? DogamColors.gold : DogamColors.gold.withValues(alpha: 0.5))),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: on ? DogamColors.meok : DogamColors.hanji,
+                  border: on ? null : Border.all(color: DogamColors.gold.withValues(alpha: 0.25)),
+                ),
+                child: Icon(wayIcons[way.key], size: 20, color: on ? DogamColors.goldLight : DogamColors.gold.withValues(alpha: 0.6)),
               ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,7 +162,7 @@ class _Preview extends StatelessWidget {
         final colors = guide.colors;
         if (colors.isEmpty) return const SizedBox.shrink();
         final now = colorsInMonth(colors, guide.month);
-        return ColorRing(colors: colors, pickId: (now.isEmpty ? colors.first : now.first).id, size: 232);
+        return ColorRing(colors: colors, pickId: (now.isEmpty ? colors.first : now.first).id, size: 184);
       case WayKey.taste:
         // 물음마다 앞의 두 답을 놓고, 둘째 답을 켠 모습
         return Wrap(

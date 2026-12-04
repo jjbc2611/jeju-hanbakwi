@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WAYS, arcPath, placesForFood, colorIdsInSeason, colorsInMonth, drinksOfColor, heritageDrinks, seasonOfMonth, wayOf } from "./mine";
+import { WAYS, arcPath, placesForFood, colorIdsInSeason, colorsInMonth, drinksOfColor, heritageDrinks, randomWay, seasonOfMonth, wayOf } from "./mine";
 import type { LocalColor, LocalDrink, LocalRestaurant } from "./types";
 
 const color = (id: string, months: number[], drinks: string[]): LocalColor => ({
@@ -47,5 +47,13 @@ describe("나의 제주술 계산", () => {
     const ps = [place("a", [], []), place("b", [], ["오메기술"]), place("c", ["돔베고기"], []), place("d", ["돔베고기"], ["오메기술"])];
     expect(placesForFood(ps, "돔베고기", "오메기술").map((p) => p.id)).toEqual(["d", "c", "b", "a"]);
     expect(placesForFood(ps, "", "").map((p) => p.id)).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("randomWay: 0 ~ 1 의 수를 네 갈래 중 하나로(끝값도 안전하게)", () => {
+    expect(randomWay(0).key).toBe("color");
+    expect(randomWay(0.3).key).toBe("taste");
+    expect(randomWay(0.6).key).toBe("food");
+    expect(randomWay(0.99).key).toBe("heritage");
+    expect(randomWay(1).key).toBe("heritage");
   });
 });

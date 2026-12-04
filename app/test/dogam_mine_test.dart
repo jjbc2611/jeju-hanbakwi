@@ -21,6 +21,14 @@ void main() {
     expect(wayOf(null), WayKey.color);
   });
 
+  test('무작위 수로 네 갈래 중 하나를 고른다(끝값도 안전)', () {
+    expect(randomWay(0).key, WayKey.color);
+    expect(randomWay(0.3).key, WayKey.taste);
+    expect(randomWay(0.6).key, WayKey.food);
+    expect(randomWay(0.99).key, WayKey.heritage);
+    expect(randomWay(1).key, WayKey.heritage);
+  });
+
   test('달로 계절을 안다(12월은 겨울, 3월은 봄)', () {
     expect(seasonOfMonth(12), '겨울');
     expect(seasonOfMonth(1), '겨울');

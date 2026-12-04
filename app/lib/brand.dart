@@ -21,7 +21,7 @@ class Dogam {
   /// 도감의 여섯 장. [mark] 는 장 머리에 크게 쓰는 차례 번호입니다(한자 대신 숫자).
   static const List<DogamPage> pages = [
     DogamPage(DogamPageId.mine, '01', '나의 제주술', '색 · 맛 · 음식 · 전통으로 찾기'),
-    DogamPage(DogamPageId.aragil, '02', '탐라아라길의', '꽃술 3종 · 푸드페어링 4종'),
+    DogamPage(DogamPageId.aragil, '02', '탐라아라길로', '꽃술 3종 · 푸드페어링 4종'),
     DogamPage(DogamPageId.season, '03', '제주알기', '달마다 피는 꽃과 제철 특산품'),
     DogamPage(DogamPageId.drinks, '04', '찾기', '제주 술 도감'),
     DogamPage(DogamPageId.breweries, '05', '경험하기', '양조장 찾아가기'),

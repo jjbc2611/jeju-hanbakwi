@@ -2,18 +2,19 @@
 
 // 제주 술 · 특산품 도감 — 홈
 // 한 화면에서 도감 전체를 맛보게 하고, 각 장(01 ~ 06)으로 들어가게 합니다.
-//   첫 화면(무엇을 담은 곳인지) → 학습용 · 음주 안내 → 01 나의 제주술(색 · 취향 · 음식 · 전통 목차와 무대) → 02 탐라아라길의(이 도감의 주인공, 구매 단추)
+//   첫 화면(무엇을 담은 곳인지) → 학습용 · 음주 안내 → 01 나의 제주술(색 · 취향 · 음식 · 전통 목차와 무대) → 02 탐라아라길로(이 도감의 주인공, 구매 단추)
 //   → 03 이 달의 제주(꽃 · 제철 특산품) → 04 제주 술 도감(그림 카드) → 05 양조장 지도
 //   → 맺음(구매로 이어 주기)
 // 숫자 요약(술 몇 가지 · 양조장 몇 곳)은 자료가 아직 다 모이지 않아 보여 주지 않습니다. 한자도 쓰지 않습니다.
 // 도수 · 원료 같은 제품 정보는 회사에 확인하라는 조건이 있어, 탐라아라길의 술은 이름과 구매 단추만 둡니다.
 // 제주다움은 직접 그린 그림(JejuScenes — 한라산 · 오름 · 동백 · 초가 · 돌하르방)으로 냅니다. 사진이 아니라 저작권 걱정이 없습니다.
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { MineStage } from "@/components/local/mine/MineStage";
+import { WAY_ICONS } from "@/components/local/mine/wayIcons";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
 import { CamelliaGyul, Choga, Dolhareubang, JejuLandscape, Onggi } from "@/components/local/JejuScenes";
 import { AgeNote, BuyButton, FlowerSeal, IconBadge, LocalNotice, PairingSeal } from "@/components/local/LocalParts";
@@ -21,6 +22,7 @@ import { ErrorBox, Loading } from "@/components/States";
 import { FLOWER_TONES, PAIRING_TONES, bloomFirst, drinkKinds, sealChar, toneAt } from "@/lib/aragil";
 import { DOGAM, DOGAM_PAGES } from "@/lib/brand";
 import { drinkIcon, productIcon } from "@/lib/localIcons";
+import { randomWay } from "@/lib/mine";
 import { seasonText } from "@/lib/topics";
 import type { LocalCompany, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
@@ -37,8 +39,11 @@ export default function DogamHome() {
         {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
         {guide.data && (
           <>
-            <LocalNotice text={guide.data.notice} />
-            <Mine guide={guide.data} />
+            {/* 안내문은 바로 아래 01 장의 머리말처럼 붙여 둡니다(다른 장 사이 간격보다 좁게) */}
+            <div className="space-y-12 md:space-y-16">
+              <LocalNotice text={guide.data.notice} />
+              <Mine guide={guide.data} />
+            </div>
             <Aragil company={guide.data.company} />
             <ThisMonth guide={guide.data} />
             <Drinks guide={guide.data} />
@@ -48,6 +53,22 @@ export default function DogamHome() {
         )}
       </div>
     </>
+  );
+}
+
+// 대문의 두 번째 단추 — 나의 제주술 네 갈래 중 하나를 무작위로 골라 바로 잇습니다(들를 때마다 달라짐).
+// 무작위 값은 서버와 브라우저가 달라 처음 그림이 어긋날 수 있으므로, 자료가 온 뒤(브라우저에서만)에 갈래를 보여 줍니다.
+function TodayWay({ ready }: { ready: boolean }) {
+  const [way] = useState(() => randomWay(Math.random()));
+  const Icon = WAY_ICONS[way.key];
+  return (
+    <Link
+      href={ready ? `${MINE.href}?way=${way.key}` : MINE.href}
+      className="inline-flex items-center gap-2 rounded-pill border border-gold/60 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
+    >
+      {ready && <Icon size={16} aria-hidden="true" className="text-gold" />}
+      {ready ? `오늘은 ${way.label}` : "나의 제주술 찾기"}
+    </Link>
   );
 }
 
@@ -86,12 +107,7 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
               탐라아라길의 술 보기
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <Link
-              href={SEASON.href}
-              className="inline-flex items-center gap-2 rounded-pill border border-gold/60 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
-            >
-              이 달의 꽃 보기
-            </Link>
+            <TodayWay ready={!!guide} />
           </div>
         </div>
       </div>
