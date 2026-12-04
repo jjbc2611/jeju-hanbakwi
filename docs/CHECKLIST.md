@@ -824,4 +824,5 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 자동 검사 | ✅ 웹 `npm run lint` · `npx tsc --noEmit` · `npm test`(214건, 보이는 창 백분율 테스트 고침) · `npm run build`. 앱 `flutter test` 222건(보이는 창 계산 테스트 1건 더함, 무대 그림을 눌러 갈래로 들어가는지로 테스트 고침), `flutter analyze` 새 경고 없음(55건 모두 기존 `deprecated_member_use` info) |
 | 로컬 화면 — 웹 | ✅ 1280 폭: 머리 제목 · 메뉴 "탐라아라길", 목록 크기 줄어듦, 05 지도 섬이 가운데 · 양조장 표시 제자리, 무대 가운데 색고리를 누르면 `/dogam/mine?way=color` 로 이동, 색으로 찾기에 구매처만 남음 |
 | 로컬 화면 — 앱 | ✅ `flutter build web` 을 휴대폰 폭(375)으로: 머리 제목 한 줄, 메뉴 "02 탐라아라길", 목록 크기 줄어듦, 무대 사진을 누르면 나의 제주술 · 색으로 찾기로 이동, 구매처만 남음, 05 경험하기 지도 가운데 · 표시 제자리 |
-| ⏳ 확인 못 한 것 | 안드로이드 기기 화면은 못 봄. 배포 주소는 푸시 뒤 확인 |
+| ⏳ 확인 못 한 것 | 안드로이드 기기 화면은 못 봄 |
+| 배포 주소 | ✅ PR #5 를 `main` 에 합침(`f31f12f`) → Vercel 웹 · 서버 배포 성공. `jeju-hanbakwi-sand.vercel.app/dogam` 에서 탭 제목 "제주 술 도감 · 탐라아라길", 메뉴 "탐라아라길", 목록 동그라미 40px, 01 무대 전체가 `/dogam/mine?way=color` 링크, 지도 viewBox `-46 -45 908 580` 확인. `/dogam/mine?way=color` 에 "곁들일 곳 찾기" 없음 · 구매처 있음 |
