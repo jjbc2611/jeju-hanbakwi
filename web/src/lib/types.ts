@@ -356,7 +356,22 @@ export type LocalGuide = {
   mine_notice?: string;
   colors?: LocalColor[];
   heritage?: LocalHeritage[];
+  enjoy?: EnjoyGuide;
 };
+type Credit = { author: string; license: string };
+/** 즐기기 · 오프라인 축제 · 행사. dummy 면 예시, 아니면 source_url 에서 확인한 실제 행사. image 는 웹의 사진 주소. */
+export type EnjoyFestival = {
+  id: string; name: string; when: string; place: string; region: string; lat: number; lng: number;
+  summary: string; programs: string[]; source: string; source_url: string; status: string; image: string; credit: Credit | null; dummy: boolean;
+};
+/** 즐기기 · 오프라인 프로모션을 하는 곳(지금은 예시). */
+export type EnjoyPromotion = {
+  id: string; name: string; kind: string; region: string; area: string; town: string; lat: number; lng: number;
+  offer: string; period: string; drinks: string[]; image: string; credit: Credit | null; dummy: boolean;
+};
+/** 즐기기 · 온라인 — 제주 술을 사거나 찾아보는 곳. url 이 비면 아직 잇지 않은 예시. */
+export type EnjoyOnline = { id: string; name: string; kind: string; url: string; note: string; drinks: string[]; dummy: boolean };
+export type EnjoyGuide = { notice: string; festivals: EnjoyFestival[]; promotions: EnjoyPromotion[]; online: EnjoyOnline[] };
 /** 나의 제주술 · 색으로 찾기 — 제주의 빛 하나. drinks 는 LocalDrink 의 name(앞이 으뜸), 사진은 /mine/<id>.jpg. 짝은 지금 예시. */
 export type LocalColor = {
   id: string;

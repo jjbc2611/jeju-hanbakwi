@@ -25,7 +25,7 @@ class Dogam {
     DogamPage(DogamPageId.season, '03', '제주알기', '달마다 피는 꽃과 제철 특산품'),
     DogamPage(DogamPageId.drinks, '04', '찾기', '제주 술 도감'),
     DogamPage(DogamPageId.breweries, '05', '경험하기', '양조장 찾아가기'),
-    DogamPage(DogamPageId.table, '06', '즐기기', '술 곁들이는 음식점'),
+    DogamPage(DogamPageId.table, '06', '즐기기', '축제 · 프로모션 · 온라인 구매'),
   ];
 
   static DogamPage page(DogamPageId id) => pages.firstWhere((p) => p.id == id);

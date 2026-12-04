@@ -41,5 +41,5 @@ export const DOGAM_PAGES = [
   { href: "/dogam/season", mark: "03", label: "제주알기", line: "달마다 피는 꽃과 제철 특산품" },
   { href: "/dogam/drinks", mark: "04", label: "찾기", line: "제주 술 도감" },
   { href: "/dogam/breweries", mark: "05", label: "경험하기", line: "양조장 찾아가기" },
-  { href: "/dogam/table", mark: "06", label: "즐기기", line: "술 곁들이는 음식점" },
+  { href: "/dogam/table", mark: "06", label: "즐기기", line: "축제 · 프로모션 · 온라인 구매" },
 ] as const;

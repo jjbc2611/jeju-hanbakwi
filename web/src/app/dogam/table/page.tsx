@@ -1,147 +1,238 @@
 "use client";
 
-// 06 즐기기 — 제주 술을 곁들이기 좋은 음식점.
-// 가게 하나하나가 아니라 음식점 거리 · 시장 · 포구 단위로 소개합니다(가게 이름은 확인한 뒤에 더합니다).
-// 술 단추로 거르면 그 술과 어울리는 곳만 또렷해지고, 지도의 수저 표시나 카드를 누르면 그 지역이 금빛으로 칠해집니다.
-import { useMemo, useState } from "react";
-import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
-import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
+// 06 즐기기 — 제주 술을 즐기는 두 갈래.
+//   오프라인(위): 제주 전통주를 맛볼 수 있는 축제 · 행사, 프로모션을 하는 곳(그림 지도에 표시)
+//   온라인(아래): 제주 술을 사거나 찾아보는 사이트
+// 술 곁들이는 음식점은 01 나의 제주술 · 음식으로 찾기 아래로 옮겼습니다.
+// 실제 행사 하나 말고는 예시 자료라서, 화면은 enjoy.notice 를 늘 함께 보여 줍니다.
+import { ArrowUpRight, CalendarDays, Globe, Tag } from "lucide-react";
+import { Promotions } from "@/components/local/enjoy/Promotions";
+import { AgeNote, BuyButton, ChapterHead, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
-import { drinkIcon, placeIcon } from "@/lib/localIcons";
-import type { LocalGuide, LocalRestaurant } from "@/lib/types";
+import type { EnjoyFestival, EnjoyOnline, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
-
-const CITIES = ["제주시", "서귀포시"] as const;
 
 export default function TablePage() {
   const guide = useLocalGuide();
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 md:space-y-10 md:py-14">
-      <ChapterHead as="h1" mark="06" title="즐기기 · 술 곁들이는 음식점" line="제주의 맛 곁에 놓일 한 잔" />
+      <ChapterHead as="h1" mark="06" title="즐기기 · 제주 술을 만나는 곳" line="가서 맛보고, 집에서 받아 보는 제주의 한 잔" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
-      {guide.data && <Table guide={guide.data} />}
+      {guide.data && <Enjoy guide={guide.data} />}
     </div>
   );
 }
 
-function Table({ guide }: { guide: LocalGuide }) {
-  const [drink, setDrink] = useState("");
-  const [picked, setPicked] = useState<string | null>(null);
-  const places = guide.restaurants;
-  const points: MapPoint[] = useMemo(() => places.map((r) => ({ id: r.id, name: r.name, lat: r.lat, lng: r.lng })), [places]);
-  const fits = (r: LocalRestaurant) => !drink || r.drinks.includes(drink);
-  const chosen = places.find((r) => r.id === picked) ?? null;
-  const pick = (id: string) => setPicked(id === picked ? null : id);
-  // 어울리는 곳이 하나라도 있는 술만 단추로 둡니다(눌러서 빈 화면이 나오지 않게)
-  const drinkNames = guide.drinks.map((d) => d.name).filter((name) => places.some((r) => r.drinks.includes(name)));
-
-  if (places.length === 0) {
-    return <p className="text-sm text-muted">소개할 음식점을 준비하고 있어요.</p>;
+function Enjoy({ guide }: { guide: LocalGuide }) {
+  const enjoy = guide.enjoy;
+  if (!enjoy || (enjoy.festivals.length === 0 && enjoy.promotions.length === 0 && enjoy.online.length === 0)) {
+    return <p className="text-sm text-muted">소개할 행사와 구매처를 준비하고 있어요.</p>;
   }
-
   return (
-    <div className="space-y-6">
-      <LocalNotice text={guide.notice} />
-      <p className="text-sm text-muted">가게 하나하나가 아니라 음식점 거리 · 시장 · 포구 단위로 소개합니다. 여는 때와 메뉴는 가기 전에 확인하세요.</p>
-
-      <div role="group" aria-label="술로 고르기" className="flex flex-wrap gap-2">
-        {["", ...drinkNames].map((name) => {
-          const on = drink === name;
-          const entry = name ? drinkIcon(guide.drinks.find((d) => d.name === name)!.icon) : null;
-          const Icon = entry?.icon;
-          return (
-            <button
-              key={name || "all"}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setDrink(name)}
-              className={`inline-flex items-center gap-1.5 rounded-pill border px-4 py-2 text-sm font-semibold transition-colors ${
-                on ? "border-meok bg-meok text-hanji" : "border-gold/40 bg-hanji text-meok hover:border-gold"
-              }`}
-            >
-              {Icon && <Icon size={15} aria-hidden="true" className="text-gold" />}
-              {name || "모든 술"}
-            </button>
-          );
-        })}
+    <div className="space-y-14 md:space-y-20">
+      <div className="space-y-3">
+        <LocalNotice text={guide.notice} />
+        {enjoy.notice && (
+          <p role="note" className="rounded-card border border-dashed border-gold/60 bg-gold/10 px-4 py-3 text-sm text-bam">
+            <span className="font-semibold text-dongbaek">예시 자료 · </span>
+            {enjoy.notice}
+          </p>
+        )}
       </div>
 
-      <JejuMap
-        points={points}
-        marker="food"
-        selected={picked}
-        dimmed={(id) => !fits(places.find((r) => r.id === id)!)}
-        onPick={pick}
-        highlight={chosen ? [chosen.region] : undefined}
-        label="술 곁들이는 음식점 지도"
-      />
+      <section aria-labelledby="enjoy-offline" className="space-y-10">
+        <PartHead id="enjoy-offline" mark="I" eyebrow="오프라인" title="가서 맛보기" line="제주 전통주를 맛볼 수 있는 축제 · 행사와 프로모션" />
+        {enjoy.festivals.length > 0 && <Festivals festivals={enjoy.festivals} />}
+        {enjoy.promotions.length > 0 && (
+          <div className="space-y-4">
+            <SectionTitle icon={Tag}>제주 전통주 프로모션</SectionTitle>
+            <Promotions guide={guide} promotions={enjoy.promotions} />
+          </div>
+        )}
+      </section>
 
-      <div className="space-y-10">
-        {CITIES.map((city) => {
-          const list = places.filter((r) => r.area === city);
-          if (list.length === 0) return null;
-          return (
-            <section key={city} aria-labelledby={`table-${city}`} className="space-y-4">
-              <h2 id={`table-${city}`} className="flex items-baseline gap-3 border-b border-gold/40 pb-2">
-                <span className="font-serif text-xl font-bold text-meok">{city}</span>
-                <span className="text-xs text-muted">{list.length}곳</span>
-              </h2>
-              <ul className="grid gap-4 md:grid-cols-2">
-                {list.map((r) => (
-                  <PlaceCard key={r.id} place={r} here={r.id === picked} faded={!fits(r)} onPick={() => pick(r.id)} />
-                ))}
-              </ul>
-            </section>
-          );
-        })}
+      <section aria-labelledby="enjoy-online" className="space-y-8">
+        <PartHead id="enjoy-online" mark="II" eyebrow="온라인" title="집에서 받아 보기" line="제주 술을 사거나 찾아보는 곳" />
+        <Online guide={guide} sites={enjoy.online} />
+      </section>
+    </div>
+  );
+}
+
+/** 오프라인 · 온라인 머리 — 장 머리(ChapterHead)보다 한 단계 작게. */
+function PartHead({ id, mark, eyebrow, title, line }: { id: string; mark: string; eyebrow: string; title: string; line: string }) {
+  return (
+    <div className="flex items-end gap-4 border-b border-gold/40 pb-3">
+      <span aria-hidden="true" className="font-serif text-4xl italic leading-none text-gold">
+        {mark}
+      </span>
+      <div>
+        <p className="text-xs font-semibold tracking-[0.3em] text-gold">{eyebrow}</p>
+        <h2 id={id} className="font-serif text-2xl font-bold text-meok">
+          {title}
+        </h2>
+        <p className="font-serif text-sm text-muted">{line}</p>
       </div>
     </div>
   );
 }
 
-// 음식점 카드: 위에 종류 · 지역, 가운데 이름과 이야기, 아래에 대표 음식(금빛)과 어울리는 술(먹색) 꼬리표.
-function PlaceCard({ place, here, faded, onPick }: { place: LocalRestaurant; here: boolean; faded: boolean; onPick: () => void }) {
-  const kind = placeIcon(place.kind);
+type Credit = EnjoyFestival["credit"];
+
+function Photo({ src, credit, className }: { src: string; credit: Credit; className: string }) {
   return (
-    <li className={`transition-opacity ${faded ? "opacity-40" : ""}`}>
-      <button
-        type="button"
-        aria-pressed={here}
-        onClick={onPick}
-        className={`flex h-full w-full flex-col gap-4 rounded-card border bg-surface p-5 text-left transition-shadow ${
-          here ? "border-meok shadow-md ring-2 ring-gold/50" : "border-gold/30 hover:border-gold"
-        }`}
-      >
+    <figure className={`relative overflow-hidden bg-hanji ${className}`}>
+      {/* 무료 사진(CC0 · 퍼블릭 도메인 · 공공누리 1유형). 분위기를 보여 주는 용도라 제주에서 찍은 것이 아닐 수 있어요 */}
+      <img src={src} alt="" className="h-full w-full object-cover" />
+      {credit && (
+        <figcaption className="absolute bottom-1.5 right-2 rounded bg-meok/60 px-1.5 py-0.5 text-[10px] text-hanji/85">
+          사진 {credit.author} · {credit.license}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+function SectionTitle({ icon: Icon, children }: { icon: typeof Tag; children: string }) {
+  return (
+    <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-meok">
+      <Icon size={18} className="text-gold" aria-hidden="true" />
+      {children}
+    </h3>
+  );
+}
+
+// 축제 · 행사 — 확인한 실제 행사는 먹색 큰 카드, 예시는 한지색 작은 카드.
+function Festivals({ festivals }: { festivals: EnjoyFestival[] }) {
+  const real = festivals.filter((f) => !f.dummy);
+  const examples = festivals.filter((f) => f.dummy);
+  return (
+    <div className="space-y-4">
+      <SectionTitle icon={CalendarDays}>축제 · 행사</SectionTitle>
+      {real.map((f) => (
+        <article key={f.id} className="relative isolate grid overflow-hidden rounded-card bg-meok text-hanji md:grid-cols-[2fr_3fr]">
+          <div aria-hidden="true" className="aragil-lattice absolute inset-0 -z-10 opacity-[0.07]" />
+          <Photo src={f.image} credit={f.credit} className="aspect-[3/2] md:aspect-auto md:h-full" />
+          <div className="space-y-4 p-6 md:p-8">
+            <p className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-pill bg-gold px-2.5 py-0.5 font-bold text-meok">실제 행사</span>
+              {f.status && <span className="rounded-pill border border-hanji/30 px-2.5 py-0.5 text-hanji/70">{f.status}</span>}
+            </p>
+            <h4 className="font-serif text-2xl font-bold leading-snug md:text-3xl">{f.name}</h4>
+            <p className="font-serif leading-relaxed text-hanji/80 [word-break:keep-all]">{f.summary}</p>
+            <dl className="space-y-1.5 text-sm">
+              <div className="flex gap-3">
+                <dt className="w-10 shrink-0 text-gold-light">언제</dt>
+                <dd>{f.when}</dd>
+              </div>
+              <div className="flex gap-3">
+                <dt className="w-10 shrink-0 text-gold-light">어디</dt>
+                <dd>{f.place}</dd>
+              </div>
+            </dl>
+            <ul className="flex flex-wrap gap-1.5" aria-label="프로그램">
+              {f.programs.map((p) => (
+                <li key={p} className="rounded-pill bg-hanji/10 px-3 py-1 text-xs">
+                  {p}
+                </li>
+              ))}
+            </ul>
+            {f.source_url && (
+              <a
+                href={f.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-pill bg-gold px-5 py-2.5 text-sm font-semibold text-meok transition-colors hover:bg-hanji"
+              >
+                {f.source}에서 자세히 보기
+                <ArrowUpRight size={16} aria-hidden="true" />
+                <span className="sr-only">(새 창)</span>
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+      {examples.length > 0 && (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {examples.map((f) => (
+            <li key={f.id} className="grid grid-cols-[7.5rem_1fr] overflow-hidden rounded-card bg-surface ring-1 ring-gold/30 sm:grid-cols-[10rem_1fr]">
+              <Photo src={f.image} credit={null} className="h-full min-h-36" />
+              <div className="space-y-2 p-4">
+                <span className="rounded-pill bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-bam">예시</span>
+                <h4 className="font-serif text-lg font-bold leading-snug text-meok">{f.name}</h4>
+                <p className="text-xs text-muted">
+                  {f.when} · {f.place}
+                </p>
+                <p className="text-sm leading-relaxed text-ink [word-break:keep-all]">{f.summary}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// 온라인 — 이 도감의 양조장(탐라아라길) 구매 단추를 맨 앞에, 그 뒤로 사이트. 주소가 없는 예시는 "준비 중"으로 흐리게.
+function Online({ guide, sites }: { guide: LocalGuide; sites: EnjoyOnline[] }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <article className="relative isolate flex flex-col gap-4 overflow-hidden rounded-card bg-meok p-6 text-hanji md:row-span-2 md:p-8">
+        <div aria-hidden="true" className="aragil-lattice absolute inset-0 -z-10 opacity-[0.07]" />
+        <p className="text-xs font-semibold tracking-[0.3em] text-gold-light">이 도감의 양조장</p>
+        <h3 className="font-serif text-3xl font-bold">{guide.company.name}</h3>
+        <p className="font-serif leading-relaxed text-hanji/75">{guide.company.name_story}</p>
+        <div className="mt-auto space-y-3">
+          <BuyButton company={guide.company} dark />
+          <AgeNote company={guide.company} dark />
+        </div>
+      </article>
+      {sites.map((s) => (
+        <SiteCard key={s.id} site={s} />
+      ))}
+    </div>
+  );
+}
+
+function SiteCard({ site }: { site: EnjoyOnline }) {
+  const inner = (
+    <>
+      <span className="flex items-start justify-between gap-3">
         <span className="flex items-center gap-3">
-          <IconBadge icon={kind.icon} tone={kind.tone} label={kind.label} size="sm" />
-          <span className="text-xs font-semibold tracking-widest text-gold">{place.kind}</span>
-          <span className="ml-auto rounded-pill bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold">{place.region}</span>
-        </span>
-        <span className="space-y-1">
-          <span className="block font-serif text-xl font-bold text-meok">{place.name}</span>
-          <span className="block text-xs text-muted">{place.town}</span>
-          <span className="block pt-1 text-sm leading-relaxed text-muted">{place.note}</span>
-        </span>
-        <span className="mt-auto space-y-2 border-t border-gold/20 pt-3">
-          <span className="flex flex-wrap items-center gap-1.5">
-            <span className="w-16 shrink-0 text-[11px] font-semibold text-muted">대표 음식</span>
-            {place.dishes.map((dish) => (
-              <span key={dish} className="rounded-pill bg-hanji px-2.5 py-0.5 text-xs font-semibold text-meok ring-1 ring-gold/30">
-                {dish}
-              </span>
-            ))}
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-meok text-gold-light">
+            <Globe size={20} aria-hidden="true" />
           </span>
-          <span className="flex flex-wrap items-center gap-1.5">
-            <span className="w-16 shrink-0 text-[11px] font-semibold text-muted">어울리는 술</span>
-            {place.drinks.map((name) => (
-              <span key={name} className="rounded-pill bg-meok px-2.5 py-0.5 text-xs font-semibold text-gold">
-                {name}
-              </span>
-            ))}
+          <span>
+            <span className="block font-serif text-lg font-bold text-meok">{site.name}</span>
+            <span className="block text-xs text-gold">{site.kind}</span>
           </span>
         </span>
-      </button>
-    </li>
+        {site.url ? (
+          <ArrowUpRight size={20} aria-hidden="true" className="shrink-0 text-gold" />
+        ) : (
+          <span className="shrink-0 rounded-pill bg-line px-2.5 py-0.5 text-[11px] font-semibold text-muted">준비 중</span>
+        )}
+      </span>
+      <span className="block text-sm leading-relaxed text-muted [word-break:keep-all]">{site.note}</span>
+      {site.drinks.length > 0 && (
+        <span className="flex flex-wrap gap-1.5">
+          {site.drinks.map((d) => (
+            <span key={d} className="rounded-pill bg-hanji px-2.5 py-0.5 text-xs text-meok ring-1 ring-gold/30">
+              {d}
+            </span>
+          ))}
+        </span>
+      )}
+    </>
+  );
+  const box = "flex h-full flex-col gap-3 rounded-card border bg-surface p-5";
+  return site.url ? (
+    <a href={site.url} target="_blank" rel="noopener noreferrer" className={`${box} border-gold/40 transition-colors hover:border-gold`}>
+      {inner}
+      <span className="sr-only">(새 창)</span>
+    </a>
+  ) : (
+    <div className={`${box} border-dashed border-gold/40 opacity-75`}>{inner}</div>
   );
 }

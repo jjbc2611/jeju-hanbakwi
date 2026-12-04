@@ -253,7 +253,8 @@ def local_guide(month: int, repo=None) -> dict:
             "drinks": lists["drinks"], "products": products, "shops": lists["shops"], "breweries": lists["breweries"],
             "restaurants": lists["restaurants"],
             "pairing_notice": data.get("pairing_notice", ""), "pairings": data.get("pairings", []),
-            "mine_notice": data.get("mine_notice", ""), "colors": data.get("colors", []), "heritage": data.get("heritage", [])}
+            "mine_notice": data.get("mine_notice", ""), "colors": data.get("colors", []), "heritage": data.get("heritage", []),
+            "enjoy": data.get("enjoy", {})}
 
 
 def shops_for(kind: str, shops: list[dict]) -> list[str]:
