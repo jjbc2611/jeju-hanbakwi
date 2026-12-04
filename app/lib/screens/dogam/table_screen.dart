@@ -44,14 +44,14 @@ class TableScreen extends StatelessWidget {
           Gutter(top: 16, child: DogamNotice(g.notice)),
           if (enjoy.notice.isNotEmpty) Gutter(top: 10, child: _ExampleNote(enjoy.notice)),
 
-          const Gutter(top: 36, child: _PartHead(mark: 'I', eyebrow: '오프라인', title: '가서 맛보기', line: '제주 전통주를 맛볼 수 있는 축제 · 행사와 프로모션')),
+          const Gutter(top: 48, child: _PartHead(mark: 'I', eyebrow: '오프라인', title: '가서 맛보기', line: '제주 전통주를 맛볼 수 있는 축제 · 행사와 프로모션')),
           if (enjoy.festivals.isNotEmpty) ...[
-            const Gutter(top: 22, child: _SectionTitle(Icons.calendar_month_outlined, '축제 · 행사')),
-            for (final f in real) Gutter(top: 12, child: _RealFestival(f)),
-            for (final f in examples) Gutter(top: 10, child: _ExampleFestival(f)),
+            const Gutter(top: 28, child: _SectionTitle(Icons.calendar_month_outlined, '축제 · 행사')),
+            for (final f in real) Gutter(top: 14, child: _RealFestival(f)),
+            for (final f in examples) Gutter(top: 12, child: _ExampleFestival(f)),
           ],
           if (promos.isNotEmpty) ...[
-            const Gutter(top: 30, child: _SectionTitle(Icons.local_offer_outlined, '제주 전통주 프로모션')),
+            const Gutter(top: 44, child: _SectionTitle(Icons.local_offer_outlined, '제주 전통주 프로모션')),
             Gutter(
               top: 12,
               child: Wrap(
@@ -82,10 +82,10 @@ class TableScreen extends StatelessWidget {
               ),
             ),
             for (final group in promosByCity(promos)) ...[
-              Gutter(top: 24, child: cityHead(group.city, group.list.length)),
+              Gutter(top: 32, child: cityHead(group.city, group.list.length)),
               for (final p in group.list)
                 Gutter(
-                  top: 12,
+                  top: 14,
                   child: _PromoCard(promo: p, here: p.id == c.picked, faded: !c.fits(p), onTap: () => c.pick(p.id)),
                 ),
             ],
@@ -96,9 +96,9 @@ class TableScreen extends StatelessWidget {
             ),
           ],
 
-          const Gutter(top: 44, child: _PartHead(mark: 'II', eyebrow: '온라인', title: '집에서 받아 보기', line: '제주 술을 사거나 찾아보는 곳')),
-          Gutter(top: 18, child: _BreweryBuy(g.company)),
-          for (final s in enjoy.online) Gutter(top: 10, child: _SiteCard(s)),
+          const Gutter(top: 60, child: _PartHead(mark: 'II', eyebrow: '온라인', title: '집에서 받아 보기', line: '제주 술을 사거나 찾아보는 곳')),
+          Gutter(top: 22, child: _BreweryBuy(g.company)),
+          for (final s in enjoy.online) Gutter(top: 12, child: _SiteCard(s)),
           const SizedBox(height: 24),
         ];
       },
@@ -144,15 +144,16 @@ class _PartHead extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(mark, style: serifStyle(fontSize: 34, color: DogamColors.gold).copyWith(fontStyle: FontStyle.italic, height: 1)),
+            Text(mark, style: serifStyle(fontSize: 40, color: DogamColors.gold).copyWith(fontStyle: FontStyle.italic, height: 1)),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(eyebrow, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 3, color: DogamColors.gold)),
-                  Text(title, style: serifStyle(fontSize: 22, fontWeight: FontWeight.w700, color: DogamColors.meok)),
-                  Text(line, style: serifStyle(fontSize: 13, color: AppColors.muted)),
+                  Text(eyebrow, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.3, color: DogamColors.gold)),
+                  Text(title, style: serifStyle(fontSize: 24, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                  const SizedBox(height: 2),
+                  Text(line, style: serifStyle(fontSize: 14, color: AppColors.muted, height: 1.5)),
                 ],
               ),
             ),
@@ -169,28 +170,29 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          Icon(icon, size: 18, color: DogamColors.gold),
+          Icon(icon, size: 20, color: DogamColors.gold),
           const SizedBox(width: 8),
-          Text(text, style: serifStyle(fontSize: 17, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+          Text(text, style: serifStyle(fontSize: 19, fontWeight: FontWeight.w700, color: DogamColors.meok)),
         ],
       );
 }
 
 /// 무료 사진(CC0 · 퍼블릭 도메인 · 공공누리 1유형). 분위기용이라 출처를 사진 위에 작게 적습니다.
 class _Photo extends StatelessWidget {
-  const _Photo({required this.image, this.credit, this.height});
+  const _Photo({required this.image, this.credit, this.fit = BoxFit.cover});
   final String image;
   final PhotoCredit? credit;
-  final double? height;
+  final BoxFit fit;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: height,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(enjoyAsset(image), fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(color: DogamColors.hanji)),
+            ColoredBox(
+              color: DogamColors.hanji,
+              child: Image.asset(enjoyAsset(image), fit: fit, errorBuilder: (_, _, _) => const SizedBox.shrink()),
+            ),
             if (credit != null)
               Positioned(
                 right: 8,
@@ -207,7 +209,7 @@ class _Photo extends StatelessWidget {
       );
 }
 
-// 확인한 실제 행사 — 먹색 큰 카드(사진 위, 글 아래).
+// 확인한 실제 행사 — 먹색 큰 카드(사진 위, 글 아래). 공식 포스터는 글자가 많아 잘리지 않게 한지색 바탕 위에 통째로 보여 줍니다.
 class _RealFestival extends StatelessWidget {
   const _RealFestival(this.f);
   final EnjoyFestival f;
@@ -221,9 +223,9 @@ class _RealFestival extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Photo(image: f.image, credit: f.credit, height: 190),
+          AspectRatio(aspectRatio: 4 / 5, child: _Photo(image: f.image, credit: f.credit, fit: BoxFit.contain)),
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(22),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -234,10 +236,10 @@ class _RealFestival extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(f.name, style: serifStyle(fontSize: 22, fontWeight: FontWeight.w700, color: DogamColors.hanji, height: 1.35)),
                 const SizedBox(height: 10),
-                Text(f.summary, style: serifStyle(fontSize: 14, color: soft, height: 1.6)),
-                const SizedBox(height: 14),
+                Text(f.summary, style: serifStyle(fontSize: 15, color: soft, height: 1.7)),
+                const SizedBox(height: 16),
                 _row('언제', f.when, soft),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 _row('어디', f.place, soft),
                 const SizedBox(height: 12),
                 Wrap(spacing: 6, runSpacing: 6, children: [
@@ -263,8 +265,8 @@ class _RealFestival extends StatelessWidget {
   Widget _row(String label, String value, Color color) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 40, child: Text(label, style: const TextStyle(fontSize: 13, color: DogamColors.goldLight))),
-          Expanded(child: Text(value, style: TextStyle(fontSize: 13, color: color))),
+          SizedBox(width: 40, child: Text(label, style: const TextStyle(fontSize: 14, color: DogamColors.goldLight))),
+          Expanded(child: Text(value, style: TextStyle(fontSize: 14, height: 1.45, color: color))),
         ],
       );
 }
@@ -296,9 +298,10 @@ class _ExampleFestival extends StatelessWidget {
                       Tag('예시', bg: DogamColors.gold.withValues(alpha: 0.15), fg: DogamColors.bam),
                       const SizedBox(height: 6),
                       Text(f.name, style: serifStyle(fontSize: 16, fontWeight: FontWeight.w700, color: DogamColors.meok)),
-                      Text('${f.when} · ${f.place}', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
-                      const SizedBox(height: 6),
-                      Text(f.summary, style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.ink)),
+                      const SizedBox(height: 2),
+                      Text('${f.when} · ${f.place}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                      const SizedBox(height: 8),
+                      Text(f.summary, style: const TextStyle(fontSize: 14, height: 1.55, color: AppColors.ink)),
                     ],
                   ),
                 ),
@@ -367,7 +370,7 @@ class _PromoCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(promo.region, style: const TextStyle(fontSize: 11, letterSpacing: 2, color: DogamColors.goldLight)),
+                            Text(promo.region, style: const TextStyle(fontSize: 12, letterSpacing: 1, color: DogamColors.goldLight)),
                             Text(promo.name, style: serifStyle(fontSize: 18, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
                           ],
                         ),
@@ -380,7 +383,7 @@ class _PromoCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(promo.town, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                      Text(promo.town, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                       const SizedBox(height: 10),
                       Container(
                         padding: const EdgeInsets.only(left: 10),
@@ -404,7 +407,7 @@ class _PromoCard extends StatelessWidget {
                       Row(children: [
                         const Icon(Icons.calendar_month_outlined, size: 13, color: DogamColors.gold),
                         const SizedBox(width: 4),
-                        Text(promo.period, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        Text(promo.period, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
                       ]),
                       const SizedBox(height: 8),
                       labeledTags('대상 술', [for (final d in promo.drinks) Tag(d, bg: DogamColors.meok, fg: DogamColors.gold)]),
@@ -432,7 +435,7 @@ class _BreweryBuy extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('이 도감의 양조장', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 3, color: DogamColors.goldLight)),
+            const Text('이 도감의 양조장', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.3, color: DogamColors.goldLight)),
             const SizedBox(height: 6),
             Text(company.name, style: serifStyle(fontSize: 24, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
             const SizedBox(height: 8),
@@ -494,7 +497,7 @@ class _SiteCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(site.note, style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted)),
+                Text(site.note, style: const TextStyle(fontSize: 14, height: 1.55, color: AppColors.muted)),
                 if (site.drinks.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   Wrap(spacing: 6, runSpacing: 6, children: [for (final d in site.drinks) Tag(d, bold: false)]),

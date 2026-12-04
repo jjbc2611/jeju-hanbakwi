@@ -222,6 +222,7 @@ Wikimedia Commons 의 CC0 · 퍼블릭 도메인 · 공공누리 제1유형 사�
 | 파일 | 원본 | 작가 | 라이선스 |
 |---|---|---|---|
 | `enjoy/festival.jpg` | [Makgeolli 4.jpg](https://commons.wikimedia.org/wiki/File:Makgeolli_4.jpg) | jinho kim | CC0 |
+| `enjoy/festival-2026.webp` | 2026 제주한잔 우리술 페스티벌 공식 포스터 (사용자가 준 파일 — 실제 행사 카드에만 씀) | 제주한잔 우리술 페스티벌 | 공식 포스터 |
 | `enjoy/gosori-still.jpg` | [Soju distiller.jpg](https://commons.wikimedia.org/wiki/File:Soju_distiller.jpg) | 국립중앙박물관 | 공공누리 제1유형 |
 | `enjoy/bottles.jpg` | [Different makgeolli bottles.jpg](https://commons.wikimedia.org/wiki/File:Different_makgeolli_bottles.jpg) | Walnussbäumchen | CC0 |
 | `enjoy/market.jpg` | [Dongmun Market 01.JPG](https://commons.wikimedia.org/wiki/File:Dongmun_Market_01.JPG) | Abasaa | 퍼블릭 도메인 |

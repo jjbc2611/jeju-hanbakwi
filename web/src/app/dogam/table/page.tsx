@@ -30,7 +30,7 @@ function Enjoy({ guide }: { guide: LocalGuide }) {
     return <p className="text-sm text-muted">소개할 행사와 구매처를 준비하고 있어요.</p>;
   }
   return (
-    <div className="space-y-14 md:space-y-20">
+    <div className="space-y-20 md:space-y-28">
       <div className="space-y-3">
         <LocalNotice text={guide.notice} />
         {enjoy.notice && (
@@ -41,18 +41,18 @@ function Enjoy({ guide }: { guide: LocalGuide }) {
         )}
       </div>
 
-      <section aria-labelledby="enjoy-offline" className="space-y-10">
+      <section aria-labelledby="enjoy-offline" className="space-y-12 md:space-y-16">
         <PartHead id="enjoy-offline" mark="I" eyebrow="오프라인" title="가서 맛보기" line="제주 전통주를 맛볼 수 있는 축제 · 행사와 프로모션" />
         {enjoy.festivals.length > 0 && <Festivals festivals={enjoy.festivals} />}
         {enjoy.promotions.length > 0 && (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <SectionTitle icon={Tag}>제주 전통주 프로모션</SectionTitle>
             <Promotions guide={guide} promotions={enjoy.promotions} />
           </div>
         )}
       </section>
 
-      <section aria-labelledby="enjoy-online" className="space-y-8">
+      <section aria-labelledby="enjoy-online" className="space-y-10">
         <PartHead id="enjoy-online" mark="II" eyebrow="온라인" title="집에서 받아 보기" line="제주 술을 사거나 찾아보는 곳" />
         <Online guide={guide} sites={enjoy.online} />
       </section>
@@ -63,16 +63,16 @@ function Enjoy({ guide }: { guide: LocalGuide }) {
 /** 오프라인 · 온라인 머리 — 장 머리(ChapterHead)보다 한 단계 작게. */
 function PartHead({ id, mark, eyebrow, title, line }: { id: string; mark: string; eyebrow: string; title: string; line: string }) {
   return (
-    <div className="flex items-end gap-4 border-b border-gold/40 pb-3">
-      <span aria-hidden="true" className="font-serif text-4xl italic leading-none text-gold">
+    <div className="flex items-end gap-4 border-b border-gold/40 pb-4">
+      <span aria-hidden="true" className="font-serif text-5xl italic leading-none text-gold">
         {mark}
       </span>
       <div>
-        <p className="text-xs font-semibold tracking-[0.3em] text-gold">{eyebrow}</p>
-        <h2 id={id} className="font-serif text-2xl font-bold text-meok">
+        <p className="text-xs font-semibold tracking-[0.12em] text-gold">{eyebrow}</p>
+        <h2 id={id} className="mt-0.5 font-serif text-2xl font-bold text-meok md:text-[1.75rem]">
           {title}
         </h2>
-        <p className="font-serif text-sm text-muted">{line}</p>
+        <p className="mt-1 font-serif text-sm text-muted md:text-[15px]">{line}</p>
       </div>
     </div>
   );
@@ -96,8 +96,8 @@ function Photo({ src, credit, className }: { src: string; credit: Credit; classN
 
 function SectionTitle({ icon: Icon, children }: { icon: typeof Tag; children: string }) {
   return (
-    <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-meok">
-      <Icon size={18} className="text-gold" aria-hidden="true" />
+    <h3 className="flex items-center gap-2 font-serif text-xl font-bold text-meok">
+      <Icon size={20} className="text-gold" aria-hidden="true" />
       {children}
     </h3>
   );
@@ -108,20 +108,21 @@ function Festivals({ festivals }: { festivals: EnjoyFestival[] }) {
   const real = festivals.filter((f) => !f.dummy);
   const examples = festivals.filter((f) => f.dummy);
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <SectionTitle icon={CalendarDays}>축제 · 행사</SectionTitle>
       {real.map((f) => (
         <article key={f.id} className="relative isolate grid overflow-hidden rounded-card bg-meok text-hanji md:grid-cols-[2fr_3fr]">
           <div aria-hidden="true" className="aragil-lattice absolute inset-0 -z-10 opacity-[0.07]" />
-          <Photo src={f.image} credit={f.credit} className="aspect-[3/2] md:aspect-auto md:h-full" />
-          <div className="space-y-4 p-6 md:p-8">
+          {/* 공식 포스터는 글자가 많아 잘리면 안 되므로, 한지색 바탕 위에 통째로 보여 줍니다 */}
+          <Photo src={f.image} credit={f.credit} className="aspect-[4/5] md:aspect-auto md:h-full [&_img]:object-contain" />
+          <div className="space-y-5 p-6 md:p-10">
             <p className="flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-pill bg-gold px-2.5 py-0.5 font-bold text-meok">실제 행사</span>
               {f.status && <span className="rounded-pill border border-hanji/30 px-2.5 py-0.5 text-hanji/70">{f.status}</span>}
             </p>
-            <h4 className="font-serif text-2xl font-bold leading-snug md:text-3xl">{f.name}</h4>
-            <p className="font-serif leading-relaxed text-hanji/80 [word-break:keep-all]">{f.summary}</p>
-            <dl className="space-y-1.5 text-sm">
+            <h4 className="font-serif text-2xl font-bold leading-snug [word-break:keep-all] md:text-3xl">{f.name}</h4>
+            <p className="font-serif leading-loose text-hanji/80 [word-break:keep-all]">{f.summary}</p>
+            <dl className="space-y-2 text-[15px]">
               <div className="flex gap-3">
                 <dt className="w-10 shrink-0 text-gold-light">언제</dt>
                 <dd>{f.when}</dd>
@@ -133,7 +134,7 @@ function Festivals({ festivals }: { festivals: EnjoyFestival[] }) {
             </dl>
             <ul className="flex flex-wrap gap-1.5" aria-label="프로그램">
               {f.programs.map((p) => (
-                <li key={p} className="rounded-pill bg-hanji/10 px-3 py-1 text-xs">
+                <li key={p} className="rounded-pill bg-hanji/10 px-3 py-1 text-[13px]">
                   {p}
                 </li>
               ))}
@@ -154,14 +155,14 @@ function Festivals({ festivals }: { festivals: EnjoyFestival[] }) {
         </article>
       ))}
       {examples.length > 0 && (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-5 md:grid-cols-2">
           {examples.map((f) => (
             <li key={f.id} className="grid grid-cols-[7.5rem_1fr] overflow-hidden rounded-card bg-surface ring-1 ring-gold/30 sm:grid-cols-[10rem_1fr]">
               <Photo src={f.image} credit={null} className="h-full min-h-36" />
-              <div className="space-y-2 p-4">
+              <div className="space-y-2 p-5">
                 <span className="rounded-pill bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-bam">예시</span>
-                <h4 className="font-serif text-lg font-bold leading-snug text-meok">{f.name}</h4>
-                <p className="text-xs text-muted">
+                <h4 className="font-serif text-lg font-bold leading-snug text-meok [word-break:keep-all]">{f.name}</h4>
+                <p className="text-[13px] text-muted">
                   {f.when} · {f.place}
                 </p>
                 <p className="text-sm leading-relaxed text-ink [word-break:keep-all]">{f.summary}</p>
@@ -177,10 +178,10 @@ function Festivals({ festivals }: { festivals: EnjoyFestival[] }) {
 // 온라인 — 이 도감의 양조장(탐라아라길) 구매 단추를 맨 앞에, 그 뒤로 사이트. 주소가 없는 예시는 "준비 중"으로 흐리게.
 function Online({ guide, sites }: { guide: LocalGuide; sites: EnjoyOnline[] }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-5 md:grid-cols-2">
       <article className="relative isolate flex flex-col gap-4 overflow-hidden rounded-card bg-meok p-6 text-hanji md:row-span-2 md:p-8">
         <div aria-hidden="true" className="aragil-lattice absolute inset-0 -z-10 opacity-[0.07]" />
-        <p className="text-xs font-semibold tracking-[0.3em] text-gold-light">이 도감의 양조장</p>
+        <p className="text-xs font-semibold tracking-[0.12em] text-gold-light">이 도감의 양조장</p>
         <h3 className="font-serif text-3xl font-bold">{guide.company.name}</h3>
         <p className="font-serif leading-relaxed text-hanji/75">{guide.company.name_story}</p>
         <div className="mt-auto space-y-3">
@@ -205,7 +206,7 @@ function SiteCard({ site }: { site: EnjoyOnline }) {
           </span>
           <span>
             <span className="block font-serif text-lg font-bold text-meok">{site.name}</span>
-            <span className="block text-xs text-gold">{site.kind}</span>
+            <span className="mt-0.5 block text-[13px] text-gold">{site.kind}</span>
           </span>
         </span>
         {site.url ? (
@@ -214,7 +215,7 @@ function SiteCard({ site }: { site: EnjoyOnline }) {
           <span className="shrink-0 rounded-pill bg-line px-2.5 py-0.5 text-[11px] font-semibold text-muted">준비 중</span>
         )}
       </span>
-      <span className="block text-sm leading-relaxed text-muted [word-break:keep-all]">{site.note}</span>
+      <span className="block text-[15px] leading-relaxed text-muted [word-break:keep-all]">{site.note}</span>
       {site.drinks.length > 0 && (
         <span className="flex flex-wrap gap-1.5">
           {site.drinks.map((d) => (
@@ -226,7 +227,7 @@ function SiteCard({ site }: { site: EnjoyOnline }) {
       )}
     </>
   );
-  const box = "flex h-full flex-col gap-3 rounded-card border bg-surface p-5";
+  const box = "flex h-full flex-col gap-3.5 rounded-card border bg-surface p-6";
   return site.url ? (
     <a href={site.url} target="_blank" rel="noopener noreferrer" className={`${box} border-gold/40 transition-colors hover:border-gold`}>
       {inner}

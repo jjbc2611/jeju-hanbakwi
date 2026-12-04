@@ -21,7 +21,7 @@ export function Promotions({ guide, promotions }: { guide: LocalGuide; promotion
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div role="group" aria-label="술로 고르기" className="flex flex-wrap gap-2">
         {["", ...drinkNames].map((name) => {
           const on = drink === name;
@@ -54,9 +54,9 @@ export function Promotions({ guide, promotions }: { guide: LocalGuide; promotion
         label="제주 전통주 프로모션을 하는 곳 지도"
       />
 
-      <div className="space-y-10">
+      <div className="space-y-14">
         {promosByCity(promotions).map(({ city, list }) => (
-          <section key={city} aria-labelledby={`promo-${city}`} className="space-y-4">
+          <section key={city} aria-labelledby={`promo-${city}`} className="space-y-5">
             <h4 id={`promo-${city}`} className="flex items-baseline gap-3 border-b border-gold/40 pb-2">
               <span className="font-serif text-xl font-bold text-meok">{city}</span>
               <span className="text-xs text-muted">{list.length}곳</span>
@@ -95,7 +95,7 @@ function PromoCard({ promo, here, faded, onPick }: { promo: EnjoyPromotion; here
             {promo.dummy && <span className="rounded-pill bg-meok/70 px-2.5 py-0.5 text-gold-light">예시</span>}
           </span>
           <span className="absolute bottom-3 left-4 right-4">
-            <span className="block text-[11px] tracking-widest text-gold-light">{promo.region}</span>
+            <span className="block text-xs tracking-wider text-gold-light">{promo.region}</span>
             <span className="block font-serif text-lg font-bold leading-snug text-hanji">{promo.name}</span>
           </span>
           {promo.credit && (
@@ -105,18 +105,18 @@ function PromoCard({ promo, here, faded, onPick }: { promo: EnjoyPromotion; here
           )}
         </span>
         <span className="flex flex-1 flex-col gap-4 p-5">
-          <span className="block text-xs text-muted">{promo.town}</span>
+          <span className="block text-[13px] text-muted">{promo.town}</span>
           <span className="flex items-start gap-2.5 border-l-2 border-dongbaek pl-3">
             <Gift size={16} aria-hidden="true" className="mt-1 shrink-0 text-dongbaek" />
             <span className="font-serif font-bold leading-relaxed text-meok [word-break:keep-all]">{promo.offer}</span>
           </span>
           <span className="mt-auto space-y-2 border-t border-gold/20 pt-3">
-            <span className="flex items-center gap-1.5 text-xs text-muted">
+            <span className="flex items-center gap-1.5 text-[13px] text-muted">
               <CalendarDays size={13} aria-hidden="true" className="text-gold" />
               {promo.period}
             </span>
             <span className="flex flex-wrap items-center gap-1.5">
-              <span className="w-16 shrink-0 text-[11px] font-semibold text-muted">대상 술</span>
+              <span className="w-16 shrink-0 text-xs font-semibold text-muted">대상 술</span>
               {promo.drinks.map((name) => (
                 <span key={name} className="rounded-pill bg-meok px-2.5 py-0.5 text-xs font-semibold text-gold">
                   {name}
