@@ -780,4 +780,5 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 자동 검사 | ✅ `flutter test` 220건 통과. `flutter analyze` 오류 · 경고 없음(info 는 모두 기존과 같은 `deprecated_member_use`). 웹 lint · tsc · `npm test` |
 | 로컬 화면 — 앱 | ✅ `flutter build web` 을 휴대폰 폭(375)으로 열어 메뉴 06 즐기기 → 안내 · 실제 행사 카드 · 예시 행사 · 술 단추 · 그림 지도 · 제주시 프로모션 사진 카드 확인(`docs/pairing/color-chapter/enjoy-app-*.jpg`) |
 | ⏳ 확인 못 한 것 | 안드로이드 에뮬레이터 · 기기 화면은 못 봄. 바깥 링크(비짓제주 · 더술닷컴) 여는 것은 눌러 보지 않음 |
+| 배포 주소 | ✅ PR #2 를 `main` 에 합침(`88cdcc8`) → Vercel 웹 · 서버 배포 성공. `jeju-hanbakwi-sand.vercel.app/dogam/table` 이 실제 서버 자료로 열려 제술페(실제 행사) · 비짓제주 링크 · 프로모션 지도와 제주시/서귀포시 카드 · 더술닷컴 · "준비 중" 확인, 사진 8장 로딩, 메뉴 설명 "축제 · 프로모션 · 온라인 구매". `/dogam/mine?way=food` 아래 "옥돔구이 × 오메기술, 어디서 맛볼까요?" 곁들이는 곳 확인 |
 
