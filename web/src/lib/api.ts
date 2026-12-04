@@ -118,6 +118,8 @@ export const checkAiKey = (aiKey: string) => request<KeyCheck>("/agent/key-check
 // ---------- 로그인이 필요한 주소 (token = Supabase 액세스 토큰) ----------
 // 목록 주소는 { items, next_cursor } 를 돌려줍니다. 다음 묶음은 next_cursor 를 cursor 에 넣어 다시 부릅니다.
 export const getMe = (token: string) => request<Me>("/me", { token });
+export const giveConsent = (token: string, version: string, agreed: string[]) =>
+  request<Me>("/me/consent", { method: "POST", body: { version, agreed }, token });
 /** 내 AI 사용량(최근 days 일). */
 export const getMyAiUsage = (token: string, days = 30) => request<UsageReport>(`/me/ai-usage${buildQuery({ days })}`, { token });
 /** 전체 AI 사용량(관리자). by_user 가 함께 옵니다. */
