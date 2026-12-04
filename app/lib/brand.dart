@@ -40,3 +40,44 @@ class DogamPage {
   final String label;
   final String line;
 }
+
+/// 개인정보 동의 · 처리방침. 웹 brand.ts 의 CONSENT · PRIVACY_POLICY 와 같은 글입니다.
+/// 항목 id 는 서버(POST /me/consent 의 agreed)와 같은 이름. 글을 고치면 서버 services/consent.py 의 VERSION 도 올립니다.
+class ConsentText {
+  static const String intro = '처음 로그인하면 회원으로 가입돼요. 아래 내용에 동의해 주세요.';
+  static const String all = '모두 동의합니다';
+  static const List<(String id, String label, bool link)> items = [
+    ('collect', '개인정보 수집 · 이용 동의', true),
+    ('age', '만 19세 이상입니다', false),
+    ('policy', '개인정보 처리방침 확인', true),
+  ];
+  static const List<String> summary = [
+    '수집 항목: 이메일 · 이름(구글 계정) · 찜 · 저장한 일정',
+    '목적: 로그인과 찜 · 일정 저장  |  보관: 탈퇴할 때까지',
+    '동의하지 않으면 로그인 없이 둘러보기만 할 수 있어요.',
+  ];
+  static const String needAll = '필수 항목에 모두 동의해야 로그인할 수 있어요.';
+  static const String login = '동의하고 구글로 로그인';
+  static const String gateTitle = '개인정보 수집 · 이용 동의가 필요해요';
+  static const String gateIntro = '찜하고 일정을 저장하려면 아래 내용에 동의해 주세요. 처리방침이 바뀌었으면 다시 여쭤봐요.';
+  static const String gateAgree = '동의하고 계속';
+  static const String gateDecline = '동의하지 않음 (로그아웃)';
+}
+
+class PrivacyPolicy {
+  static const String title = '개인정보 처리방침';
+  static const String effective = '시행 2026-12-04 · 학습용 결과물(공식 서비스가 아닙니다)';
+  static const List<(String item, String purpose, String keep)> consentTable = [
+    ('이메일, 이름(구글 계정)', '로그인 · 회원 확인', '탈퇴할 때까지'),
+    ('찜, 저장한 일정', '내 여행 기능', '탈퇴할 때까지'),
+    ('AI 사용 기록(횟수 · 토큰 수)', '사용량 한도 관리', '탈퇴하면 사용자와의 연결을 끊음'),
+  ];
+  static const List<(String title, String body)> sections = [
+    ('1. 수집 · 이용 동의서', '위 표의 항목을 적힌 목적으로만 쓰고, 보관 기간이 지나거나 탈퇴하면 지웁니다. 동의하지 않을 수 있으며, 그때는 로그인 없이 둘러보기만 할 수 있습니다.'),
+    ('2. 만 19세 이상', '이 서비스는 술을 다루므로 만 19세 이상만 회원으로 가입할 수 있습니다.'),
+    ('3. 맡기는 곳(처리 위탁)', 'Supabase(로그인 · 데이터베이스), Vercel(서버 운영), Google(구글 로그인). 그 밖의 곳에 개인정보를 주지 않습니다.'),
+    ('4. 내 권리', '언제든 내 정보의 열람 · 정정 · 삭제와 동의 철회를 요청할 수 있습니다. 철회하면 로그인이 필요한 기능을 쓸 수 없습니다.'),
+    ('5. 지키는 방법', '모든 통신은 암호화(HTTPS)하고, 비밀 키는 서버에만 둡니다. 각 사용자는 자기 데이터만 볼 수 있습니다.'),
+    ('6. 연락처', '개인정보 보호 담당: 저장소의 GitHub 이슈(github.com/jjbc2611/jeju-hanbakwi/issues)로 알려 주세요.'),
+  ];
+}

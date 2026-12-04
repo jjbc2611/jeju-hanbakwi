@@ -128,6 +128,10 @@ class ApiClient {
 
   Future<Map<String, dynamic>> getMe() async => await _get('/me') as Map<String, dynamic>;
 
+  /// 개인정보 동의. [version] 은 /me 가 준 consent_version, [agreed] 는 collect · age · policy.
+  Future<Map<String, dynamic>> giveConsent(String version, List<String> agreed) async =>
+      await _send('POST', '/me/consent', body: {'version': version, 'agreed': agreed}) as Map<String, dynamic>;
+
   /// 내 AI 사용량(최근 [days] 일). 로그인이 필요합니다.
   Future<UsageReport> getMyAiUsage({int days = 30}) async =>
       UsageReport.fromJson(await _get('/me/ai-usage', query: {'days': '$days'}) as Map<String, dynamic>);
