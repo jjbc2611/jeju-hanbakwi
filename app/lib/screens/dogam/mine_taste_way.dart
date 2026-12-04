@@ -1,4 +1,4 @@
-// 07 취향 찾기 — 도수 · 맛 · 함께할 음식을 고르면 도감의 제주 술 가운데 잘 맞는 차례로 골라 줍니다(웹의 /dogam/match).
+// 01 나의 제주술 · 취향으로 찾기 — 도수 · 맛 · 함께할 음식을 고르면 도감의 제주 술 가운데 잘 맞는 차례로 골라 줍니다(웹의 TasteWay).
 // 견주는 계산은 lib/dogam_match.dart(순수 함수), 술의 성격은 서버(drinks[].profile)에서 옵니다.
 // 결과에는 "이 술을 만나는 곳" — 빚는 양조장과 곁들이기 좋은 음식점 — 을 함께 보여 경험하기 · 즐기기로 잇습니다.
 
@@ -16,47 +16,25 @@ import '../../theme.dart';
 import 'dogam_nav.dart';
 import 'dogam_parts.dart';
 
-class MatchScreen extends StatelessWidget {
-  const MatchScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final page = Dogam.page(DogamPageId.match);
-    return DogamScaffold<MatchController>(
-      title: page.label,
-      current: page.id,
-      create: (api) => MatchController(api: api),
-      header: const [
-        Gutter(
-          top: 20,
-          child: ChapterHead(mark: '07', title: '취향 찾기 · 나에게 맞는 제주 술', line: '세 가지만 고르면 어울리는 한 잔을 찾아 드려요'),
-        ),
-      ],
-      builder: (context, c, g) {
-        if (g.drinks.isEmpty) {
-          return const [Gutter(top: 16, child: Text('견줄 술을 준비하고 있어요.', style: TextStyle(color: AppColors.muted)))];
-        }
-        final results = c.results;
-        return [
-          Gutter(top: 16, child: DogamNotice(g.notice)),
-          Gutter(top: 20, child: _Progress(answered: c.answers.answered)),
-          for (var i = 0; i < matchQuestions.length; i++)
-            Gutter(top: 24, child: _Question(index: i, question: matchQuestions[i], controller: c)),
-          Gutter(
-            top: 28,
-            child: results.isNotEmpty
-                ? _Result(guide: g, results: results, onReset: c.reset)
-                : const _Waiting(),
-          ),
-          const Gutter(
-            top: 16,
-            child: Text('술은 만 19세부터 마실 수 있어요. 마신 날에는 운전하지 않습니다.',
-                style: TextStyle(fontSize: 12, color: AppColors.muted)),
-          ),
-        ];
-      },
-    );
+/// 취향으로 찾기의 본문. 위의 안내(학습용 · 예시 자료)는 MineScreen 이 한 번만 보여 줍니다.
+List<Widget> tasteWayBody(BuildContext context, MatchController c, LocalGuide g) {
+  if (g.drinks.isEmpty) {
+    return const [Gutter(top: 16, child: Text('견줄 술을 준비하고 있어요.', style: TextStyle(color: AppColors.muted)))];
   }
+  final results = c.results;
+  return [
+    Gutter(top: 4, child: _Progress(answered: c.answers.answered)),
+    for (var i = 0; i < matchQuestions.length; i++)
+      Gutter(top: 24, child: _Question(index: i, question: matchQuestions[i], controller: c)),
+    Gutter(
+      top: 28,
+      child: results.isNotEmpty ? _Result(guide: g, results: results, onReset: c.reset) : const _Waiting(),
+    ),
+    const Gutter(
+      top: 16,
+      child: Text('술은 만 19세부터 마실 수 있어요. 마신 날에는 운전하지 않습니다.', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+    ),
+  ];
 }
 
 // 몇 개 골랐는지 — 금빛 띠 세 칸.

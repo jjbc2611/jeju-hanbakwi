@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
@@ -6,6 +8,7 @@ import 'package:jeju_hanbakwi/screens/home_shell.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/topic.dart';
 import 'package:jeju_hanbakwi/screens/dogam/dogam_parts.dart';
+import 'package:jeju_hanbakwi/screens/dogam/mine_color_way.dart';
 
 import 'support.dart';
 
@@ -198,15 +201,15 @@ void main() {
       expect(find.text(heroTitle, findRichText: true), findsOneWidget);
     });
 
-    testWidgets('홈: 첫 화면 · 학습용 안내 · 01 ~ 07 의 장이 차례로 보인다', (tester) async {
+    testWidgets('홈: 첫 화면 · 학습용 안내 · 01 ~ 05 의 장이 차례로 보인다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
 
       expect(find.text('제주 술 · 특산품 도감'), findsOneWidget); // 머리
       expect(find.text(heroTitle, findRichText: true), findsOneWidget);
       await scrollTo(tester, find.text('수업용 샘플 자료입니다.'));
-      await scrollTo(tester, find.text('제주 음식과 술')); // 01 짝 맞추기가 탐라아라길보다 앞
-      expect(find.text('돔베고기'), findsOneWidget);
+      await scrollTo(tester, find.text('오늘, 나의 제주술은?')); // 01 나의 제주술이 탐라아라길보다 앞
+      expect(find.text('색으로 찾기'), findsNWidgets(2)); // 목차 한 줄 + 무대의 금빛 단추
       await scrollTo(tester, find.text('꽃술 3종'));
       expect(find.text('탐라아라길 양조장'), findsWidgets);
       expect(find.byTooltip('탐라아라길 동백꽃 구매처 찾아보기'), findsOneWidget);
@@ -220,7 +223,8 @@ void main() {
       expect(find.text('한라봉'), findsNothing); // 제철이 아닌 것은 홈에 없음
       await scrollTo(tester, find.text('제주 술 도감'));
       await scrollTo(tester, find.text('양조장 찾아가기'));
-      await scrollTo(tester, find.text('나에게 맞는 제주 술'));
+      expect(find.text('나에게 맞는 제주 술'), findsNothing); // 06 · 07 더보기 카드는 없어짐
+      expect(find.text('술 곁들이는 음식점'), findsNothing);
       await scrollTo(tester, find.text('한 잔의 이야기, 곧 이어집니다'));
     });
 
@@ -231,12 +235,16 @@ void main() {
       await scrollTo(tester, find.text('다시 시도'));
     });
 
-    testWidgets('01 짝 맞추기: 한 상자에서 음식을 고르고, 술로 거르면 짝이 아닌 음식은 흐려진다', (tester) async {
+    testWidgets('01 나의 제주술 · 음식으로 찾기: 한 상자에서 음식을 고르고, 술로 거르면 짝이 아닌 음식은 흐려진다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '01  짝 맞추기');
+      await openPage(tester, '01  나의 제주술');
+      await tester.ensureVisible(find.text('음식으로 찾기')); // 탭은 옆으로 미는 줄이라 좁은 화면에서는 가려질 수 있습니다
+      await tester.tap(find.text('음식으로 찾기'));
+      await tester.pumpAndSettle();
 
-      expect(find.textContaining('예시입니다'), findsOneWidget); // 예시라는 안내
+      expect(find.textContaining('나의 제주술의 짝은', findRichText: true), findsOneWidget); // 나의 제주술 안내
+      await scrollTo(tester, find.textContaining('짝은 화면을 보여 주려고', findRichText: true)); // 짝이 예시라는 안내
       expect(find.text('해산물'), findsWidgets); // 분류 탭과 묶음
       // 맨 앞 짝(옥돔구이 × 오메기술)이 펼쳐져 있음
       await scrollTo(tester, find.text('옥돔의 짠맛을 단맛이 감쌉니다.'));
@@ -261,7 +269,7 @@ void main() {
     testWidgets('02 탐라아라길: 양조장의 시간 연표 · 꽃술 3종 · 푸드페어링 4종', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '02  탐라아라길');
+      await openPage(tester, '02  탐라아라길의');
 
       expect(find.text('구매처'), findsOneWidget);
       await scrollTo(tester, find.text('양조장의 시간'));
@@ -274,11 +282,11 @@ void main() {
       await scrollTo(tester, find.text('돌담'));
     });
 
-    testWidgets('03 알기: 맨 앞 특산품이 펼쳐져 있고, 달을 바꾸면 그 달로 다시 불러온다', (tester) async {
+    testWidgets('03 제주알기: 맨 앞 특산품이 펼쳐져 있고, 달을 바꾸면 그 달로 다시 불러온다', (tester) async {
       final api = _RecordingApi();
       await openTopicsTab(tester, api);
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '03  알기');
+      await openPage(tester, '03  제주알기');
 
       expect(find.text('11월의 꽃'), findsOneWidget);
       expect(find.text('지금 피는 꽃'), findsOneWidget); // 11월에는 메밀 하나만
@@ -340,10 +348,12 @@ void main() {
       expect(faded.opacity, lessThan(1));
     });
 
-    testWidgets('07 취향 찾기: 세 가지를 고르면 가장 잘 맞는 술과 만나는 곳이 나온다', (tester) async {
+    testWidgets('01 나의 제주술 · 취향으로 찾기: 세 가지를 고르면 가장 잘 맞는 술과 만나는 곳이 나온다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '07  취향 찾기');
+      await openPage(tester, '01  나의 제주술');
+      await tester.tap(find.text('취향으로 찾기'));
+      await tester.pumpAndSettle();
 
       expect(find.text('0 / 3'), findsOneWidget);
       for (final label in ['진하게', '구수하게', '고기']) {
@@ -363,7 +373,127 @@ void main() {
       await scrollTo(tester, find.text('세 가지를 모두 고르면 여기에 어울리는 술이 나와요.'), delta: -300);
       await scrollTo(tester, find.text('0 / 3'), delta: -300);
     });
+
+    /// 나의 제주술 화면의 탭 하나를 누릅니다(탭은 옆으로 미는 줄이라 먼저 보이게 합니다).
+    Future<void> openWay(WidgetTester tester, String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('홈 01 나의 제주술: 목차를 누르면 먹색 무대가 바뀌고, 금빛 단추로 그 갈래 화면에 들어간다', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await scrollTo(tester, find.text('오늘, 나의 제주술은?'));
+
+      expect(find.text('제주의 빛 여덟 가지'), findsOneWidget); // 처음 무대는 색으로 찾기
+      expect(find.text('끌리는 빛 하나가\n오늘의 술이 돼요'), findsOneWidget);
+      expect(find.text('어떤 빛이 끌리세요?'), findsOneWidget); // 고른 줄에만 질문이 보임
+
+      await tester.tap(find.text('전통주로 찾기'));
+      await tester.pumpAndSettle();
+      expect(find.text('이야기와 맛'), findsOneWidget);
+      expect(find.text('제주의 전통은요?'), findsOneWidget);
+      expect(find.text('어떤 빛이 끌리세요?'), findsNothing);
+      expect(find.text('고소리술'), findsOneWidget); // 무대 그림: 전통주 두 술
+
+      await tester.tap(find.text('취향으로 찾기'));
+      await tester.pumpAndSettle();
+      expect(find.text('질문 세 개 · 1분'), findsOneWidget);
+      await tester.tap(find.text('음식으로 찾기'));
+      await tester.pumpAndSettle();
+      expect(find.text('제철 향토음식 20가지'), findsOneWidget);
+      expect(find.text('옥돔구이'), findsOneWidget);
+
+      // 금빛 단추(무대 아래)로 들어가면 그 갈래가 열린다
+      final button = find.widgetWithText(FilledButton, '음식으로 찾기');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('나의 제주술 · 음식으로 찾기'), findsOneWidget);
+      expect(find.text('오늘은 뭘 드세요?'), findsOneWidget);
+    });
+
+    testWidgets('01 나의 제주술 · 색으로 찾기: 이 달의 빛이 골라져 있고, 조각을 누르면 술이 바뀐다', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '01  나의 제주술');
+
+      expect(find.text('나의 제주술 · 색으로 찾기'), findsOneWidget); // 처음 갈래는 색
+      expect(find.textContaining('나의 제주술의 짝은', findRichText: true), findsOneWidget);
+      expect(find.text('가을 · 지금'), findsOneWidget); // 11월은 가을 탭에 "지금" 표시
+      expect(find.text('동백 붉은빛'), findsOneWidget); // 11월 제철인 첫 빛
+      expect(find.text('No. 01 · 위미 동백군락'), findsOneWidget);
+      expect(find.text('으뜸의 한 잔'), findsOneWidget);
+      expect(find.text('사진 · 국립생태원 (공공누리 제1유형)'), findsOneWidget);
+      expect(find.text('동백 붉은빛 → 고소리술'), findsOneWidget); // 오늘의 나의 제주술 띠
+
+      // 고리의 두 번째 조각(자료가 빛 3개라 조각이 120° 씩, 유채는 위에서 시계 방향으로 120° 지점 = 오른쪽 아래)을 누르면 유채 빛으로 바뀐다.
+      // 유채의 술 하나(없는술)는 도감에 없어 빠지고 오메기술이 으뜸이 된다.
+      final ring = find.byType(ColorRing);
+      await scrollTo(tester, ring);
+      const scale = 264 / 216;
+      await tester.tapAt(tester.getCenter(ring) + Offset(math.cos(math.pi / 6), math.sin(math.pi / 6)) * 88 * scale);
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('유채 노란빛')); // 결과 카드는 고리 아래에 있습니다
+      expect(find.text('No. 03 · 녹산로'), findsOneWidget);
+      expect(find.text('유채 노란빛 → 오메기술'), findsOneWidget);
+
+      // 계절 탭을 바꿔도 화면은 그대로 산다
+      await scrollTo(tester, find.text('여름'), delta: -300);
+      await tester.tap(find.text('여름'));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('유채 노란빛'));
+    });
+
+    testWidgets('01 나의 제주술 · 전통주로 찾기: 술마다 카드와 역사 한 줄', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '01  나의 제주술');
+      await openWay(tester, '전통주로 찾기');
+
+      expect(find.text('나의 제주술 · 전통주로 찾기'), findsOneWidget);
+      expect(find.text('오메기술'), findsOneWidget);
+      expect(find.textContaining('쌀이 귀한 섬에서 차조로', findRichText: true), findsOneWidget);
+      expect(find.text('제주특별자치도 무형문화재'), findsNothing); // 도감 글에 그 말이 없는 술에는 배지가 없음
+      await scrollTo(tester, find.text('고소리술'));
+      expect(find.textContaining('한 번 더 내려 만든 술', findRichText: true), findsOneWidget);
+      expect(find.text('빚는 양조장 찾아가기'), findsNWidgets(2));
+    });
+
+    testWidgets('01 나의 제주술: 서버 자료(색 · 전통주 · 짝)가 비어도 홈과 네 갈래가 죽지 않는다', (tester) async {
+      await openTopicsTab(tester, _EmptyMineApi());
+      await openCard(tester, 'local 샘플 기능');
+      await scrollTo(tester, find.text('오늘, 나의 제주술은?'));
+      for (final way in ['전통주로 찾기', '음식으로 찾기', '취향으로 찾기', '색으로 찾기']) {
+        await tester.tap(find.text(way));
+        await tester.pumpAndSettle();
+      }
+      expect(tester.takeException(), isNull);
+
+      await openPage(tester, '01  나의 제주술');
+      expect(find.text('소개할 빛을 준비하고 있어요.'), findsOneWidget);
+      await openWay(tester, '전통주로 찾기');
+      expect(find.text('소개할 전통주를 준비하고 있어요.'), findsOneWidget);
+      await openWay(tester, '음식으로 찾기');
+      expect(find.text('소개할 짝을 준비하고 있어요.'), findsOneWidget);
+      await openWay(tester, '취향으로 찾기'); // 술은 있으니 물음은 그대로 나옴
+      expect(find.text('0 / 3'), findsOneWidget);
+    });
   });
+}
+
+/// 나의 제주술 자료(색 · 전통주 · 짝 · 안내)가 없는 서버.
+class _EmptyMineApi extends FakeApi {
+  @override
+  Future<LocalGuide> getLocalGuide({int? month}) async => LocalGuide.fromJson(
+        localJson(month: month ?? 11)
+          ..remove('mine_notice')
+          ..remove('colors')
+          ..remove('heritage')
+          ..remove('pairings')
+          ..remove('pairing_notice'),
+      );
 }
 
 class _FailingLocalApi extends FakeApi {

@@ -121,7 +121,7 @@ class _DogamScaffoldState<C extends LocalController> extends State<DogamScaffold
   }
 }
 
-/// 일곱 장으로 가는 메뉴(웹 도감 머리의 메뉴). 지금 화면은 굵게 표시합니다.
+/// 여섯 장으로 가는 메뉴(웹 도감 머리의 메뉴). 지금 화면은 굵게 표시합니다.
 class DogamMenuButton extends StatelessWidget {
   const DogamMenuButton({super.key, this.current});
   final DogamPageId? current;

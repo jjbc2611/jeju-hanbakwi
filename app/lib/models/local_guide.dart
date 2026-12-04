@@ -364,6 +364,77 @@ class LocalPairing {
       );
 }
 
+/// 나의 제주술 · 색으로 찾기 — 사진 출처. 사진은 분위기용이라 화면에 작게 늘 적습니다.
+class PhotoCredit {
+  final String author;
+  final String license;
+
+  const PhotoCredit({this.author = '', this.license = ''});
+
+  factory PhotoCredit.fromJson(Map<String, dynamic>? json) => PhotoCredit(
+        author: json?['author'] as String? ?? '',
+        license: json?['license'] as String? ?? '',
+      );
+}
+
+/// 나의 제주술 · 색으로 찾기 — 제주의 빛 하나. [drinks] 는 LocalDrink 의 name(앞이 으뜸), 사진은 assets/mine/[id].jpg.
+/// 짝은 지금 예시입니다.
+class LocalColor {
+  final String id;
+  final String no;
+  final String name;
+  final String en;
+  final String hex; // "#A3202C"
+  final String place;
+  final String line;
+  final List<String> notes;
+  final List<String> drinks;
+  final List<String> food;
+  final List<int> months;
+  final PhotoCredit credit;
+
+  const LocalColor({
+    required this.id,
+    this.no = '',
+    required this.name,
+    this.en = '',
+    required this.hex,
+    this.place = '',
+    this.line = '',
+    this.notes = const [],
+    this.drinks = const [],
+    this.food = const [],
+    this.months = const [],
+    this.credit = const PhotoCredit(),
+  });
+
+  factory LocalColor.fromJson(Map<String, dynamic> json) => LocalColor(
+        id: json['id'] as String,
+        no: json['no'] as String? ?? '',
+        name: json['name'] as String,
+        en: json['en'] as String? ?? '',
+        hex: json['hex'] as String,
+        place: json['place'] as String? ?? '',
+        line: json['line'] as String? ?? '',
+        notes: _strings(json['notes']),
+        drinks: _strings(json['drinks']),
+        food: _strings(json['food']),
+        months: json['months'] == null ? const [] : (json['months'] as List).cast<int>(),
+        credit: PhotoCredit.fromJson(json['credit'] as Map<String, dynamic>?),
+      );
+}
+
+/// 나의 제주술 · 전통주로 찾기 — 술 이름([drink], LocalDrink 의 name)마다 역사 한 줄.
+class LocalHeritage {
+  final String drink;
+  final String history;
+
+  const LocalHeritage({required this.drink, required this.history});
+
+  factory LocalHeritage.fromJson(Map<String, dynamic> json) =>
+      LocalHeritage(drink: json['drink'] as String, history: json['history'] as String? ?? '');
+}
+
 /// 제주 술 · 특산품 도감 한 벌. products 는 [month] 에 제철인 것이 앞에 옵니다.
 class LocalGuide {
   final int month;
@@ -377,6 +448,9 @@ class LocalGuide {
   final List<LocalRestaurant> restaurants;
   final String pairingNotice; // 짝이 예시라는 안내. 짝 맞추기 화면에 늘 보여 줍니다
   final List<LocalPairing> pairings;
+  final String mineNotice; // 나의 제주술의 색 · 술 짝이 예시라는 안내
+  final List<LocalColor> colors;
+  final List<LocalHeritage> heritage;
 
   const LocalGuide({
     required this.month,
@@ -390,6 +464,9 @@ class LocalGuide {
     this.restaurants = const [],
     this.pairingNotice = '',
     this.pairings = const [],
+    this.mineNotice = '',
+    this.colors = const [],
+    this.heritage = const [],
   });
 
   factory LocalGuide.fromJson(Map<String, dynamic> json) => LocalGuide(
@@ -404,5 +481,8 @@ class LocalGuide {
         restaurants: _list(json['restaurants'], LocalRestaurant.fromJson),
         pairingNotice: json['pairing_notice'] as String? ?? '',
         pairings: _list(json['pairings'], LocalPairing.fromJson),
+        mineNotice: json['mine_notice'] as String? ?? '',
+        colors: _list(json['colors'], LocalColor.fromJson),
+        heritage: _list(json['heritage'], LocalHeritage.fromJson),
       );
 }

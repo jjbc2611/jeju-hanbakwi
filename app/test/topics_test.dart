@@ -78,6 +78,25 @@ void main() {
       expect(g.breweries.first.lng, 126.0);
     });
 
+    test('LocalGuide: 나의 제주술 자료(색 · 전통주 · 안내)를 읽고, 없으면 빈 값', () {
+      final g = LocalGuide.fromJson(localJson());
+      expect(g.mineNotice, contains('예시'));
+      expect(g.colors.map((c) => c.id), ['camellia', 'canola', 'jade']);
+      final c = g.colors.first;
+      expect((c.no, c.name, c.hex, c.place), ('01', '동백 붉은빛', '#A3202C', '위미 동백군락'));
+      expect(c.notes, ['묵직함', '구수']);
+      expect(c.drinks, ['고소리술', '오메기술']);
+      expect(c.months, [11, 12, 1, 2, 3]);
+      expect((c.credit.author, c.credit.license), ('국립생태원', '공공누리 제1유형'));
+      expect(g.heritage.map((h) => h.drink), ['오메기술', '고소리술']);
+      expect(g.heritage.first.history, contains('차조'));
+
+      final bare = LocalGuide.fromJson(localJson()..remove('mine_notice')..remove('colors')..remove('heritage'));
+      expect(bare.mineNotice, '');
+      expect(bare.colors, isEmpty);
+      expect(bare.heritage, isEmpty);
+    });
+
     test('Topic', () {
       final t = Topic.fromJson(topicsJson().first);
       expect((t.id, t.company, t.field), ('coast', '트윈쉽스', '관광'));

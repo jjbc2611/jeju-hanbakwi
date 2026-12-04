@@ -4,6 +4,7 @@
 
 import '../dogam.dart';
 import '../dogam_match.dart';
+import '../dogam_mine.dart';
 import '../dogam_pairing.dart';
 import '../models/local_guide.dart';
 import 'topics_controllers.dart';
@@ -48,7 +49,7 @@ class PairingController extends LocalController {
   }
 }
 
-/// 03 알기: 달 · 펼친 특산품.
+/// 03 제주알기: 달 · 펼친 특산품.
 class SeasonController extends LocalController {
   SeasonController({required super.api});
 
@@ -183,5 +184,57 @@ class MatchController extends LocalController {
   void reset() {
     answers = MatchAnswers.empty;
     notifyListeners();
+  }
+}
+
+/// 01 나의 제주술: 색으로 찾기(고른 빛 · 계절). 어느 갈래인지는 화면(MineScreen)이 들고 있습니다.
+/// 취향 · 음식 갈래는 예전 화면의 컨트롤러(MatchController · PairingController)를 그대로 품고, 받은 자료를 나눠 줍니다.
+class MineController extends LocalController {
+  MineController({required super.api}) {
+    match.addListener(notifyListeners);
+    pairing.addListener(notifyListeners);
+  }
+
+  late final MatchController match = MatchController(api: api);
+  late final PairingController pairing = PairingController(api: api);
+
+  String? _pickId; // 아직 고르지 않았으면 이 달 제철인 빛(없으면 맨 앞 빛)
+  String? _season; // 아직 고르지 않았으면 이 달의 계절
+
+  List<LocalColor> get colors => data?.colors ?? const [];
+
+  LocalColor? get pickedColor {
+    for (final c in colors) {
+      if (c.id == _pickId) return c;
+    }
+    final now = colorsInMonth(colors, data?.month ?? 0);
+    if (now.isNotEmpty) return now.first;
+    return colors.isEmpty ? null : colors.first;
+  }
+
+  /// 계절 탭의 id. ""(전체)도 값입니다.
+  String get season => _season ?? seasonOfMonth(data?.month ?? 0);
+
+  void pickColor(String id) {
+    _pickId = id;
+    notifyListeners();
+  }
+
+  void setSeason(String id) {
+    _season = id;
+    notifyListeners();
+  }
+
+  @override
+  void onLoaded(LocalGuide value) {
+    match.data = value;
+    pairing.data = value;
+  }
+
+  @override
+  void dispose() {
+    match.dispose();
+    pairing.dispose();
+    super.dispose();
   }
 }

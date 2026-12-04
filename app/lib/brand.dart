@@ -18,21 +18,20 @@ class Dogam {
   static const String tagline = '제주의 계절을, 한 잔에.';
   static const String notice = '학습용 결과물입니다. 공식 안내가 아닙니다. 술은 만 19세부터 살 수 있고, 마신 날에는 운전하지 않습니다.';
 
-  /// 도감의 일곱 장. [mark] 는 장 머리에 크게 쓰는 차례 번호입니다(한자 대신 숫자).
+  /// 도감의 여섯 장. [mark] 는 장 머리에 크게 쓰는 차례 번호입니다(한자 대신 숫자).
   static const List<DogamPage> pages = [
-    DogamPage(DogamPageId.pairing, '01', '짝 맞추기', '제주 음식과 어울리는 술'),
-    DogamPage(DogamPageId.aragil, '02', '탐라아라길', '꽃술 3종 · 푸드페어링 4종'),
-    DogamPage(DogamPageId.season, '03', '알기', '달마다 피는 꽃과 제철 특산품'),
+    DogamPage(DogamPageId.mine, '01', '나의 제주술', '색 · 맛 · 음식 · 전통으로 찾기'),
+    DogamPage(DogamPageId.aragil, '02', '탐라아라길의', '꽃술 3종 · 푸드페어링 4종'),
+    DogamPage(DogamPageId.season, '03', '제주알기', '달마다 피는 꽃과 제철 특산품'),
     DogamPage(DogamPageId.drinks, '04', '찾기', '제주 술 도감'),
     DogamPage(DogamPageId.breweries, '05', '경험하기', '양조장 찾아가기'),
     DogamPage(DogamPageId.table, '06', '즐기기', '술 곁들이는 음식점'),
-    DogamPage(DogamPageId.match, '07', '취향 찾기', '나에게 맞는 제주 술'),
   ];
 
   static DogamPage page(DogamPageId id) => pages.firstWhere((p) => p.id == id);
 }
 
-enum DogamPageId { pairing, aragil, season, drinks, breweries, table, match }
+enum DogamPageId { mine, aragil, season, drinks, breweries, table }
 
 class DogamPage {
   const DogamPage(this.id, this.mark, this.label, this.line);

@@ -1,4 +1,4 @@
-// 01 짝 맞추기 — 제주 향토 음식과 어울리는 제주 술(웹의 /dogam/pairing).
+// 01 나의 제주술 · 음식으로 찾기 — 제주 향토 음식과 어울리는 제주 술(웹의 FoodWay).
 // 카드를 밑으로 늘어놓지 않고 한 상자 안에서 고릅니다: 위는 술로 거르기 · 음식 분류 · 분류마다 옆으로 넘기는 음식 그림 단추,
 // 아래는 고른 짝의 설명과 "사러 가기". 사러 가기는 바깥 판매 사이트가 아니라 도감 안의 화면으로만 잇습니다.
 // 묶기 · 거르기 규칙은 dogam_pairing.dart(순수 함수)와 PairingController 에 있습니다. 지금 짝은 예시라 안내를 늘 보여 줍니다.
@@ -14,52 +14,34 @@ import '../../theme.dart';
 import 'dogam_nav.dart';
 import 'dogam_parts.dart';
 
-class PairingScreen extends StatelessWidget {
-  const PairingScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final page = Dogam.page(DogamPageId.pairing);
-    return DogamScaffold<PairingController>(
-      title: page.label,
-      current: page.id,
-      create: (api) => PairingController(api: api),
-      header: const [
-        Gutter(top: 20, child: ChapterHead(mark: '01', title: '짝 맞추기 · 제주 음식과 술', line: '한 상 위에서 만나는 섬의 맛')),
-      ],
-      builder: (context, c, g) {
-        final picked = c.picked;
-        if (picked == null) {
-          return const [
-            Gutter(top: 16, child: Text('소개할 짝을 준비하고 있어요.', style: TextStyle(color: AppColors.muted))),
-          ];
-        }
-        return [
-          Gutter(top: 16, child: DogamNotice(g.notice)),
-          if (g.pairingNotice.isNotEmpty) Gutter(top: 8, child: _ExampleNote(g.pairingNotice)),
-          Gutter(
-            top: 16,
-            child: Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(color: DogamColors.gold.withValues(alpha: 0.5)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Picker(c: c, guide: g, picked: picked),
-                  const Divider(height: 1, color: DogamColors.goldFaint),
-                  _Detail(c: c, guide: g, picked: picked),
-                ],
-              ),
-            ),
-          ),
-        ];
-      },
-    );
+/// 음식으로 찾기의 본문. 학습용 안내와 나의 제주술 안내는 MineScreen 이 한 번만 보여 줍니다.
+List<Widget> foodWayBody(BuildContext context, PairingController c, LocalGuide g) {
+  final picked = c.picked;
+  if (picked == null) {
+    return const [Gutter(top: 16, child: Text('소개할 짝을 준비하고 있어요.', style: TextStyle(color: AppColors.muted)))];
   }
+  return [
+    if (g.pairingNotice.isNotEmpty) Gutter(top: 4, child: _ExampleNote(g.pairingNotice)),
+    Gutter(
+      top: 16,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(color: DogamColors.gold.withValues(alpha: 0.5)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Picker(c: c, guide: g, picked: picked),
+            const Divider(height: 1, color: DogamColors.goldFaint),
+            _Detail(c: c, guide: g, picked: picked),
+          ],
+        ),
+      ),
+    ),
+  ];
 }
 
 class _ExampleNote extends StatelessWidget {

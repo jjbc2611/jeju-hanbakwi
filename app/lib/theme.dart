@@ -18,6 +18,7 @@ class DogamColors {
   static const hanji = Color(0xFFF4EEE2); // 한지 바탕
   static const meok = Color(0xFF1C1A17); // 먹색: 첫 화면 바탕, 제목
   static const gold = Color(0xFFA8834A); // 금빛 선 · 작은 머리글 · 차례 숫자
+  static const goldLight = Color(0xFFC9A468); // 먹색 바탕 위의 밝은 금빛(웹 --color-gold-light)
   static const dongbaek = Color(0xFFA8242C); // 동백 붉은빛
   static const yuchae = Color(0xFFD9A521); // 유채 노란빛
   static const memil = Color(0xFF7D7299); // 막걸리 · 나물 그림의 색(메밀꽃 꽃술은 흰빛으로 따로 칠합니다)

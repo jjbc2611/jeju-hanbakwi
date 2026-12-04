@@ -253,4 +253,14 @@ Map<String, dynamic> localJson({int month = 11}) => {
     {'id': 'dombae-gosori', 'food': '돔베고기', 'food_group': '고기', 'drink': '고소리술', 'motif': 'board', 'months': [1], 'season': '사철', 'tags': ['기름진'], 'reason': '기름기를 증류주가 끊어 줍니다.', 'dummy': true},
     {'id': 'bingtteok-omegi', 'food': '빙떡', 'food_group': '가벼운 안주', 'drink': '오메기술', 'motif': 'roll', 'months': [12], 'season': '겨울', 'tags': ['담백'], 'reason': '메밀의 담백함.', 'dummy': true},
   ],
+  'mine_notice': '나의 제주술의 짝은 예시입니다.',
+  'colors': [
+    {'id': 'camellia', 'no': '01', 'name': '동백 붉은빛', 'en': 'Camellia Red', 'hex': '#A3202C', 'place': '위미 동백군락', 'line': '속을 천천히 데우는 한 잔', 'notes': ['묵직함', '구수'], 'drinks': ['고소리술', '오메기술'], 'food': ['흑돼지 수육', '방어회'], 'months': [11, 12, 1, 2, 3], 'credit': {'author': '국립생태원', 'license': '공공누리 제1유형'}},
+    {'id': 'canola', 'no': '03', 'name': '유채 노란빛', 'en': 'Canola Yellow', 'hex': '#D9B92C', 'place': '녹산로', 'line': '봄 들판처럼 달큰한 한 사발', 'notes': ['달콤'], 'drinks': ['없는술', '오메기술'], 'food': ['빙떡'], 'months': [3, 4, 5], 'credit': {'author': 'Nas2', 'license': 'CC0'}},
+    {'id': 'jade', 'no': '06', 'name': '바다 옥빛', 'en': 'Jade Sea', 'hex': '#2F8F9A', 'place': '협재 바다', 'line': '얕은 바다처럼 시원한 거품', 'notes': ['청량'], 'drinks': ['오메기술'], 'food': ['한치 물회'], 'months': [6, 7, 8], 'credit': {'author': 'lumoplank', 'license': 'CC0'}},
+  ],
+  'heritage': [
+    {'drink': '오메기술', 'history': '쌀이 귀한 섬에서 차조로 빚어 온 술.'},
+    {'drink': '고소리술', 'history': '오메기술을 한 번 더 내려 만든 술.'},
+  ],
 };

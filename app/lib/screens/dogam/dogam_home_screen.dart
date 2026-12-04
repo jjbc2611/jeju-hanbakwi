@@ -1,8 +1,8 @@
 // 제주 술 · 특산품 도감 — 홈(웹의 첫 주소 / = /dogam). 앱을 켜면 바로 이 화면이 나옵니다(app.dart).
 // (강사 샘플의 기업 주제 탭 → "탐라아라길" 카드로 와도 같은 화면입니다)
-// 한 화면에서 도감 전체를 맛보게 하고, 각 장(01 ~ 07)으로 들어가게 합니다.
-//   첫 화면 → 학습용 · 음주 안내 → (기업의 과제 조건) → 01 짝 맞추기(음식 × 술 몇 쌍) → 02 탐라아라길(구매 단추)
-//   → 03 이 달의 제주 → 04 제주 술 도감 → 05 양조장 지도 → 06 · 07 로 가는 카드 → 맺음(구매로 이어 주기)
+// 한 화면에서 도감 전체를 맛보게 하고, 각 장(01 ~ 06)으로 들어가게 합니다.
+//   첫 화면 → 학습용 · 음주 안내 → (기업의 과제 조건) → 01 나의 제주술(네 갈래 목차 + 먹색 무대) → 02 탐라아라길의(구매 단추)
+//   → 03 이 달의 제주 → 04 제주 술 도감 → 05 양조장 지도 → 맺음(구매로 이어 주기)
 // 도수 · 원료 같은 제품 정보는 회사에 확인하라는 조건이 있어, 탐라아라길의 술은 이름과 구매 단추만 둡니다.
 
 import 'package:flutter/material.dart';
@@ -11,7 +11,6 @@ import '../../brand.dart';
 import '../../controllers/topics_controllers.dart';
 import '../../dogam.dart';
 import '../../dogam_icons.dart';
-import '../../dogam_pairing.dart';
 import '../../models/topic.dart';
 import '../../theme.dart';
 import '../topics/topic_brief.dart';
@@ -20,6 +19,7 @@ import 'dogam_parts.dart';
 import 'brewery_mark.dart';
 import 'jeju_map_view.dart';
 import 'jeju_scenes.dart';
+import 'mine_stage.dart';
 
 class DogamHomeScreen extends StatelessWidget {
   const DogamHomeScreen({super.key, this.topic});
@@ -36,12 +36,11 @@ class DogamHomeScreen extends StatelessWidget {
       builder: (context, c, g) => [
         Gutter(top: 16, child: DogamNotice(g.notice)),
         if (topic != null) Gutter(top: 8, child: TopicBriefSection(topic: topic)),
-        if (g.pairings.isNotEmpty) Gutter(top: 32, child: _Pairings(guide: g)),
+        Gutter(top: 32, child: _Mine(guide: g)),
         Gutter(top: 32, child: _Aragil(company: g.company)),
         Gutter(top: 40, child: _ThisMonth(guide: g)),
         Gutter(top: 40, child: _Drinks(guide: g)),
         Gutter(top: 40, child: _Breweries(guide: g)),
-        const Gutter(top: 40, child: _MoreWays()),
         Gutter(top: 40, child: _Closing(company: g.company)),
       ],
     );
@@ -326,9 +325,9 @@ class _MiniCard extends StatelessWidget {
   }
 }
 
-// 01 — 짝 맞추기. 술마다 고르게 여섯 쌍만 음식 그림 × 술 그림으로 보여 주고, 누르면 짝 맞추기 화면으로 갑니다.
-class _Pairings extends StatelessWidget {
-  const _Pairings({required this.guide});
+// 01 — 나의 제주술. 색 · 취향 · 음식 · 전통, 네 갈래의 목차를 누르면 먹색 무대가 그 모습으로 바뀝니다.
+class _Mine extends StatelessWidget {
+  const _Mine({required this.guide});
   final LocalGuide guide;
 
   @override
@@ -336,44 +335,11 @@ class _Pairings extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SectionHead(id: DogamPageId.pairing, title: '제주 음식과 술', line: '향토 음식마다 어울리는 제주 술 한 잔'),
+        const _SectionHead(id: DogamPageId.mine, title: '오늘, 나의 제주술은?', line: '마음 가는 곳에서 시작하세요'),
         const SizedBox(height: 12),
-        _MiniGrid(
-          children: [
-            for (final p in pickVariety(guide.pairings, 6))
-              _MiniCard(
-                center: true,
-                onTap: () => openDogamPage(context, DogamPageId.pairing),
-                children: [
-                  // 좁은 휴대폰에서는 카드가 90px 남짓이라, 넘치지 않게 그림 둘을 함께 줄입니다.
-                  FittedBox(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconBadge(foodIcon(p.motif, p.foodGroup), size: 30),
-                        Text(' × ', style: serifStyle(color: DogamColors.gold)),
-                        IconBadge(drinkIcon(_iconOf(guide, p.drink)), size: 30),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(p.food,
-                      textAlign: TextAlign.center,
-                      style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
-                  Text(p.drink, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                ],
-              ),
-          ],
-        ),
+        MineStage(guide: guide),
       ],
     );
-  }
-
-  static String _iconOf(LocalGuide guide, String name) {
-    for (final d in guide.drinks) {
-      if (d.name == name) return d.icon;
-    }
-    return '';
   }
 }
 
@@ -456,87 +422,6 @@ class _Breweries extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-// 06 · 07 — 즐기기(음식점)와 취향 찾기로 가는 두 장의 카드.
-class _MoreWays extends StatelessWidget {
-  const _MoreWays();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _WayCard(
-          id: DogamPageId.table,
-          title: '술 곁들이는 음식점',
-          line: '흑돼지 거리부터 모슬포 방어 식당가까지, 제주 술과 어울리는 곳',
-          icon: 'utensils-crossed',
-          dark: false,
-        ),
-        const SizedBox(height: 12),
-        _WayCard(
-          id: DogamPageId.match,
-          title: '나에게 맞는 제주 술',
-          line: '도수 · 맛 · 함께할 음식, 세 가지만 고르면 어울리는 한 잔을',
-          icon: 'sul',
-          dark: true,
-        ),
-      ],
-    );
-  }
-}
-
-class _WayCard extends StatelessWidget {
-  const _WayCard({required this.id, required this.title, required this.line, required this.icon, required this.dark});
-  final DogamPageId id;
-  final String title;
-  final String line;
-  final String icon; // 그림 파일 이름
-  final bool dark;
-
-  @override
-  Widget build(BuildContext context) {
-    final page = Dogam.page(id);
-    return Material(
-      color: dark ? DogamColors.meok : DogamColors.hanji,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        side: dark ? BorderSide.none : const BorderSide(color: DogamColors.goldFaint),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        onTap: () => openDogamPage(context, id),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(color: dark ? DogamColors.gold : DogamColors.meok, shape: BoxShape.circle),
-                child: DogamGlyph(icon, size: 24, color: dark ? DogamColors.meok : DogamColors.gold),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('${page.mark} ${page.label}',
-                        style: const TextStyle(fontSize: 12, letterSpacing: 3, color: DogamColors.gold)),
-                    Text(title,
-                        style: serifStyle(fontSize: 18, fontWeight: FontWeight.w700, color: dark ? DogamColors.hanji : DogamColors.meok)),
-                    Text(line,
-                        style: TextStyle(fontSize: 13, color: dark ? DogamColors.hanji.withValues(alpha: 0.7) : AppColors.muted)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.arrow_forward, color: DogamColors.gold),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
