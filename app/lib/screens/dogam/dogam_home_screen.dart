@@ -73,6 +73,9 @@ class _SectionHead extends StatelessWidget {
 }
 
 // 첫 화면 — 먹색 띠. 자료가 오기 전에도 글은 바로 보입니다.
+// 대문 글 사이 간격. 웹(space-y-7 = 28px)과 같게 맞춰 두 화면이 같은 숨을 쉬게 합니다.
+const double _heroGap = 28;
+
 class _Hero extends StatelessWidget {
   const _Hero();
 
@@ -86,13 +89,13 @@ class _Hero extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 36, 20, 8),
+              padding: const EdgeInsets.fromLTRB(20, 48, 20, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('제주의 열두 달 · ${Dogam.mark}',
                       style: TextStyle(fontSize: 12, letterSpacing: 3, color: DogamColors.gold)),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: _heroGap),
                   Text.rich(
                     TextSpan(children: [
                       TextSpan(text: '제주의 계절을,\n'),
@@ -100,12 +103,12 @@ class _Hero extends StatelessWidget {
                     ]),
                     style: serifStyle(fontSize: 40, height: 1.2, fontWeight: FontWeight.w700, color: DogamColors.hanji),
                   ),
-                  const SizedBox(height: 18),
-                  Container(height: 1, width: 72, color: DogamColors.gold),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: _heroGap),
+                  Container(height: 1, width: 80, color: DogamColors.gold),
+                  const SizedBox(height: _heroGap),
                   Text('꽃이 피는 달을 따라 빚은 술, 그 곁에 놓일 제철의 맛. 섬의 술과 특산품을 알고 · 찾고 · 경험하는 도감입니다.',
                       style: TextStyle(fontSize: 16, height: 1.6, color: DogamColors.hanji.withValues(alpha: 0.8))),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: _heroGap),
                   Wrap(
                     spacing: 10,
                     runSpacing: 10,
