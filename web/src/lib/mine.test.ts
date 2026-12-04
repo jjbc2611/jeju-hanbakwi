@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { WAYS, arcPath, colorIdsInSeason, colorsInMonth, drinksOfColor, heritageDrinks, seasonOfMonth, wayOf } from "./mine";
+import type { LocalColor, LocalDrink } from "./types";
+
+const color = (id: string, months: number[], drinks: string[]): LocalColor => ({
+  id, no: "01", name: id, en: id, hex: "#000", place: "", line: "", notes: [], drinks, food: [], months, credit: { author: "a", license: "CC0" },
+});
+const drink = (name: string) => ({ id: name, name }) as unknown as LocalDrink;
+
+describe("나의 제주술 계산", () => {
+  it("갈래는 네 개이고 모르는 주소 값은 색으로 돌아간다", () => {
+    expect(WAYS.map((w) => w.mark)).toEqual(["I", "II", "III", "IV"]);
+    expect(wayOf("food")).toBe("food");
+    expect(wayOf("nope")).toBe("color");
+    expect(wayOf(null)).toBe("color");
+  });
+  it("달로 계절을 안다(12월은 겨울, 3월은 봄)", () => {
+    expect(seasonOfMonth(12)).toBe("겨울");
+    expect(seasonOfMonth(1)).toBe("겨울");
+    expect(seasonOfMonth(3)).toBe("봄");
+    expect(seasonOfMonth(99)).toBe("");
+  });
+  it("지금 제철인 빛과 계절 탭을 거른다", () => {
+    const cs = [color("a", [12, 1], []), color("b", [3, 4], []), color("c", [7], [])];
+    expect(colorsInMonth(cs, 12).map((c) => c.id)).toEqual(["a"]);
+    expect(colorIdsInSeason(cs, "")).toEqual(["a", "b", "c"]);
+    expect(colorIdsInSeason(cs, "겨울")).toEqual(["a"]);
+    expect(colorIdsInSeason(cs, "여름")).toEqual(["c"]);
+  });
+  it("빛의 술은 도감에 있는 것만, 으뜸이 앞", () => {
+    const c = color("a", [], ["고소리술", "없는술", "오메기술"]);
+    expect(drinksOfColor(c, [drink("오메기술"), drink("고소리술")]).map((d) => d.name)).toEqual(["고소리술", "오메기술"]);
+  });
+  it("고리 조각 경로는 바깥 호와 안쪽 호로 닫힌다", () => {
+    const d = arcPath(-90, -45, 96, 82, 108, 108);
+    expect(d.startsWith("M108 12")).toBe(true);
+    expect(d.match(/A/g)).toHaveLength(2);
+    expect(d.endsWith("Z")).toBe(true);
+  });
+  it("전통주는 적힌 차례, 도감에 없는 술은 뺀다", () => {
+    const out = heritageDrinks([{ drink: "고소리술", history: "x" }, { drink: "없음", history: "y" }], [drink("오메기술"), drink("고소리술")]);
+    expect(out).toHaveLength(1);
+    expect(out[0].history).toBe("x");
+  });
+});

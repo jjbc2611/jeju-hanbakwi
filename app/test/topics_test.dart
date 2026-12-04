@@ -74,8 +74,27 @@ void main() {
       expect(g.month, 11);
       expect(g.products.first.inSeason, isTrue);
       expect(g.products.last.inSeason, isFalse);
-      expect(g.drinks.single.pairing, ['옥돔구이', '빙떡']);
-      expect(g.breweries.single.lng, 126.0);
+      expect(g.drinks.first.pairing, ['옥돔구이', '빙떡']);
+      expect(g.breweries.first.lng, 126.0);
+    });
+
+    test('LocalGuide: 나의 제주술 자료(색 · 전통주 · 안내)를 읽고, 없으면 빈 값', () {
+      final g = LocalGuide.fromJson(localJson());
+      expect(g.mineNotice, contains('예시'));
+      expect(g.colors.map((c) => c.id), ['camellia', 'canola', 'jade']);
+      final c = g.colors.first;
+      expect((c.no, c.name, c.hex, c.place), ('01', '동백 붉은빛', '#A3202C', '위미 동백군락'));
+      expect(c.notes, ['묵직함', '구수']);
+      expect(c.drinks, ['고소리술', '오메기술']);
+      expect(c.months, [11, 12, 1, 2, 3]);
+      expect((c.credit.author, c.credit.license), ('국립생태원', '공공누리 제1유형'));
+      expect(g.heritage.map((h) => h.drink), ['오메기술', '고소리술']);
+      expect(g.heritage.first.history, contains('차조'));
+
+      final bare = LocalGuide.fromJson(localJson()..remove('mine_notice')..remove('colors')..remove('heritage'));
+      expect(bare.mineNotice, '');
+      expect(bare.colors, isEmpty);
+      expect(bare.heritage, isEmpty);
     });
 
     test('Topic', () {
@@ -103,8 +122,41 @@ void main() {
 
     test('LocalGuide: company · flowers 를 읽는다', () {
       final g = LocalGuide.fromJson(localJson());
-      expect(g.company.lineup.single.items, ['동백꽃', '유채꽃', '메밀꽃']);
+      expect(g.company.lineup.first.items, ['동백꽃', '유채꽃', '메밀꽃']);
+      expect(g.company.shopUrl, '');
       expect(g.flowers.where((f) => f.inBloom).map((f) => f.id), ['buckwheat']);
+      expect(g.flowers.first.aragil, '동백꽃');
+    });
+
+    test('LocalGuide: 도감 넓히기의 새 칸(icon · profile · regions · uses · places · shops · restaurants)을 읽는다', () {
+      final g = LocalGuide.fromJson(localJson());
+      expect(g.drinks.first.icon, 'amphora');
+      expect(g.drinks.last.profile.strength, 3);
+      expect(g.drinks.last.profile.foods, ['고기']);
+      final bangeo = g.products.first;
+      expect(bangeo.regions, ['대정']);
+      expect(bangeo.uses.single.name, '방어회');
+      expect(bangeo.places.single.kind, '음식점 거리');
+      expect(g.products.last.regions, isEmpty); // 칸이 없으면 빈 목록(= 제주 전역)
+      expect(g.shops.single.days, '매일');
+      expect(g.breweries.last.icon, 'still');
+      expect(g.restaurants.map((r) => r.region), ['대정', '제주 시내']);
+    });
+
+    test('LocalGuide: 예전 서버(새 칸이 없음)의 응답도 기본값으로 읽는다', () {
+      final old = localJson()
+        ..remove('shops')
+        ..remove('restaurants');
+      (old['company'] as Map).remove('shop_url');
+      for (final d in old['drinks'] as List) {
+        (d as Map)..remove('icon')..remove('profile');
+      }
+      final g = LocalGuide.fromJson(old);
+      expect(g.shops, isEmpty);
+      expect(g.restaurants, isEmpty);
+      expect(g.company.shopUrl, '');
+      expect(g.drinks.first.icon, '');
+      expect(g.drinks.first.profile.strength, 2);
     });
 
     test('monthsText', () {

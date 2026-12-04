@@ -259,20 +259,87 @@ export type GlobalGuide = {
   quiz: QuizQuestion[];
 };
 
-export type LocalDrink = { id: string; name: string; kind: string; strength: string; story: string; taste: string; pairing: string[] };
-export type LocalProduct = { id: string; name: string; kind: string; area: string; months: number[]; note: string; in_season: boolean };
-export type Brewery = { id: string; name: string; area: string; town: string; lat: number; lng: number; drinks: string[]; note: string };
-/** 주제를 낸 양조장 소개. 과제 소개 영상에 나온 것만 담습니다(도수 · 원료는 없음). */
+/** icon 은 화면이 고를 그림 이름(amphora · still · citrus …). 모르는 이름이면 기본 그림을 씁니다. */
+export type LocalDrink = {
+  id: string;
+  name: string;
+  kind: string;
+  icon: string;
+  strength: string;
+  story: string;
+  taste: string;
+  pairing: string[];
+  profile: DrinkProfile;
+};
+/** 취향 찾기에 쓰는 술의 성격. strength 1 가볍게 · 2 적당히 · 3 진하게. */
+export type DrinkProfile = { strength: number; flavors: string[]; foods: string[] };
+/** 특산품으로 만드는 음식 · 제품, 그리고 그 특산품을 다루는 곳(시장 · 음식점 거리 · 축제 …). */
+export type ProductUse = { name: string; note: string };
+export type ProductPlace = { name: string; kind: string; town: string; note: string };
+/** shops 는 이 특산품을 파는 시장(LocalShop 의 id). regions 는 나는 지역(지도의 지역 이름, 빈 목록이면 제주 전역). */
+export type LocalProduct = {
+  id: string;
+  name: string;
+  kind: string;
+  area: string;
+  months: number[];
+  note: string;
+  in_season: boolean;
+  shops: string[];
+  regions: string[];
+  uses: ProductUse[];
+  places: ProductPlace[];
+};
+/** 술을 곁들이는 음식점 거리 · 시장. drinks 는 어울리는 술(LocalDrink 의 name), region 은 지도의 지역 이름. */
+export type LocalRestaurant = {
+  id: string;
+  name: string;
+  kind: string;
+  area: string;
+  region: string;
+  town: string;
+  lat: number;
+  lng: number;
+  dishes: string[];
+  drinks: string[];
+  note: string;
+};
+/** 특산품을 살 수 있는 시장. days 는 "매일" 또는 오일장의 날짜 끝자리("2 · 7일"). */
+export type LocalShop = {
+  id: string;
+  name: string;
+  area: string;
+  town: string;
+  lat: number;
+  lng: number;
+  days: string;
+  kinds: string[];
+  note: string;
+};
+export type Brewery = {
+  id: string;
+  name: string;
+  area: string;
+  town: string;
+  lat: number;
+  lng: number;
+  drinks: string[];
+  icon: string;
+  note: string;
+};
+/** 주제를 낸 양조장 소개. 과제 소개 영상에 나온 것만 담습니다(도수 · 원료는 없음). shop_url 은 확인 전이면 "". */
 export type LocalCompany = {
   name: string;
   where: string;
   name_story: string;
   history: string[];
   lineup: { group: string; items: string[] }[];
+  shop_url: string;
   source: string;
   confirm: string;
 };
-export type LocalFlower = { id: string; name: string; months: number[]; story: string; in_bloom: boolean };
+/** aragil 은 이 꽃으로 빚은 탐라아라길 꽃술의 이름(없으면 null). */
+export type LocalFlower = { id: string; name: string; months: number[]; story: string; aragil: string | null; in_bloom: boolean };
 /** products 는 month 에 제철인 것이 앞에 옵니다. */
 export type LocalGuide = {
   month: number;
@@ -281,5 +348,42 @@ export type LocalGuide = {
   flowers: LocalFlower[];
   drinks: LocalDrink[];
   products: LocalProduct[];
+  shops: LocalShop[];
   breweries: Brewery[];
+  restaurants: LocalRestaurant[];
+  pairing_notice?: string;
+  pairings?: LocalPairing[];
+  mine_notice?: string;
+  colors?: LocalColor[];
+  heritage?: LocalHeritage[];
+};
+/** 나의 제주술 · 색으로 찾기 — 제주의 빛 하나. drinks 는 LocalDrink 의 name(앞이 으뜸), 사진은 /mine/<id>.jpg. 짝은 지금 예시. */
+export type LocalColor = {
+  id: string;
+  no: string;
+  name: string;
+  en: string;
+  hex: string;
+  place: string;
+  line: string;
+  notes: string[];
+  drinks: string[];
+  food: string[];
+  months: number[];
+  credit: { author: string; license: string };
+};
+/** 나의 제주술 · 전통주로 찾기 — 술 이름마다 역사 한 줄. */
+export type LocalHeritage = { drink: string; history: string };
+/** 짝 맞추기 — 제주 향토 음식과 어울리는 제주 술 한 쌍. drink 는 LocalDrink 의 name, motif 는 음식 그림 이름. 지금은 예시(dummy). */
+export type LocalPairing = {
+  id: string;
+  food: string;
+  food_group: string;
+  drink: string;
+  motif: string;
+  months: number[];
+  season: string;
+  tags: string[];
+  reason: string;
+  dummy: boolean;
 };

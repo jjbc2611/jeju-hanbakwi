@@ -74,6 +74,18 @@ flutter:
         - asset: assets/fonts/Pretendard-Regular.otf
         - asset: assets/fonts/Pretendard-Bold.otf
           weight: 700
+    # 웹의 명조체(font-serif)와 같게 — 600 · 700 두 굵기, 자주 쓰는 한글만 남긴 글꼴(assets/fonts/README.md)
+    - family: NotoSerifKR
+      fonts:
+        - asset: assets/fonts/NotoSerifKR-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSerifKR-Bold.ttf
+          weight: 700
+
+  # 도감 그림(웹과 같은 lucide 선) — 1x · 2.0x · 3.0x 크기가 함께 들어 있습니다.
+  assets:
+    - assets/icons/
+    - assets/mine/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

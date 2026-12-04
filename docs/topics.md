@@ -91,10 +91,17 @@
 
 ## 3. 제주 술 · 특산품 도감 (탐라아라길 · 로컬상품)
 
-- **하는 일**: 주제를 낸 탐라아라길 양조장을 먼저 소개하고, 고른 달에 피는 꽃과 제철 특산품을 보여 주고(알기), 전통주 여섯 가지의 이야기 · 맛 · 어울리는 음식을 소개하고(찾기), 양조장 여섯 곳을 지도와 목록으로 보여 줍니다(경험하기).
-- **자료가 있는 곳**: `api/data/topic_local.json` — `company`(탐라아라길 소개) · `flowers`(꽃과 피는 달) · `drinks`(술) · `products`(특산품과 제철 달) · `breweries`(양조장) · `notice`(화면 맨 위 안내).
+- **하는 일**: 제주 한 바퀴 안의 **따로 서는 홈페이지**(`/dogam`)입니다. 제주 한 바퀴의 머리 · 아래 탭 · 기업 주제 머리 없이, 도감의 머리(도장 로고 · 主 · 壹 · 貳 · 參 메뉴)와 바닥글을 씁니다(`web/src/app/dogam/layout.tsx`, 겉을 고르는 곳은 `components/SiteChrome.tsx`). 예전 주소 `/topics/local…` 은 `next.config.ts` 의 redirects 로 새 주소에 이어집니다. 다섯 화면은 모두 같은 `GET /topics/local` 을 부릅니다.
+  - `/dogam` 도감 홈 — 첫 화면("제주의 계절을, 한 잔에.") → 主 탐라아라길(구매 단추) → 壹 이 달의 제주 → 貳 술 그림 카드 → 參 양조장 지도 → 맺음(구매로 이어 주기).
+  - `/dogam/aragil` 탐라아라길 — 꽃술 3종 · 푸드페어링 4종을 목차의 중심에 둔 소개 · 홍보 화면. 맛 · 어울리는 음식 같은 제품 정보는 회사에 확인하기 전이라 "곧 소개합니다" 자리로 비워 두었습니다.
+  - `/dogam/season` 壹 알기 — 달을 고르면 그 달에 피는 꽃(아홉 가지, 피는 꽃이 앞으로)과 제철 특산품. 특산품을 누르면 파는 시장(`shops`)과 온라인 판매처 찾기가 열립니다.
+  - `/dogam/drinks` 貳 찾기 — 술 도감. 분류 단추와 그림은 자료의 `kind` · `icon` 에서 만들어, 술을 더할 때 JSON 한 줄만 더하면 됩니다(모르는 그림 이름은 술잔).
+  - `/dogam/breweries` 參 경험하기 — 섬 모양만 그린 그림 지도에 제주시 · 서귀포시를 나누고, 양조장마다 특징을 담은 그림(항아리 · 고소리의 불 · 감귤 · 한라산 · 밀 · 까치)을 올렸습니다.
+- **구매 단추**: 탐라아라길 술마다 가방 그림 단추가 있습니다. 회사가 알려 준 공식 구매처(`company.shop_url`)가 있으면 그곳으로, 아직 없으면(지금) 쇼핑 검색으로 잇습니다 — 지어낸 가게 주소를 넣지 않으려고 이렇게 나눴습니다. 단추 곁에는 늘 "술은 만 19세부터" 안내를 둡니다.
+- **자료가 있는 곳**: `api/data/topic_local.json` — `company`(탐라아라길 소개 · `shop_url`) · `flowers`(꽃 · 피는 달 · 꽃술과의 짝 `aragil`) · `drinks`(술 · 그림 `icon`) · `products`(특산품과 제철 달) · `shops`(시장 · 장날 · 파는 종류 `kinds`) · `breweries`(양조장 · 그림 `icon`) · `notice`(화면 맨 위 안내). 특산품과 시장은 종류(`kind` ↔ `kinds`)로 서버가 짝지어 줍니다.
+- **DB 로 옮기기**: 다섯 목록은 DB 표 `local_flowers` · `local_drinks` · `local_products` · `local_shops` · `local_breweries`([005](../supabase/migrations/005_local_guide.sql))에서 읽습니다. 표를 만든 뒤 `python -m tools.sync_local` 로 위 파일의 샘플을 넣습니다. 서버에 DB 설정이 없으면 파일을 그대로 씁니다(배포 서버에 키를 넣기 전에도 도감이 나오도록).
 - **탐라아라길을 지도에 넣지 않은 까닭**: 영상에서 확인되는 위치는 "제주시 구좌읍"까지이고 방문 · 체험 여부는 알 수 없습니다. 소개 묶음에만 두고, 지도와 목록의 여섯 곳은 그대로 두었습니다.
-- **넓혀 볼 곳**: 양조장을 DB 의 여행지로 넣어 찜 · AI 일정에 섞기 / 체험 예약 링크 / 특산품을 파는 시장 · 가게 잇기 / 술과 음식 짝 맞추기 추천.
+- **넓혀 볼 곳**: 양조장을 DB 의 여행지로 넣어 찜 · AI 일정에 섞기 / 체험 예약 링크 / 공식 구매처를 받아 `shop_url` 채우기 / 술과 음식 짝 맞추기 추천.
 - **한계 — 꼭 읽어 주세요**: 이 파일은 **수업용 샘플 자료**입니다. 제철은 대략의 시기이고, 양조장 위치는 **마을 수준의 대략 값**이며, 방문 · 체험 · 판매 여부는 확인하지 않았습니다. 실제 서비스로 내놓으려면 업체에 확인한 자료로 바꿔야 합니다. 화면은 이 안내(`notice`)와 음주 나이 안내를 늘 맨 위에 보여 줍니다.
 
 ## 코드가 있는 곳
@@ -105,10 +112,11 @@
 | 서버 — 계산 | `api/services/topics.py` (DB 를 부르지 않는 순수한 계산) |
 | 서버 — 자료 | `api/data/topic_coast.json` · `topic_global.json` · `topic_local.json` |
 | 서버 — 테스트 | `api/tests/test_topics.py` |
-| 웹 — 화면 | `web/src/app/topics/`(목록) · `coast/` · `global/` · `local/` |
+| 웹 — 화면 | `web/src/app/topics/`(목록) · `coast/` · `global/` · 도감 `web/src/app/dogam/`(홈 · `aragil/` · `season/` · `drinks/` · `breweries/`) · 머리 · 바닥글 `components/local/DogamHeader.tsx` · `DogamFooter.tsx` · 부품 `web/src/components/local/` · 계산 `web/src/lib/aragil.ts` · `jejuMap.ts` · `localIcons.ts` |
 | 웹 — 계산 · 테스트 | `web/src/lib/topics.ts` · `topics.test.ts` |
-| 앱 — 화면 | `app/lib/screens/topics/` |
-| 앱 — 계산 | `app/lib/topics.dart` |
+| 앱 — 화면 | `app/lib/screens/topics/`(목록 · 트윈쉽스 · 함께공) · 도감 `app/lib/screens/dogam/`(홈 · 탐라아라길 · 알기 · 찾기 · 경험하기 · 즐기기 · 취향 찾기, 부품 `dogam_parts.dart` · 그림 지도 `jeju_map_view.dart` · 그림 `jeju_scenes.dart`). 웹이 첫 주소(/)에서 도감을 보여 주듯 **앱도 켜면 도감 홈이 바로 나옵니다**(`app/lib/app.dart` 의 `home`). 강사 샘플의 아래 탭 화면(`home_shell.dart`)은 코드와 테스트로만 남아 있습니다 |
+| 앱 — 상태 | `app/lib/controllers/topics_controllers.dart` · 도감 `dogam_controllers.dart` |
+| 앱 — 계산 | `app/lib/topics.dart` · 도감 `dogam.dart` · `dogam_match.dart` · `jeju_map.dart` · 그림 고르기 `dogam_icons.dart` (테스트 `test/dogam_test.dart`) |
 
 ## 내 주제로 바꾸기
 

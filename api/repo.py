@@ -12,6 +12,7 @@
   list_favorites(user_id, before_id, size) → [(찜 번호, 관광지)] / has_favorite / add_favorite / remove_favorite
   list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
   is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
+  list_local(name) → 도감 목록 하나(sort 차례) / upsert_local(name, rows) → 넣은 개수
 
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
 """
@@ -22,7 +23,7 @@ from functools import lru_cache
 from supabase import Client, create_client
 
 from config import settings
-from constants import SIDE_CATEGORIES
+from constants import LOCAL_TABLES, SIDE_CATEGORIES
 
 
 @lru_cache
@@ -117,6 +118,17 @@ class SupabaseRepo:
             return 0
         result = self.db.table("spots").upsert(rows, on_conflict="source,source_id").execute()
         return len(result.data)
+
+    # ---------- 도감(탐라아라길) ----------
+    def list_local(self, name: str) -> list[dict]:
+        """도감 목록 하나(flowers · drinks · products · shops · breweries)를 적어 둔 차례(sort)대로."""
+        return self.db.table(LOCAL_TABLES[name]).select("*").order("sort").execute().data
+
+    def upsert_local(self, name: str, rows: list[dict]) -> int:
+        """같은 id 가 있으면 고치고, 없으면 새로 넣습니다."""
+        if not rows:
+            return 0
+        return len(self.db.table(LOCAL_TABLES[name]).upsert(rows, on_conflict="id").execute().data)
 
     # ---------- 찜 ----------
     def list_favorites(self, user_id: str, before_id=None, size=20):
@@ -221,3 +233,11 @@ class SupabaseRepo:
 
 def get_repo() -> SupabaseRepo:
     return SupabaseRepo(get_client())
+
+
+def get_optional_repo() -> SupabaseRepo | None:
+    """DB 설정이 없으면 None. DB 가 없어도 돌아야 하는 주소(도감)가 씁니다.
+    (배포 서버에 Supabase 키를 아직 넣지 않았을 때도 도감 화면이 나오게 — 그때는 파일 자료를 씁니다)"""
+    if not settings.supabase_url or not settings.supabase_service_role_key:
+        return None
+    return get_repo()

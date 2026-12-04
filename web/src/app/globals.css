@@ -1,3 +1,5 @@
+/* 명조체(font-serif). 탐라아라길 소개 화면의 제목에 씁니다. 글꼴 파일은 실제로 쓰는 화면에서만 내려받습니다. */
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap");
 @import "tailwindcss";
 
 /*
@@ -14,11 +16,32 @@
   --color-sand: #faf7f2; /* 페이지 바탕 */
   --color-surface: #ffffff; /* 카드 바탕 */
 
+  /* 도감 홈페이지(/dogam) — 한지 바탕 · 먹색 · 금빛 선으로 전통과 세련을 함께 */
+  --color-hanji: #f4eee2; /* 한지 바탕 */
+  --color-meok: #1c1a17; /* 먹색: 첫 화면 바탕, 제목 */
+  --color-gold: #a8834a; /* 금빛 선 · 작은 머리글 */
+  --color-gold-light: #c9a468; /* 먹색 바탕 위의 밝은 금빛 */
+  --color-dongbaek: #a8242c; /* 동백 붉은빛 */
+  --color-yuchae: #d9a521; /* 유채 노란빛 */
+  --color-memil: #7d7299; /* 은은한 보랏빛 회색 — 막걸리 · 나물 그림의 색. 메밀꽃 꽃술은 흰빛으로 따로 칠합니다 */
+  --color-bada: #1f4e6b; /* 깊은 바다빛 */
+  --color-bam: #6b5130; /* 밤빛(짙은 갈색): 그림 지도의 지역 · 섬 이름 — 금빛 선 · 술 그림과 같은 계열 */
+
   --radius-card: 16px;
   --radius-pill: 999px;
 
   --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
     "Noto Sans KR", "Malgun Gothic", sans-serif;
+  /* 명조체: 탐라아라길 소개 화면의 제목. 글꼴을 못 불러오면 컴퓨터에 있는 바탕체로 */
+  --font-serif: "Noto Serif KR", "Nanum Myeongjo", Batang, serif;
+}
+
+/* 창살 무늬: 가는 금빛 격자. 먹색 바탕 위에 아주 옅게 깔아 한옥 문살 느낌을 냅니다. */
+.aragil-lattice {
+  background-image:
+    linear-gradient(var(--color-gold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-gold) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 body {
@@ -59,4 +82,16 @@ body {
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+
+/* 홈 나의 제주술 무대 — 갈래를 바꿀 때 그림이 살짝 떠오릅니다 */
+@keyframes mine-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

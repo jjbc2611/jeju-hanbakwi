@@ -1,7 +1,8 @@
 """기업 주제 샘플 기능 — 해안 한 바퀴(coast), 외국인용 소개(global), 술 · 특산품(local)."""
 
 from services import topics
-from services.topics import bearing, coast_kind, coast_section, coast_tour, global_guide, load_data, local_guide
+from services.topics import (bearing, coast_kind, coast_section, coast_tour, global_guide, load_data, local_guide,
+                             shops_for)
 
 
 # ---------- 주제 목록 ----------
@@ -190,6 +191,93 @@ def test_local_data_is_consistent():
     assert all(33.1 < b["lat"] < 33.6 and 126.1 < b["lng"] < 127.0 for b in data["breweries"])   # 제주 안
     assert "19세" in data["notice"] and "학습용" in data["notice"] and "운전" in data["notice"]
     assert all(set(flower["months"]) <= set(range(1, 13)) for flower in data["flowers"])
+    assert all(33.1 < s["lat"] < 33.6 and 126.1 < s["lng"] < 127.0 for s in data["shops"])        # 시장도 제주 안
+    assert all(drink["icon"] for drink in data["drinks"]) and all(b["icon"] for b in data["breweries"])
+
+
+# 화면의 그림 지도가 나누는 지역(읍 · 면과 두 시내). 우도는 본섬 밖의 작은 섬으로 따로 그립니다.
+MAP_REGIONS = {"한경", "한림", "애월", "제주 시내", "조천", "구좌", "우도",
+               "성산", "표선", "남원", "서귀포 시내", "안덕", "대정"}
+
+
+def test_local_products_tell_where_and_how():
+    """알기 화면: 특산품을 누르면 나는 지역(지도) · 쓰임 · 다루는 곳이 나옵니다. 빈 칸이 없어야 합니다."""
+    data = load_data("topic_local.json")
+    for product in data["products"]:
+        assert set(product["regions"]) <= MAP_REGIONS, product["name"]   # 지도에 없는 지역 이름을 쓰지 않음
+        assert product["uses"] and all(use["name"] and use["note"] for use in product["uses"]), product["name"]
+        assert product["places"] and all(place["kind"] and place["town"] for place in product["places"]), product["name"]
+    bangeo = next(p for p in data["products"] if p["id"] == "bangeo")
+    assert bangeo["regions"] == ["대정"] and "모슬포" in bangeo["places"][0]["name"]
+
+
+def test_local_restaurants_pair_with_known_drinks():
+    """음식점 화면: 어울리는 술은 도감에 있는 술만, 자리는 제주 안, 지역은 지도의 지역."""
+    data = load_data("topic_local.json")
+    drink_names = {drink["name"] for drink in data["drinks"]}
+    for place in data["restaurants"]:
+        assert place["drinks"] and set(place["drinks"]) <= drink_names, place["name"]
+        assert place["dishes"] and place["region"] in MAP_REGIONS and place["area"] in ("제주시", "서귀포시")
+        assert 33.1 < place["lat"] < 33.6 and 126.1 < place["lng"] < 127.0
+    assert {place["area"] for place in data["restaurants"]} == {"제주시", "서귀포시"}
+
+
+def test_local_pairings_use_known_drinks_and_say_they_are_examples():
+    """짝 맞추기: 술은 도감에 있는 술만, 음식 무리는 취향 찾기와 같은 말, 예시라는 표시와 안내가 있어야 합니다."""
+    data = load_data("topic_local.json")
+    drink_names = {drink["name"] for drink in data["drinks"]}
+    pairings = data["pairings"]
+    assert len(pairings) == 20 and len({p["id"] for p in pairings}) == 20
+    for p in pairings:
+        assert p["drink"] in drink_names, p["id"]
+        assert p["food_group"] in ("해산물", "고기", "가벼운 안주"), p["id"]
+        assert p["months"] and set(p["months"]) <= set(range(1, 13)), p["id"]
+        assert p["reason"] and p["tags"] and p["motif"] and p["dummy"] is True, p["id"]
+    assert "예시" in data["pairing_notice"]
+
+
+def test_local_address_sends_pairings(client, monkeypatch):
+    body = client.get("/topics/local").json()
+    assert len(body["pairings"]) == 20 and body["pairing_notice"]
+    assert body["pairings"][0]["food"] == "옥돔구이" and body["pairings"][0]["drink"] == "오메기술"
+
+
+def test_local_drink_profiles_cover_every_choice():
+    """취향 찾기: 술마다 성격이 있고, 화면의 어느 답을 골라도 맞는 술이 하나는 있어야 합니다."""
+    profiles = [drink["profile"] for drink in load_data("topic_local.json")["drinks"]]
+    assert all(p["strength"] in (1, 2, 3) and p["flavors"] and p["foods"] for p in profiles)
+    assert {p["strength"] for p in profiles} == {1, 2, 3}
+    assert {f for p in profiles for f in p["flavors"]} == {"달콤", "새콤", "깔끔", "구수"}
+    assert {f for p in profiles for f in p["foods"]} == {"고기", "해산물", "가벼운 안주"}
+
+
+def test_local_flowers_cover_every_month_and_tie_to_flower_sul():
+    """알기 화면은 "이 달의 꽃"을 보여 줍니다. 어느 달을 골라도 피는 꽃이 하나는 있어야 합니다."""
+    data = load_data("topic_local.json")
+    for month in range(1, 13):
+        assert any(month in flower["months"] for flower in data["flowers"]), month
+    flower_sul = next(group["items"] for group in data["company"]["lineup"] if group["group"].startswith("꽃술"))
+    assert sorted(f["aragil"] for f in data["flowers"] if f["aragil"]) == sorted(flower_sul)   # 꽃술 세 가지와 빠짐없이 짝
+
+
+def test_local_every_product_has_a_shop():
+    """특산품을 누르면 판매처가 나옵니다. 어느 시장도 팔지 않는 종류가 생기면 여기서 걸립니다."""
+    guide = local_guide(1)
+    shop_ids = {shop["id"] for shop in guide["shops"]}
+    for product in guide["products"]:
+        assert product["shops"], product["name"]
+        assert set(product["shops"]) <= shop_ids
+    bangeo = next(p for p in guide["products"] if p["name"] == "방어")
+    assert "daejeong" in bangeo["shops"]          # 수산물 → 모슬포의 오일장
+    carrot = next(p for p in guide["products"] if p["name"] == "구좌 당근")
+    assert "sehwa" in carrot["shops"] and "olle" not in carrot["shops"]   # 채소는 상설 올레시장 목록에 없음
+
+
+def test_shops_for_matches_by_kind():
+    shops = [{"id": "a", "kinds": ["과일", "떡"]}, {"id": "b", "kinds": ["떡"]}]
+    assert shops_for("떡", shops) == ["a", "b"]
+    assert shops_for("과일", shops) == ["a"]
+    assert shops_for("술", shops) == []
 
 
 def test_local_company_states_only_what_the_company_said():
@@ -203,8 +291,9 @@ def test_local_company_states_only_what_the_company_said():
 
 def test_local_guide_marks_flowers_in_bloom():
     april = {flower["name"]: flower["in_bloom"] for flower in local_guide(4)["flowers"]}
-    assert april == {"동백": False, "유채": True, "메밀꽃": False}
-    assert [flower["name"] for flower in local_guide(1)["flowers"] if flower["in_bloom"]] == ["동백"]
+    assert april["유채"] is True and april["벚꽃"] is True
+    assert april["동백"] is False and april["메밀꽃"] is False
+    assert [flower["name"] for flower in local_guide(1)["flowers"] if flower["in_bloom"]] == ["동백", "수선화"]
 
 
 def test_local_guide_puts_in_season_products_first():
@@ -223,6 +312,68 @@ def test_local_address(client, monkeypatch):
     assert body["month"] == 12
     assert next(p for p in body["products"] if p["name"] == "방어")["in_season"] is True
     assert len(body["drinks"]) == 6 and len(body["breweries"]) == 6
-    assert body["company"]["where"] == "제주시 구좌읍" and len(body["flowers"]) == 3
+    assert body["company"]["where"] == "제주시 구좌읍" and body["company"]["shop_url"] == ""   # 공식 구매처는 확인 전
+    assert len(body["flowers"]) == 9 and len(body["shops"]) == 6
+    assert len(body["restaurants"]) == 8 and body["drinks"][0]["profile"]["strength"] in (1, 2, 3)
+    assert body["drinks"][0]["icon"] and body["breweries"][0]["icon"]
     assert client.get("/topics/local", params={"month": 7}).json()["month"] == 7
     assert client.get("/topics/local", params={"month": 13}).status_code == 422
+
+
+# ---------- local: DB 표에서 읽기 ----------
+def test_local_guide_reads_lists_from_db(repo):
+    """DB 가 있으면 도감 목록을 DB 표에서 읽습니다. 표에 술 한 줄을 넣으면 화면에 바로 나옵니다."""
+    repo.upsert_local("drinks", [{"id": "test-drink", "sort": 99, "name": "시험 막걸리", "kind": "탁주", "icon": "bowl",
+                                  "strength": "6도", "story": "", "taste": "", "pairing": []}])
+    repo.upsert_local("products", [{"id": "test-fruit", "sort": 99, "name": "시험 감귤", "kind": "과일",
+                                    "area": "서귀포", "months": [1], "note": ""}])
+    guide = local_guide(1, repo)
+    assert guide["drinks"][-1]["name"] == "시험 막걸리"                       # sort 차례대로 — 99 는 맨 뒤
+    fruit = next(p for p in guide["products"] if p["id"] == "test-fruit")
+    assert fruit["in_season"] is True and "dongmun" in fruit["shops"]          # DB 의 시장과 종류로 짝지어짐
+
+
+def test_local_guide_falls_back_to_file_without_db():
+    """DB 설정이 없는 서버(배포 서버에 키가 없을 때)는 파일 자료로 같은 도감을 돌려줍니다."""
+    data = load_data("topic_local.json")
+    guide = local_guide(1, None)
+    assert [d["id"] for d in guide["drinks"]] == [d["id"] for d in data["drinks"]]
+    assert len(guide["shops"]) == len(data["shops"]) and len(guide["flowers"]) == len(data["flowers"])
+
+
+def test_local_address_uses_db_when_configured(client, repo):
+    import main
+    from repo import get_optional_repo
+
+    repo.upsert_local("breweries", [{"id": "test-brewery", "sort": 99, "name": "시험 양조장", "area": "제주시", "town": "구좌읍",
+                                     "lat": 33.5, "lng": 126.8, "drinks": [], "icon": "amphora", "note": ""}])
+    main.app.dependency_overrides[get_optional_repo] = lambda: repo
+    body = client.get("/topics/local").json()
+    assert body["breweries"][-1]["name"] == "시험 양조장"
+    assert "sort" not in body["breweries"][-1]                                  # 표의 차례 칸은 응답에 나가지 않음
+
+
+def test_sync_local_rows_keep_file_order():
+    from tools.sync_local import to_rows
+
+    rows = to_rows(load_data("topic_local.json"))
+    assert set(rows) == {"flowers", "drinks", "products", "shops", "breweries", "restaurants"}
+    assert [r["sort"] for r in rows["drinks"]] == list(range(1, len(rows["drinks"]) + 1))
+    assert rows["drinks"][0]["id"] == "omegi"
+
+
+def test_local_colors_and_heritage_use_known_drinks():
+    data = load_data("topic_local.json")
+    names = {d["name"] for d in data["drinks"]}
+    assert len(data["colors"]) == 8 and len({c["id"] for c in data["colors"]}) == 8
+    for c in data["colors"]:
+        assert c["drinks"] and set(c["drinks"]) <= names          # 짝 술은 도감에 있는 술만
+        assert c["credit"]["author"] and c["credit"]["license"]   # 사진마다 출처
+    assert {h["drink"] for h in data["heritage"]} <= names
+    assert "예시" in data["mine_notice"]
+
+
+def test_local_address_sends_colors_and_heritage(client, monkeypatch):
+    body = client.get("/topics/local").json()
+    assert len(body["colors"]) == 8 and body["colors"][0]["name"] == "동백 붉은빛"
+    assert [h["drink"] for h in body["heritage"]] == ["오메기술", "고소리술"]

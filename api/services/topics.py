@@ -15,6 +15,8 @@ from functools import lru_cache
 from math import atan2, cos, degrees, radians
 from pathlib import Path
 
+from constants import LOCAL_TABLES
+
 DATA_DIR = Path(__file__).parent.parent / "data"
 
 # 세 기업이 공통으로 요구한 표시. 화면은 이 글을 주제 화면 맨 위에 늘 보여 줍니다.
@@ -226,12 +228,35 @@ def this_month() -> int:
     return datetime.now(KST).month
 
 
-def local_guide(month: int) -> dict:
-    """month 월 기준의 도감. 제철인 특산품이 앞에 옵니다(같으면 파일에 적힌 순서)."""
+def local_lists(repo) -> dict[str, list[dict]]:
+    """도감의 여섯 목록(꽃 · 술 · 특산품 · 시장 · 양조장 · 음식점).
+    DB 가 있으면 DB 표에서(supabase/migrations/005_local_guide.sql), 없으면(repo=None) 파일에서 읽습니다.
+    파일은 DB 에 처음 넣을 샘플이기도 합니다(python -m tools.sync_local)."""
+    if repo is None:
+        data = load_data("topic_local.json")
+        return {name: data[name] for name in LOCAL_TABLES}
+    return {name: repo.list_local(name) for name in LOCAL_TABLES}
+
+
+def local_guide(month: int, repo=None) -> dict:
+    """month 월 기준의 도감. 제철인 특산품이 앞에 옵니다(같으면 적어 둔 차례).
+    안내 글(notice)과 양조장 소개(company)는 늘 파일에서 — 한 벌뿐인 글이라 표로 만들지 않았습니다.
+    짝 맞추기(pairings) · 나의 제주술(colors · heritage)도 아직 예시 자료라 파일에서만 읽습니다(확정되면 DB 표로 옮깁니다)."""
     data = load_data("topic_local.json")
-    products = [{**product, "in_season": month in product["months"]} for product in data["products"]]
+    lists = local_lists(repo)
+    products = [{**product, "in_season": month in product["months"], "shops": shops_for(product["kind"], lists["shops"])}
+                for product in lists["products"]]
     products.sort(key=lambda product: not product["in_season"])   # sort 는 같은 값의 순서를 지켜 줍니다
-    # 꽃은 줄 세우지 않습니다(세 가지뿐). 그 달에 피는지만 알려 줍니다.
-    flowers = [{**flower, "in_bloom": month in flower["months"]} for flower in data["flowers"]]
+    # 꽃은 줄 세우지 않습니다(피는 차례대로 적어 둔 순서 그대로). 그 달에 피는지만 알려 줍니다.
+    flowers = [{**flower, "in_bloom": month in flower["months"]} for flower in lists["flowers"]]
     return {"month": month, "notice": data["notice"], "company": data["company"], "flowers": flowers,
-            "drinks": data["drinks"], "products": products, "breweries": data["breweries"]}
+            "drinks": lists["drinks"], "products": products, "shops": lists["shops"], "breweries": lists["breweries"],
+            "restaurants": lists["restaurants"],
+            "pairing_notice": data.get("pairing_notice", ""), "pairings": data.get("pairings", []),
+            "mine_notice": data.get("mine_notice", ""), "colors": data.get("colors", []), "heritage": data.get("heritage", [])}
+
+
+def shops_for(kind: str, shops: list[dict]) -> list[str]:
+    """그 종류(과일 · 수산물 …)를 파는 시장의 id. 특산품마다 시장을 적지 않고 종류로 짝지어,
+    특산품이나 시장을 더할 때 한쪽만 고치면 되게 했습니다."""
+    return [shop["id"] for shop in shops if kind in shop["kinds"]]

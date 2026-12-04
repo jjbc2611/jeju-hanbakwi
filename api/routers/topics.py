@@ -5,7 +5,7 @@
 
 from fastapi import APIRouter, Depends, Query, Request
 
-from repo import get_repo
+from repo import get_optional_repo, get_repo
 from schemas import CoastTour, GlobalGuide, LocalGuide, Topic
 from services import topics
 from services.photos import with_photo_address, with_photo_addresses
@@ -37,6 +37,10 @@ def global_guide(request: Request, lang: str = Query(default="en", max_length=5)
 
 
 @router.get("/local", response_model=LocalGuide)
-def local_guide(month: int | None = Query(default=None, ge=1, le=12, description="몇 월 기준으로 볼지. 없으면 이번 달")):
-    """탐라아라길(로컬상품) — 양조장 소개 · 꽃 · 제철 특산품 · 전통주 · 양조장 위치."""
-    return topics.local_guide(month or topics.this_month())
+def local_guide(
+    month: int | None = Query(default=None, ge=1, le=12, description="몇 월 기준으로 볼지. 없으면 이번 달"),
+    repo=Depends(get_optional_repo),
+):
+    """탐라아라길(로컬상품) — 양조장 소개 · 꽃 · 제철 특산품 · 전통주 · 양조장 위치.
+    목록은 DB 표에서 읽고, 서버에 DB 설정이 없으면 파일 자료로 대신합니다."""
+    return topics.local_guide(month or topics.this_month(), repo)

@@ -12,6 +12,39 @@ class AppColors {
   static const surface = Color(0xFFFFFFFF); // 카드 바탕
 }
 
+/// 제주 술 · 특산품 도감 화면들만 쓰는 색(docs/design.md 의 도감 토큰, 웹 globals.css 와 같은 값).
+/// 한지 바탕 · 먹색 · 금빛 선으로 전통과 세련을 함께 담습니다.
+class DogamColors {
+  static const hanji = Color(0xFFF4EEE2); // 한지 바탕
+  static const meok = Color(0xFF1C1A17); // 먹색: 첫 화면 바탕, 제목
+  static const gold = Color(0xFFA8834A); // 금빛 선 · 작은 머리글 · 차례 숫자
+  static const goldLight = Color(0xFFC9A468); // 먹색 바탕 위의 밝은 금빛(웹 --color-gold-light)
+  static const dongbaek = Color(0xFFA8242C); // 동백 붉은빛
+  static const yuchae = Color(0xFFD9A521); // 유채 노란빛
+  static const memil = Color(0xFF7D7299); // 막걸리 · 나물 그림의 색(메밀꽃 꽃술은 흰빛으로 따로 칠합니다)
+  static const bada = Color(0xFF1F4E6B); // 깊은 바다빛
+  static const bam = Color(0xFF6B5130); // 밤빛(짙은 갈색): 그림 지도의 지역 · 섬 이름 — 금빛 선 · 술 그림과 같은 계열
+  static const goldLine = Color(0x66A8834A); // 금빛 선(40%): 장 머리 밑줄 · 단추 테
+  static const goldFaint = Color(0x4DA8834A); // 옅은 금빛 선(30%): 카드 테 · 구분선
+}
+
+/// 명조체(웹의 font-serif). 도감의 장 제목 · 이름 · 지도 지역 이름에 씁니다.
+/// 글꼴에 없는 글자는 Pretendard 로 대신 그립니다(자주 쓰는 한글 2,350자만 넣은 글꼴이라).
+const serifFamily = 'NotoSerifKR';
+const serifFallback = ['Pretendard'];
+
+/// 명조체 글자 모양. 굵기는 600 · 700 만 들어 있어, 그보다 가는 굵기를 주면 600 으로 그려집니다.
+TextStyle serifStyle({double? fontSize, FontWeight fontWeight = FontWeight.w700, Color? color, double? letterSpacing, double? height}) =>
+    TextStyle(
+      fontFamily: serifFamily,
+      fontFamilyFallback: serifFallback,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      letterSpacing: letterSpacing,
+      height: height,
+    );
+
 class AppRadius {
   static const double card = 16;
   static const double pill = 999;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/screens/home_shell.dart';
 import 'package:jeju_hanbakwi/auth/auth_service.dart';
 import 'package:jeju_hanbakwi/models/spot.dart';
 import 'package:jeju_hanbakwi/screens/explore_screen.dart';
@@ -12,7 +13,7 @@ Future<void> pumpApp(WidgetTester tester, FakeApi api) async {
   tester.view.physicalSize = const Size(400, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled()));
+  await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled(), home: const HomeShell()));
   await tester.pumpAndSettle();
 }
 
@@ -147,7 +148,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final api = FakeApi(spots: sampleSpots(6), rainy: false);
-    await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled()));
+    await tester.pumpWidget(JejuApp(api: api, auth: AuthService.disabled(), home: const HomeShell()));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationRail), findsOneWidget);

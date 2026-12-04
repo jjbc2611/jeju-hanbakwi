@@ -9,3 +9,34 @@ class Brand {
   static const String loginNeedBody = '찜하기와 일정 저장은 로그인 후에 쓸 수 있어요.\n"내 여행" 탭에서 구글로 로그인해 주세요.';
   static const String loginNotReady = '로그인 설정이 아직 없어요';
 }
+
+/// 제주 술 · 특산품 도감. 기업 주제 탭 안에 있지만 따로 서는 작은 홈페이지처럼 꾸밉니다(웹의 /dogam 과 같은 문구).
+class Dogam {
+  static const String name = '제주 술 · 특산품 도감';
+  static const String mark = '탐라 술 이야기'; // 로고 아래 작은 글. 한자는 쓰지 않습니다(읽기 어렵고 어지러워 보여서)
+  static const String seal = '술'; // 로고 도장에 새긴 글자
+  static const String tagline = '제주의 계절을, 한 잔에.';
+  static const String notice = '학습용 결과물입니다. 공식 안내가 아닙니다. 술은 만 19세부터 살 수 있고, 마신 날에는 운전하지 않습니다.';
+
+  /// 도감의 여섯 장. [mark] 는 장 머리에 크게 쓰는 차례 번호입니다(한자 대신 숫자).
+  static const List<DogamPage> pages = [
+    DogamPage(DogamPageId.mine, '01', '나의 제주술', '색 · 맛 · 음식 · 전통으로 찾기'),
+    DogamPage(DogamPageId.aragil, '02', '탐라아라길의', '꽃술 3종 · 푸드페어링 4종'),
+    DogamPage(DogamPageId.season, '03', '제주알기', '달마다 피는 꽃과 제철 특산품'),
+    DogamPage(DogamPageId.drinks, '04', '찾기', '제주 술 도감'),
+    DogamPage(DogamPageId.breweries, '05', '경험하기', '양조장 찾아가기'),
+    DogamPage(DogamPageId.table, '06', '즐기기', '술 곁들이는 음식점'),
+  ];
+
+  static DogamPage page(DogamPageId id) => pages.firstWhere((p) => p.id == id);
+}
+
+enum DogamPageId { mine, aragil, season, drinks, breweries, table }
+
+class DogamPage {
+  const DogamPage(this.id, this.mark, this.label, this.line);
+  final DogamPageId id;
+  final String mark;
+  final String label;
+  final String line;
+}

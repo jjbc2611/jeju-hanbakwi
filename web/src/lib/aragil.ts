@@ -1,0 +1,111 @@
+// 제주 술 · 특산품 도감(탐라아라길) 화면들의 계산. 화면 없이 테스트할 수 있게 순수 함수로 뺐습니다.
+import type { LocalCompany, LocalDrink, LocalProduct, LocalShop } from "./types";
+
+/**
+ * 술 한 가지의 색. bg 는 도장 · 띠 바탕, text 는 그 위 글자, accent 는 카드 위에 쓰는 글자 · 무늬 색입니다.
+ * night 면 카드를 먹색 바탕으로 칠합니다 — 흰 꽃(메밀꽃)은 한지 위에서 보이지 않아, 달밤의 메밀밭처럼 어둠 위에 띄웁니다.
+ */
+export type Tone = { bg: string; text: string; accent: string; night?: boolean };
+
+// Tailwind 는 소스에 통째로 적힌 클래스만 만들어 줍니다. 그래서 "bg-" + 이름 처럼 이어 붙이지 않고 전부 적어 둡니다.
+// 꽃술은 서버가 주는 차례(동백 → 유채 → 메밀꽃)대로 색을 입힙니다.
+export const FLOWER_TONES: Tone[] = [
+  { bg: "bg-dongbaek", text: "text-white", accent: "text-dongbaek" },
+  { bg: "bg-yuchae", text: "text-meok", accent: "text-yuchae" },
+  // 메밀꽃은 흰 꽃입니다. 흰 도장(금빛 테)과 흰 글씨를 먹색 카드 위에 둡니다.
+  { bg: "bg-white", text: "text-meok", accent: "text-white", night: true },
+];
+
+export const PAIRING_TONES: Tone[] = [
+  { bg: "bg-meok", text: "text-hanji", accent: "text-meok" },
+  { bg: "bg-gold", text: "text-white", accent: "text-gold" },
+  { bg: "bg-dongbaek", text: "text-white", accent: "text-dongbaek" },
+  { bg: "bg-bada", text: "text-white", accent: "text-bada" },
+];
+
+/** n 번째 색. 술이 색보다 많아지면 처음 색부터 다시 씁니다(화면이 깨지지 않게). */
+export function toneAt(tones: Tone[], index: number): Tone {
+  return tones[index % tones.length];
+}
+
+/**
+ * 소개의 lineup 에서 이름에 keyword 가 든 묶음의 술 이름들. ("꽃술" → ["동백꽃", "유채꽃", "메밀꽃"])
+ * 묶음 이름이 "꽃술 3종" 처럼 개수까지 붙어 오므로 앞부분만 맞춰 봅니다. 없으면 빈 목록입니다.
+ */
+export function lineupItems(company: Pick<LocalCompany, "lineup">, keyword: string): string[] {
+  return company.lineup.find((group) => group.group.includes(keyword))?.items ?? [];
+}
+
+/**
+ * 양조장 내력 한 줄의 앞머리 표시. 줄 맨 앞의 연 · 월을 큰 글씨로 따로 보이려고 뽑습니다.
+ * ("2017년부터 …" → "2017", "2026년 4월, …" → "2026.4") 연도가 없는 줄은 오늘의 일이라 "지금"입니다.
+ */
+export function historyMark(line: string): string {
+  const found = line.trim().match(/^(\d{4})년(?:\s*(\d{1,2})월)?/);
+  if (!found) return "지금";
+  return found[2] ? `${found[1]}.${found[2]}` : found[1];
+}
+
+/** 도장에 새길 첫 글자. ("동백꽃" → "동") 앞뒤 빈칸은 무시합니다. */
+export function sealChar(name: string): string {
+  return name.trim().charAt(0);
+}
+
+/** 지금 피는 꽃을 앞으로. 꽃이 아홉 가지라, 흐린 꽃 뒤에 묻히지 않게 합니다(같은 무리 안은 받은 차례 그대로). */
+export function bloomFirst<T extends { in_bloom: boolean }>(flowers: T[]): T[] {
+  return [...flowers].sort((a, b) => Number(b.in_bloom) - Number(a.in_bloom));
+}
+
+// ---------- 구매 · 판매처 링크 ----------
+
+/** 쇼핑 검색 주소. 공식 구매처를 아직 모를 때 "어디서 파는지 찾아보기"로 씁니다. */
+export function shoppingSearch(query: string): string {
+  return `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(query.trim())}`;
+}
+
+/**
+ * 탐라아라길 술의 구매 링크. 회사가 알려 준 공식 구매처(shop_url)가 있으면 그곳으로,
+ * 아직 없으면 쇼핑 검색으로 잇습니다. 지어낸 가게 주소를 넣지 않으려고 이렇게 나눴습니다.
+ * name 이 비어 있으면 양조장 전체를 찾습니다.
+ */
+export function buyLink(company: Pick<LocalCompany, "name" | "shop_url">, name = ""): { href: string; label: string; official: boolean } {
+  const brand = company.name.replace(/\s*양조장$/, ""); // "탐라아라길 양조장" → "탐라아라길"
+  const what = name ? `${brand} ${name}` : brand;
+  if (company.shop_url) return { href: company.shop_url, label: `${what} 구매하기`, official: true };
+  return { href: shoppingSearch(what), label: `${what} 구매처 찾아보기`, official: false };
+}
+
+/** 특산품을 파는 시장들. 서버가 준 id 차례대로, 목록에 없는 id 는 건너뜁니다. */
+export function shopsOf(product: Pick<LocalProduct, "shops">, shops: LocalShop[]): LocalShop[] {
+  return product.shops.flatMap((id) => shops.filter((shop) => shop.id === id));
+}
+
+/** 장날 글. "매일" 은 그대로, 오일장은 "2 · 7일 장" 처럼. */
+export function marketDays(days: string): string {
+  return days === "매일" ? "매일 열림" : `${days} 장`;
+}
+
+// ---------- 술 도감 ----------
+
+/** 술의 분류(kind) — 처음 나온 차례대로, 겹치지 않게. 술을 더하면 분류 단추도 저절로 늘어납니다. */
+export function drinkKinds(drinks: Pick<LocalDrink, "kind">[]): string[] {
+  return [...new Set(drinks.map((drink) => drink.kind))];
+}
+
+/** 분류로 거르기. 빈 글자("")면 전부. */
+export function filterDrinks<T extends Pick<LocalDrink, "kind">>(drinks: T[], kind: string): T[] {
+  return kind ? drinks.filter((drink) => drink.kind === kind) : drinks;
+}
+
+// ---------- 도감 홈페이지 ----------
+
+/** 도감 홈페이지(/dogam 과 그 아래)의 주소인지. 이 주소에서는 제주 한 바퀴의 머리 · 아래 탭을 그리지 않습니다. */
+export function isDogamPath(pathname: string | null): boolean {
+  // 루트(/)도 도감 홈입니다 — next.config.ts 의 rewrites 가 / 에 /dogam 화면을 보여 줍니다.
+  return pathname === "/" || pathname === "/dogam" || (pathname ?? "").startsWith("/dogam/");
+}
+
+/** 메뉴의 href 가 지금 주소에 해당하는지. 아래 주소(/dogam/season/…)도 그 메뉴로 봅니다. */
+export function isCurrent(pathname: string | null, href: string): boolean {
+  return pathname === href || (pathname ?? "").startsWith(`${href}/`);
+}
