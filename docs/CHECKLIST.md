@@ -837,3 +837,12 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 화면 캡처 | ✅ 배포 주소를 1280 폭 · 390 폭으로 캡처, 앱은 지금 소스를 배포 서버 주소로 `flutter build web` 해 390 폭으로 캡처 |
 | 배포 주소 | ✅ `jeju-hanbakwi-sand.vercel.app/dogam` 과 여섯 장 주소가 모두 200, 페이지 오류 0건 |
 | ⏳ 확인 못 한 것 | 다른 사람 PC · 휴대폰(시크릿 창)에서 열리는지는 본인이 확인받음(김연주님) — 이 기록을 쓴 도구가 직접 본 것은 아님. 앱 캡처는 안드로이드 기기가 아니라 Flutter 웹 빌드 |
+
+## D5-1 깃허브 정리 — QR · 시작 · 종료 명령 · 스토어 안내 (2026-12-04)
+
+| 무엇 | 내용 |
+|---|---|
+| 왜 | D5-1: README 에 포트폴리오 · 영상 · 배포 주소 · QR · 다시 열 때의 튜토리얼, 로컬 실행과 간단한 시작 · 종료 명령, 스토어 배포 안내 |
+| QR | ✅ `docs/qr-vercel.png` (`https://jeju-hanbakwi-sand.vercel.app/dogam`, segno 로 만듦) — README "3. 주소" 에 넣음. ⏳ 휴대폰 카메라로 찍어 보는 것은 못 함 |
+| 시작 · 종료 | ✅ `.\stop.ps1` → 8000 · 3000 포트가 비는 것 확인 → `.\start.ps1 -NoBrowser` → 서버 `/health` · 웹 `/dogam` 응답, `/topics/local` · `/dogam/table` 200. README "다시 열었을 때" 에 명령 정리 |
+| 스토어 | ✅ `docs/store-release.md`(구글 플레이 · 앱 스토어 비용 · 조건 · 순서). `build.gradle.kts` 가 `android/key.properties` 가 있을 때만 출시용 키로 서명(없으면 디버그 키) — 키 없이 `flutter build appbundle --release` 로 `app-release.aab`(52.8MB) 만들어짐. ⏳ 실제 업로드 · iOS 빌드는 못 함(개발자 계정 · Mac 필요) |
