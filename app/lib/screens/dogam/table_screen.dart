@@ -145,7 +145,7 @@ class _PartHead extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Text(mark, style: serifStyle(fontSize: 40, color: DogamColors.gold).copyWith(fontStyle: FontStyle.italic, height: 1)),
-            const SizedBox(width: 14),
+            const SizedBox(width: 22),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

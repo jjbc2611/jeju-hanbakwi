@@ -63,8 +63,8 @@ function Enjoy({ guide }: { guide: LocalGuide }) {
 /** 오프라인 · 온라인 머리 — 장 머리(ChapterHead)보다 한 단계 작게. */
 function PartHead({ id, mark, eyebrow, title, line }: { id: string; mark: string; eyebrow: string; title: string; line: string }) {
   return (
-    <div className="flex items-end gap-4 border-b border-gold/40 pb-4">
-      <span aria-hidden="true" className="font-serif text-5xl italic leading-none text-gold">
+    <div className="flex items-end gap-6 border-b border-gold/40 pb-4">
+      <span aria-hidden="true" className="pl-1 pr-1 font-serif text-5xl italic leading-none text-gold md:pr-2">
         {mark}
       </span>
       <div>
