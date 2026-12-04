@@ -860,3 +860,5 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 로컬 화면 — 웹 | ✅ 공개 Supabase 값을 흉내 낸 빌드(3100)로: `/my` 처음엔 로그인 단추 꺼짐 → 하나만 고르면 꺼짐 → 모두 동의하면 켜짐, `/privacy` 표 · 6절. 로그인 세션 · `/me` 를 흉내 내 `consented: false` 면 동의창이 뜨고, 동의하면 `POST /me/consent` 에 `{version: "2026-12-04", agreed: [collect, age, policy]}` 가 가고 창이 닫힘 |
 | 로컬 화면 — 앱 | ✅ 내 여행 화면만 띄운 Flutter 웹(390 폭): 단추 흐림 → 모두 동의하면 켜짐, "보기" → 처리방침 화면 |
 | ⏳ 확인 못 한 것 | 실제 구글 로그인으로 가입하는 전 과정(로컬 Supabase 가 꺼져 있음). 앱은 지금 첫 화면이 도감이라 내 여행(로그인) 입구가 화면에 없음 — 동의 화면은 로그인 입구를 다시 열 때 그대로 쓰임. 배포 DB 에 007 을 실행하기 전에는 배포 서버의 `/me` 가 실패하므로, 007 실행 뒤에 합침 |
+| 배포 주소 | ✅ PR #7 을 `main` 에 합침(`3fc5003`) → Vercel 웹 · 서버 배포 성공. 웹 `/privacy` 200(제목 · 6절 보임), `/dogam` 200, 서버 `/health` 200 · `/status` 의 database ok · login on, `/openapi.json` 에 `/me/consent` 있음, 로그인 없이 `/me` · `POST /me/consent` 는 401. 사용자가 Supabase 에 007 을 실행했다고 알려 줌 |
+| ⏳ 배포 웹의 로그인 | 배포 웹 `/my` 가 "로그인 설정이 아직 없어요" — Vercel 웹 프로젝트에 `NEXT_PUBLIC_SUPABASE_URL` · `NEXT_PUBLIC_SUPABASE_ANON_KEY` 가 비어 있어 로그인 · 동의 화면이 배포 주소에는 아직 나오지 않음(이번 변경 전부터 그랬음). 값을 넣고 다시 배포하면 동의 화면이 나옴 |
