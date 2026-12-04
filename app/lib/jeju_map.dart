@@ -8,6 +8,17 @@ import 'dart:ui' show Offset;
 const mapWidth = 830.0;
 const mapHeight = 530.0;
 
+/// 화면에 보이는 범위(웹의 VIEW 와 같은 값). 그림 좌표(0~830, 0~530)는 그대로 두고, 보이는 창만 넓혀 섬을 가운데로 옮겼습니다.
+/// 본섬이 위쪽 테두리에 붙어 보여, 둘레에 바다를 두르고 본섬의 가운데가 창의 가운데 가까이 오게 했습니다(마라도까지 보이게).
+/// 가로 : 세로 비율은 830 : 530 과 같게 둬서 지도 상자 크기는 그대로입니다.
+const viewLeft = -46.0;
+const viewTop = -45.0;
+const viewWidth = 908.0;
+const viewHeight = 580.0;
+
+/// 그림 지도의 자리 → 화면 폭 [width] 인 지도 상자 안의 자리.
+Offset toView(Offset p, double width) => (p - const Offset(viewLeft, viewTop)) * (width / viewWidth);
+
 /// 경도 · 위도 → 그림 지도 안의 자리(왼쪽 위가 0, 0).
 /// 참고 그림 위 우도 · 차귀도 · 가파도 · 마라도 · 비양도의 자리와 실제 좌표를 맞춰 얻은 비율입니다(경도 1도 = 가로 967, 위도 1도 = 세로 1075).
 Offset project(double lng, double lat) => Offset(22 + (lng - 126.14) * 967, 80 + (33.505 - lat) * 1075);

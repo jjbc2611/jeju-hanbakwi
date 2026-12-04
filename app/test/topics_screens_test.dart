@@ -187,7 +187,7 @@ void main() {
       await tester.pumpWidget(JejuApp(api: FakeApi(), auth: AuthService.disabled()));
       await tester.pumpAndSettle();
 
-      expect(find.text('제주 술 · 특산품 도감'), findsOneWidget);
+      expect(find.text('제주 술 도감 · 탐라아라길'), findsOneWidget);
       expect(find.text(heroTitle, findRichText: true), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
       expect(find.byType(BackButton), findsNothing);
@@ -205,7 +205,7 @@ void main() {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
 
-      expect(find.text('제주 술 · 특산품 도감'), findsOneWidget); // 머리
+      expect(find.text('제주 술 도감 · 탐라아라길'), findsOneWidget); // 머리
       expect(find.text(heroTitle, findRichText: true), findsOneWidget);
       await scrollTo(tester, find.text('수업용 샘플 자료입니다.'));
       await scrollTo(tester, find.text('오늘, 나의 제주술은?')); // 01 나의 제주술이 탐라아라길보다 앞
@@ -269,7 +269,7 @@ void main() {
     testWidgets('02 탐라아라길: 양조장의 시간 연표 · 꽃술 3종 · 푸드페어링 4종', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '02  탐라아라길로');
+      await openPage(tester, '02  탐라아라길');
 
       expect(find.text('구매처'), findsOneWidget);
       await scrollTo(tester, find.text('양조장의 시간'));
@@ -410,7 +410,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('홈 01 나의 제주술: 목차를 누르면 먹색 무대가 바뀌고, 금빛 단추로 그 갈래 화면에 들어간다', (tester) async {
+    testWidgets('홈 01 나의 제주술: 목차를 누르면 먹색 무대가 바뀌고, 무대 어디를 눌러도 그 갈래 화면에 들어간다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
       await scrollTo(tester, find.text('오늘, 나의 제주술은?'));
@@ -434,10 +434,11 @@ void main() {
       expect(find.text('제철 향토음식 20가지'), findsOneWidget);
       expect(find.text('옥돔구이'), findsOneWidget);
 
-      // 금빛 단추(무대 아래)로 들어가면 그 갈래가 열린다
-      final button = find.widgetWithText(FilledButton, '음식으로 찾기');
-      await tester.ensureVisible(button);
-      await tester.tap(button);
+      // 단추가 아니라 무대 한가운데 그림(옥돔구이)을 눌러도 그 갈래가 열린다 — 무대 전체가 들어가는 길
+      expect(find.byType(FilledButton), findsNothing);
+      final picture = find.text('옥돔구이');
+      await tester.ensureVisible(picture);
+      await tester.tap(picture);
       await tester.pumpAndSettle();
       expect(find.text('나의 제주술 · 음식으로 찾기'), findsOneWidget);
       expect(find.text('오늘은 뭘 드세요?'), findsOneWidget);

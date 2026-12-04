@@ -12,7 +12,7 @@ class Brand {
 
 /// 제주 술 · 특산품 도감. 기업 주제 탭 안에 있지만 따로 서는 작은 홈페이지처럼 꾸밉니다(웹의 /dogam 과 같은 문구).
 class Dogam {
-  static const String name = '제주 술 · 특산품 도감';
+  static const String name = '제주 술 도감 · 탐라아라길';
   static const String mark = '탐라 술 이야기'; // 로고 아래 작은 글. 한자는 쓰지 않습니다(읽기 어렵고 어지러워 보여서)
   static const String seal = '술'; // 로고 도장에 새긴 글자
   static const String tagline = '제주의 계절을, 한 잔에.';
@@ -21,7 +21,7 @@ class Dogam {
   /// 도감의 여섯 장. [mark] 는 장 머리에 크게 쓰는 차례 번호입니다(한자 대신 숫자).
   static const List<DogamPage> pages = [
     DogamPage(DogamPageId.mine, '01', '나의 제주술', '색 · 맛 · 음식 · 전통으로 찾기'),
-    DogamPage(DogamPageId.aragil, '02', '탐라아라길로', '꽃술 3종 · 푸드페어링 4종'),
+    DogamPage(DogamPageId.aragil, '02', '탐라아라길', '꽃술 3종 · 푸드페어링 4종'),
     DogamPage(DogamPageId.season, '03', '제주알기', '달마다 피는 꽃과 제철 특산품'),
     DogamPage(DogamPageId.drinks, '04', '찾기', '제주 술 도감'),
     DogamPage(DogamPageId.breweries, '05', '경험하기', '양조장 찾아가기'),

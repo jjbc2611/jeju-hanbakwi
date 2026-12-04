@@ -5,12 +5,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../brand.dart';
 import '../../controllers/dogam_controllers.dart';
 import '../../dogam_mine.dart';
 import '../../models/local_guide.dart';
 import '../../theme.dart';
-import 'dogam_nav.dart';
 import 'dogam_parts.dart';
 
 /// 색으로 찾기의 본문. 안내는 MineScreen 이 한 번만 보여 줍니다.
@@ -301,19 +299,9 @@ class _ResultCard extends StatelessWidget {
             Text('곁들임 · ${picked.food.join(' · ')}', style: TextStyle(fontSize: 12, color: hanji.withValues(alpha: 0.6))),
           ],
           const SizedBox(height: 14),
-          Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              BuyButton(company: guide.company, name: best?.name ?? '', dark: true),
-              TextButton.icon(
-                style: TextButton.styleFrom(foregroundColor: DogamColors.goldLight),
-                onPressed: () => openDogamPage(context, DogamPageId.table, replace: true),
-                icon: const Icon(Icons.arrow_forward, size: 14),
-                label: const Text('곁들일 곳 찾기'),
-              ),
-            ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: BuyButton(company: guide.company, name: best?.name ?? '', dark: true),
           ),
           const SizedBox(height: 6),
           Text('사진 · ${picked.credit.author} (${picked.credit.license})',

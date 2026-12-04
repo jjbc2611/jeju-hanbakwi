@@ -14,8 +14,8 @@ import {
   ISLAND_PATH,
   ISLETS,
   JEJU_CITY_PATH,
-  MAP_HEIGHT,
-  MAP_WIDTH,
+  VIEW,
+  VIEW_BOX,
   REGIONS,
   REGION_PATHS,
   UDO,
@@ -90,7 +90,7 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
 
   return (
     <div className="relative w-full overflow-hidden rounded-card border border-gold/40 bg-bada/10">
-      <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="block h-auto w-full" role="img" aria-label={label ?? DEFAULT_LABEL}>
+      <svg viewBox={VIEW_BOX} className="block h-auto w-full" role="img" aria-label={label ?? DEFAULT_LABEL}>
         <defs>
           {/* 물결 무늬 — 바다 */}
           <pattern id={`${uid}-waves`} width="60" height="24" patternUnits="userSpaceOnUse">
@@ -100,7 +100,7 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
             <path d={ISLAND_PATH} />
           </clipPath>
         </defs>
-        <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill={`url(#${uid}-waves)`} />
+        <rect x={VIEW.x} y={VIEW.y} width={VIEW.w} height={VIEW.h} fill={`url(#${uid}-waves)`} />
 
         {/* 섬 바탕 = 읍 · 면 경계선의 색(한지 위에 옅은 금빛) */}
         <path d={ISLAND_PATH} className="fill-hanji" />
@@ -174,7 +174,7 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
           이름은 지역 한가운데에 두므로 표시와 겹칠 수 있는데, 한지빛 테두리 덕에 표시 위에서도 글씨가 읽히고 표시는 글씨 둘레로 보입니다.
           누르기는 아래 표시로 그대로 지나가게(pointer-events-none) 하고, 고른 표시 · 마우스가 머문 표시만 이 층보다 위로 올립니다.
           폰 폭에서는 지도가 작게 줄어드니 글씨를 지도 단위로 1.3 배 크게 적습니다. */}
-      <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] h-full w-full">
+      <svg viewBox={VIEW_BOX} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] h-full w-full">
         <g>
           {REGIONS.map((region) => {
             const on = highlight ? isLit(region, lit) : true;

@@ -65,7 +65,7 @@ class JejuMapView extends StatelessWidget {
           aspectRatio: mapWidth / mapHeight,
           child: LayoutBuilder(
             builder: (context, box) {
-              final scale = box.maxWidth / mapWidth;
+              final w = box.maxWidth;
               // 폰 폭에서는 지도가 작게 줄어드니 이름 글씨를 지도 단위로 1.3 배 크게(웹과 같은 기준 640)
               final narrow = box.maxWidth < 640;
               // 표시 크기: 폰 28 · 넓은 화면 36, 고른 표시는 44(이름과 겹치는 면적을 줄이려고 조금 작게)
@@ -75,13 +75,13 @@ class JejuMapView extends StatelessWidget {
                 children: [
                   Positioned.fill(child: CustomPaint(painter: _IslandPainter(highlight: highlight))),
                   for (var i = 0; i < points.length; i++)
-                    if (i != pickedIndex) _marker(points[i], spots[i] * scale, small, false),
+                    if (i != pickedIndex) _marker(points[i], toView(spots[i], w), small, false),
                   // 고른 표시도 이름 층 아래 — 지역 이름이 늘 보이게
-                  if (pickedIndex >= 0) _marker(points[pickedIndex], spots[pickedIndex] * scale, 44, true),
+                  if (pickedIndex >= 0) _marker(points[pickedIndex], toView(spots[pickedIndex], w), 44, true),
                   Positioned.fill(
                     child: IgnorePointer(child: CustomPaint(painter: _NamesPainter(highlight: highlight, narrow: narrow))),
                   ),
-                  if (pickedIndex >= 0) _nameTag(points[pickedIndex].name, spots[pickedIndex] * scale, 44),
+                  if (pickedIndex >= 0) _nameTag(points[pickedIndex].name, toView(spots[pickedIndex], w), 44),
                 ],
               );
             },
@@ -208,9 +208,10 @@ class _IslandPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / mapWidth;
+    final s = size.width / viewWidth;
     canvas.save();
     canvas.scale(s);
+    canvas.translate(-viewLeft, -viewTop); // 보이는 창의 왼쪽 위가 화면의 0, 0
     final lit = (highlight ?? const []).toSet();
 
     // 물결 무늬 — 바다
@@ -218,9 +219,9 @@ class _IslandPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = DogamColors.bada.withValues(alpha: 0.2);
-    for (var y = 12.0; y < mapHeight + 24; y += 24) {
-      final path = Path()..moveTo(0, y);
-      for (var x = 0.0; x < mapWidth; x += 60) {
+    for (var y = viewTop + 12; y < viewTop + viewHeight + 24; y += 24) {
+      final path = Path()..moveTo(viewLeft, y);
+      for (var x = viewLeft; x < viewLeft + viewWidth; x += 60) {
         path.quadraticBezierTo(x + 15, y - 8, x + 30, y);
         path.quadraticBezierTo(x + 45, y + 8, x + 60, y);
       }
@@ -329,9 +330,10 @@ class _NamesPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / mapWidth;
+    final s = size.width / viewWidth;
     canvas.save();
     canvas.scale(s);
+    canvas.translate(-viewLeft, -viewTop); // 보이는 창의 왼쪽 위가 화면의 0, 0
     final lit = (highlight ?? const []).toSet();
     final k = narrow ? 1.3 : 1.0;
     for (final r in regions) {

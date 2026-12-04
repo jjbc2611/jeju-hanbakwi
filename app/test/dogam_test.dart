@@ -130,6 +130,13 @@ void main() {
   });
 
   group('그림 지도', () {
+    test('보이는 창: 창의 왼쪽 위는 0, 오른쪽 아래는 상자 폭 · 높이', () {
+      expect(toView(const Offset(viewLeft, viewTop), 908), Offset.zero);
+      final end = toView(const Offset(viewLeft + viewWidth, viewTop + viewHeight), 454);
+      expect(end.dx, closeTo(454, 0.001));
+      expect(end.dy, closeTo(290, 0.001));
+    });
+
     test('project: 동쪽일수록 오른쪽, 북쪽일수록 위 · 우도와 마라도까지 그림 안', () {
       final jeju = project(126.53, 33.5);
       expect(project(126.56, 33.25).dy, greaterThan(jeju.dy));

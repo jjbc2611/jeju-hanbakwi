@@ -1,7 +1,7 @@
 "use client";
 
 // 홈의 "나의 제주술" — 왼쪽 목차(네 갈래)에 커서를 올리거나 누르면 오른쪽 먹색 무대가 그 갈래의 모습으로 바뀝니다.
-// 좁은 화면은 위아래로 쌓이고(목차 → 무대), 갈래를 누르면 무대만 바뀝니다. 들어가는 길은 무대 아래 금빛 단추 하나입니다.
+// 좁은 화면은 위아래로 쌓이고(목차 → 무대), 갈래를 누르면 무대만 바뀝니다. 들어가는 길은 무대 전체입니다(어디를 눌러도 그 갈래로).
 // 무대의 그림은 서버 자료(색 · 짝 · 전통주)를 그대로 보여 주고, 자료가 비면 그 갈래의 그림 자리는 비웁니다.
 import { useState } from "react";
 import Link from "next/link";
@@ -19,7 +19,7 @@ const MINE_HREF = "/dogam/mine";
 
 function WayIcon({ way }: { way: WayKey }) {
   const Icon = WAY_ICONS[way];
-  return <Icon size={22} strokeWidth={1.75} />;
+  return <Icon size={18} strokeWidth={1.75} />;
 }
 
 export function MineStage({ guide }: { guide: LocalGuide }) {
@@ -38,24 +38,24 @@ export function MineStage({ guide }: { guide: LocalGuide }) {
                 onMouseEnter={() => setWay(x.key)}
                 onFocus={() => setWay(x.key)}
                 onClick={() => setWay(x.key)}
-                className={`group relative flex h-full w-full items-center gap-4 px-2 py-5 text-left transition-all lg:py-0 ${
+                className={`group relative flex h-full w-full items-center gap-3.5 px-2 py-5 text-left transition-all lg:py-0 ${
                   on ? "bg-gradient-to-r from-gold/10 to-transparent pl-4" : ""
                 }`}
               >
                 {/* 큰 로마 숫자 대신 갈래 그림 — 고른 줄은 먹색 동그라미에 금빛, 나머지는 한지색 동그라미에 흐린 금빛 */}
                 <span
                   aria-hidden="true"
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
                     on ? "bg-meok text-gold-light shadow-md" : "bg-hanji text-gold/60 ring-1 ring-gold/25 group-hover:text-gold"
                   }`}
                 >
                   <WayIcon way={x.key} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={`block font-serif text-2xl font-bold transition-colors md:text-[1.75rem] ${on ? "text-meok" : "text-muted/80"}`}>{x.label}</span>
+                  <span className={`block font-serif text-xl font-bold transition-colors md:text-[1.375rem] ${on ? "text-meok" : "text-muted/80"}`}>{x.label}</span>
                   <span className={`block font-serif text-sm text-gold transition-all ${on ? "mt-1 max-h-6 opacity-100" : "max-h-0 opacity-0"}`}>{x.ask}</span>
                 </span>
-                <ArrowRight size={20} aria-hidden="true" className={`shrink-0 text-gold transition-all ${on ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"}`} />
+                <ArrowRight size={18} aria-hidden="true" className={`shrink-0 text-gold transition-all ${on ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0"}`} />
                 <span aria-hidden="true" className={`absolute -bottom-px left-0 h-0.5 bg-gold transition-all duration-500 ${on ? "w-full" : "w-0"}`} />
               </button>
             </li>
@@ -63,9 +63,11 @@ export function MineStage({ guide }: { guide: LocalGuide }) {
         })}
       </ul>
 
-      <div
+      {/* 무대 전체가 그 갈래로 들어가는 길입니다(작은 단추만 누르게 하지 않으려고). 금빛 알약은 "누르면 간다"는 표시일 뿐입니다 */}
+      <Link
+        href={`${MINE_HREF}?way=${w.key}`}
         aria-live="polite"
-        className="relative isolate flex min-h-[24rem] flex-col overflow-hidden rounded-card bg-meok px-6 pb-6 pt-6 text-hanji md:px-9 md:pb-7 lg:h-[26rem]"
+        className="group/stage relative isolate flex min-h-[24rem] flex-col overflow-hidden rounded-card bg-meok px-6 pb-6 pt-6 text-hanji transition-shadow hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold md:px-9 md:pb-7 lg:h-[26rem]"
       >
         <div aria-hidden="true" className="aragil-lattice absolute inset-0 -z-10 opacity-[0.07]" />
         <div aria-hidden="true" className="absolute left-1/2 top-[38%] -z-10 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(201_164_104/0.2),transparent_62%)]" />
@@ -84,15 +86,12 @@ export function MineStage({ guide }: { guide: LocalGuide }) {
             <h3 className="whitespace-pre-line font-serif text-2xl font-bold leading-snug md:text-[1.6rem]">{w.big}</h3>
             <p className="mt-1.5 max-w-md font-serif text-sm leading-relaxed text-hanji/65 [word-break:keep-all]">{w.line}</p>
           </div>
-          <Link
-            href={`${MINE_HREF}?way=${w.key}`}
-            className="inline-flex shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-pill bg-gold px-5 py-3 text-sm font-bold text-meok transition-colors hover:bg-hanji sm:self-auto"
-          >
+          <span className="inline-flex shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-pill bg-gold px-5 py-3 text-sm font-bold text-meok transition-colors group-hover/stage:bg-hanji sm:self-auto">
             {w.label}
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+            <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover/stage:translate-x-0.5" />
+          </span>
         </div>
-      </div>
+      </Link>
     </div>
   );
 }
