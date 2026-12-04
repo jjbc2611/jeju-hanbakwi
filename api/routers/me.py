@@ -10,17 +10,37 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from auth import get_active_user, get_current_user, is_admin
 from repo import get_repo
-from schemas import FavoriteIn, FavoritePage, Me, Trip, TripIn, TripPage, UsageReport, User
-from services import usage
+from schemas import ConsentIn, FavoriteIn, FavoritePage, Me, Trip, TripIn, TripPage, UsageReport, User
+from services import consent, usage
 from services.paging import cut_page
 from services.photos import with_photo_addresses
 
 router = APIRouter(prefix="/me", tags=["내 정보"])
 
 
+def me_of(user: User, repo) -> dict:
+    return {
+        "id": user.id, "email": user.email, "is_admin": is_admin(user), "suspended": repo.is_suspended(user.id),
+        "consented": consent.has_consent(repo, user.id), "consent_version": consent.VERSION,
+    }
+
+
 @router.get("", response_model=Me)
 def me(user: User = Depends(get_current_user), repo=Depends(get_repo)):
-    return {"id": user.id, "email": user.email, "is_admin": is_admin(user), "suspended": repo.is_suspended(user.id)}
+    return me_of(user, repo)
+
+
+# ---------------------------------------------------------------- 개인정보 동의
+
+@router.post("/consent", response_model=Me)
+def give_consent(body: ConsentIn, user: User = Depends(get_current_user), repo=Depends(get_repo)):
+    """동의창에서 "동의하고 계속"을 누르면 부릅니다. 필수 항목이 빠졌거나 판이 다르면 400."""
+    try:
+        consent.check(body.version, body.agreed)
+    except consent.ConsentError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    repo.set_consent(user.id, user.email, consent.VERSION)
+    return me_of(user, repo)
 
 
 # ---------------------------------------------------------------- 찜

@@ -100,7 +100,8 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | 선택 | AI 일정 짜기 (`X-Gemini-Key` 헤더로 내 AI 키를 쓸 수 있음). 로그인한 채로 부르면 "내 여행"에 자동 저장 |
 | POST | `/agent/key-check` | - | 내 AI 키가 쓸 수 있는 키인지 확인 |
-| GET | `/me` | 필요 | 로그인한 사용자 |
+| GET | `/me` | 필요 | 로그인한 사용자 (개인정보 동의 여부 포함) |
+| POST | `/me/consent` | 필요 | 개인정보 수집 · 이용 동의 (2026-12-04 추가) |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
 | GET | `/me/favorites/{spot_id}` | 필요 | 이 한 곳을 찜했는지 |
 | POST | `/me/favorites` | 필요 | 찜 추가 |
@@ -265,11 +266,24 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 ### GET /me
 
 ```json
-{ "id": "사용자 UUID", "email": "user@example.com", "is_admin": false, "suspended": false }
+{ "id": "사용자 UUID", "email": "user@example.com", "is_admin": false, "suspended": false,
+  "consented": true, "consent_version": "2026-12-04" }
 ```
 
 - `is_admin`: 관리자면 `true`. 화면은 이 값으로 관리자 메뉴를 보일지 정합니다(막는 일은 서버가 합니다).
 - `suspended`: 이용 정지된 계정이면 `true`. 정지된 계정은 찜 · 일정 주소가 모두 `403` 입니다. `/me` 와 누구나 보는 주소는 그대로 됩니다.
+- `consented`: 지금 판(`consent_version`)의 개인정보 수집 · 이용 동의를 했으면 `true`. `false` 면 찜 · 일정 주소가 모두 `403` 이고, `/agent/plan` 은 일정을 돌려주되 자동 저장하지 않습니다. 화면은 `false` 일 때 동의창을 띄웁니다.
+- `consent_version`: 지금 동의서의 판(날짜). 처리방침을 고치면 서버의 `services/consent.py` 의 `VERSION` 을 올리고, 그러면 모두의 `consented` 가 `false` 가 되어 다시 묻습니다.
+
+### POST /me/consent
+
+```json
+{ "version": "2026-12-04", "agreed": ["collect", "age", "policy"] }
+```
+
+- `agreed` 는 화면에서 고른 [필수] 항목: `collect`(개인정보 수집 · 이용) · `age`(만 19세 이상) · `policy`(처리방침 확인). 셋 중 하나라도 빠지거나 `version` 이 지금 판과 다르면 `400`.
+- 성공하면 `GET /me` 와 같은 모양(`consented: true`)을 돌려줍니다. 동의는 토큰의 주인에게만 적힙니다(DB `profiles.consent_version` · `consented_at`, [007](../supabase/migrations/007_consent.sql)).
+- 처리방침 글은 웹 `/privacy` 에 있습니다.
 
 ### 찜
 

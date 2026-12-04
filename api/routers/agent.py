@@ -18,7 +18,7 @@ from auth import get_optional_user
 from deps import get_ai_asker, get_key_checker, get_weather_service
 from repo import get_repo
 from schemas import KeyCheck, PlanRequest, PlanResponse, User
-from services import planner
+from services import consent, planner
 from services.photos import with_photo_addresses
 
 router = APIRouter(tags=["AI 일정"])
@@ -67,7 +67,7 @@ def save_for(user: User | None, body: PlanRequest, result: dict, repo) -> dict |
     if user is None:
         return None
     try:
-        if repo.is_suspended(user.id):
+        if repo.is_suspended(user.id) or not consent.has_consent(repo, user.id):
             return None
         # jsonable_encoder: 날짜 같은 값을 DB 에 넣을 수 있는 글자로 바꿉니다.
         trip = repo.add_trip(user.id, planner.auto_title(body.message), jsonable_encoder(result["itinerary"]))
