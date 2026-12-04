@@ -360,3 +360,20 @@ def test_sync_local_rows_keep_file_order():
     assert set(rows) == {"flowers", "drinks", "products", "shops", "breweries", "restaurants"}
     assert [r["sort"] for r in rows["drinks"]] == list(range(1, len(rows["drinks"]) + 1))
     assert rows["drinks"][0]["id"] == "omegi"
+
+
+def test_local_colors_and_heritage_use_known_drinks():
+    data = load_data("topic_local.json")
+    names = {d["name"] for d in data["drinks"]}
+    assert len(data["colors"]) == 8 and len({c["id"] for c in data["colors"]}) == 8
+    for c in data["colors"]:
+        assert c["drinks"] and set(c["drinks"]) <= names          # 짝 술은 도감에 있는 술만
+        assert c["credit"]["author"] and c["credit"]["license"]   # 사진마다 출처
+    assert {h["drink"] for h in data["heritage"]} <= names
+    assert "예시" in data["mine_notice"]
+
+
+def test_local_address_sends_colors_and_heritage(client, monkeypatch):
+    body = client.get("/topics/local").json()
+    assert len(body["colors"]) == 8 and body["colors"][0]["name"] == "동백 붉은빛"
+    assert [h["drink"] for h in body["heritage"]] == ["오메기술", "고소리술"]

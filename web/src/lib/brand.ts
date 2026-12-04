@@ -36,11 +36,10 @@ export const DOGAM = {
 
 // 도감의 메뉴. mark 는 장 머리에 크게 쓰는 차례 번호입니다(한자 대신 숫자).
 export const DOGAM_PAGES = [
-  { href: "/dogam/pairing", mark: "01", label: "짝 맞추기", line: "제주 음식과 어울리는 술" },
-  { href: "/dogam/aragil", mark: "02", label: "탐라아라길", line: "꽃술 3종 · 푸드페어링 4종" },
-  { href: "/dogam/season", mark: "03", label: "알기", line: "달마다 피는 꽃과 제철 특산품" },
+  { href: "/dogam/mine", mark: "01", label: "나의 제주술", line: "색 · 맛 · 음식 · 전통으로 찾기" },
+  { href: "/dogam/aragil", mark: "02", label: "탐라아라길의", line: "꽃술 3종 · 푸드페어링 4종" },
+  { href: "/dogam/season", mark: "03", label: "제주알기", line: "달마다 피는 꽃과 제철 특산품" },
   { href: "/dogam/drinks", mark: "04", label: "찾기", line: "제주 술 도감" },
   { href: "/dogam/breweries", mark: "05", label: "경험하기", line: "양조장 찾아가기" },
   { href: "/dogam/table", mark: "06", label: "즐기기", line: "술 곁들이는 음식점" },
-  { href: "/dogam/match", mark: "07", label: "취향 찾기", line: "나에게 맞는 제주 술" },
 ] as const;

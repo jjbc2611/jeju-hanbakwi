@@ -304,5 +304,20 @@
     {"id": "hanchimulhoe-citrus", "food": "한치물회", "food_group": "해산물", "drink": "감귤 와인", "motif": "squid", "months": [6, 7, 8], "season": "여름", "tags": ["시원", "새콤", "달콤"], "reason": "쫄깃한 여름 한치와 새콤한 물회 국물에 감귤 와인의 상큼한 향이 더해져 한여름 바다 맛이 납니다.", "dummy": true},
     {"id": "godeungeohoe-citrus", "food": "고등어회", "food_group": "해산물", "drink": "감귤 와인", "motif": "sashimi", "months": [10, 11, 12], "season": "가을 · 겨울", "tags": ["기름진", "새콤"], "reason": "제주에서만 흔히 먹는 고등어회의 진한 기름기를 감귤의 산미가 가볍게 정리합니다.", "dummy": true},
     {"id": "boomal-beer", "food": "보말칼국수", "food_group": "해산물", "drink": "제주 수제 맥주", "motif": "noodle", "months": [3, 4, 5, 6, 7, 8, 9], "season": "봄 · 여름", "tags": ["구수", "깔끔", "시원"], "reason": "바다 고둥(보말)의 진한 초록 국물에 시원한 수제 맥주가 가볍게 곁들여집니다. 해안 걷기 뒤의 한 끼.", "dummy": true}
+  ],
+  "mine_notice": "나의 제주술의 색 · 술 짝은 화면을 보여 주려고 지은 예시입니다(공식 추천이 아닙니다). 사진은 분위기를 보여 주는 용도이며, 제주에서 찍은 것이 아닐 수 있습니다.",
+  "colors": [
+    {"id": "camellia", "no": "01", "name": "동백 붉은빛", "en": "Camellia Red", "hex": "#A3202C", "place": "위미 동백군락", "line": "눈 속에서도 지지 않는 꽃처럼, 속을 천천히 데우는 한 잔", "notes": ["묵직함", "구수", "긴 여운"], "drinks": ["고소리술", "오메기술"], "food": ["흑돼지 수육", "방어회"], "months": [11, 12, 1, 2, 3], "credit": {"author": "국립생태원", "license": "공공누리 제1유형"}},
+    {"id": "citrus", "no": "02", "name": "감귤 귤빛", "en": "Mandarin", "hex": "#E07A2C", "place": "서귀포 귤밭", "line": "햇볕을 머금은 귤밭처럼, 새콤달콤 환한 한 잔", "notes": ["새콤", "달콤", "산뜻"], "drinks": ["감귤 와인", "제주 수제 맥주"], "food": ["한라봉 디저트", "숙성 치즈", "귤 정과"], "months": [10, 11, 12, 1], "credit": {"author": "Kingfantastic", "license": "퍼블릭 도메인"}},
+    {"id": "canola", "no": "03", "name": "유채 노란빛", "en": "Canola Yellow", "hex": "#D9B92C", "place": "녹산로 · 산방산", "line": "봄 들판처럼 달큰하고 부드러운 한 사발", "notes": ["달콤", "구수", "부드러움"], "drinks": ["제주 막걸리", "감귤 와인"], "food": ["빙떡", "해물파전"], "months": [3, 4, 5], "credit": {"author": "Nas2", "license": "CC0"}},
+    {"id": "gosari", "no": "04", "name": "고사리 순빛", "en": "Bracken Olive", "hex": "#7E6436", "place": "한라산 들녘", "line": "비 온 뒤 꺾은 고사리처럼, 구수하고 곧은 한 잔", "notes": ["구수", "깔끔", "쌉쌀"], "drinks": ["고소리술", "제주 막걸리"], "food": ["고사리 육개장", "고사리 전"], "months": [4, 5], "credit": {"author": "Fumikas Sagisavas", "license": "CC0"}},
+    {"id": "oreum", "no": "05", "name": "오름 풀빛", "en": "Oreum Grass", "hex": "#5E8C46", "place": "새별오름 · 용눈이오름", "line": "풀 내음 나는 오름길 끝, 구수한 막걸리 한 사발", "notes": ["구수", "달콤", "편안함"], "drinks": ["제주 막걸리", "오메기술"], "food": ["메밀묵", "빙떡"], "months": [5, 6, 7, 8, 9], "credit": {"author": "제주영상문화산업진흥원", "license": "공공누리 제1유형"}},
+    {"id": "jade", "no": "06", "name": "바다 옥빛", "en": "Jade Sea", "hex": "#2F8F9A", "place": "협재 · 금능 바다", "line": "얕은 바다처럼 시원하고 맑은 거품", "notes": ["청량", "새콤", "깔끔"], "drinks": ["제주 수제 맥주", "제주 지역 소주"], "food": ["한치 물회", "자리돔 강회"], "months": [6, 7, 8, 9], "credit": {"author": "lumoplank", "license": "CC0"}},
+    {"id": "hydrangea", "no": "07", "name": "수국 보랏빛", "en": "Hydrangea Violet", "hex": "#5B57A0", "place": "종달리 수국길", "line": "초여름 수국처럼 향긋하고 여린 한 잔", "notes": ["향긋", "달콤", "여림"], "drinks": ["감귤 와인", "오메기술"], "food": ["문어숙회", "과일 화채"], "months": [6, 7], "credit": {"author": "Bea.miau", "license": "CC0"}},
+    {"id": "cherry", "no": "08", "name": "왕벚 분홍빛", "en": "Cherry Pink", "hex": "#C97895", "place": "전농로 벚꽃길", "line": "흩날리는 꽃잎처럼 달콤하고 산뜻한 한 잔", "notes": ["달콤", "산뜻", "꽃향"], "drinks": ["오메기술", "감귤 와인"], "food": ["화전", "쑥떡"], "months": [3, 4], "credit": {"author": "국가유산청", "license": "공공누리 제1유형"}}
+  ],
+  "heritage": [
+    {"drink": "오메기술", "history": "쌀이 귀한 섬에서 차조로 빚어 온 술."},
+    {"drink": "고소리술", "history": "그 오메기술을 고소리에 올려 한 번 더 내려 만든 술."}
   ]
 }

@@ -1,33 +1,19 @@
 "use client";
 
-// 07 취향 찾기 — 세 가지(도수 · 맛 · 함께할 음식)를 고르면 도감의 제주 술 가운데 잘 맞는 차례로 골라 줍니다.
+// 나의 제주술 · 취향으로 찾기 — 세 가지(도수 · 맛 · 함께할 음식)를 고르면 도감의 제주 술 가운데 잘 맞는 차례로 골라 줍니다.
 // 견주는 계산은 lib/match.ts(순수 함수), 술의 성격은 서버(drinks[].profile)에서 옵니다.
 // 결과에는 "이 술을 만나는 곳" — 빚는 양조장과 곁들이기 좋은 음식점 — 을 함께 보여 경험하기 · 즐기기로 잇습니다.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
-import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
+import { IconBadge } from "@/components/local/LocalParts";
 import { SulIcon } from "@/components/local/SulIcon";
-import { ErrorBox, Loading } from "@/components/States";
 import { regionOf } from "@/lib/jejuMap";
 import { drinkIcon } from "@/lib/localIcons";
 import { EMPTY_ANSWERS, QUESTIONS, isComplete, matchDrinks, type MatchAnswers, type MatchResult } from "@/lib/match";
 import type { LocalGuide } from "@/lib/types";
-import { useLocalGuide } from "@/hooks/useLocalGuide";
 
-export default function MatchPage() {
-  const guide = useLocalGuide();
-  return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 md:space-y-10 md:py-14">
-      <ChapterHead as="h1" mark="07" title="취향 찾기 · 나에게 맞는 제주 술" line="세 가지만 고르면 어울리는 한 잔을 찾아 드려요" />
-      {guide.loading && <Loading />}
-      {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
-      {guide.data && <Match guide={guide.data} />}
-    </div>
-  );
-}
-
-function Match({ guide }: { guide: LocalGuide }) {
+export function TasteWay({ guide }: { guide: LocalGuide }) {
   const [answers, setAnswers] = useState<MatchAnswers>(EMPTY_ANSWERS);
   const done = isComplete(answers);
   const results = done ? matchDrinks(guide.drinks, answers) : [];
@@ -47,8 +33,6 @@ function Match({ guide }: { guide: LocalGuide }) {
 
   return (
     <div className="space-y-10">
-      <LocalNotice text={guide.notice} />
-
       {/* 몇 개 골랐는지 — 금빛 띠 세 칸 */}
       <div aria-label={`세 가지 가운데 ${answered}가지를 골랐어요`} className="flex items-center gap-3">
         <ol aria-hidden="true" className="grid flex-1 grid-cols-3 gap-1.5">

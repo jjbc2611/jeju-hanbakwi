@@ -416,7 +416,12 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
                      "town": "대정읍 하모리", "lat": 33.216, "lng": 126.251, "dishes": ["방어회"], "drinks": ["고소리술", "감귤 와인"], "note": "..." } ],
   "pairing_notice": "짝 맞추기의 조합은 화면을 보여 주려고 지은 예시입니다(공식 추천이 아닙니다). ...",
   "pairings": [ { "id": "okdom-omegi", "food": "옥돔구이", "food_group": "해산물", "drink": "오메기술", "motif": "fish",
-                  "months": [10, 11, 12, 1, 2], "season": "가을 · 겨울", "tags": ["짭짤", "달콤", "새콤"], "reason": "...", "dummy": true } ]
+                  "months": [10, 11, 12, 1, 2], "season": "가을 · 겨울", "tags": ["짭짤", "달콤", "새콤"], "reason": "...", "dummy": true } ],
+  "mine_notice": "나의 제주술의 색 · 술 짝은 화면을 보여 주려고 지은 예시입니다(공식 추천이 아닙니다). ...",
+  "colors": [ { "id": "camellia", "no": "01", "name": "동백 붉은빛", "en": "Camellia Red", "hex": "#A3202C", "place": "위미 동백군락",
+                "line": "...", "notes": ["묵직함", "구수"], "drinks": ["고소리술", "오메기술"], "food": ["흑돼지 수육"],
+                "months": [11, 12, 1, 2, 3], "credit": { "author": "국립생태원", "license": "공공누리 제1유형" } } ],
+  "heritage": [ { "drink": "오메기술", "history": "쌀이 귀한 섬에서 차조로 빚어 온 술." } ]
 }
 ```
 
@@ -433,4 +438,5 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `drinks[].profile` 은 취향 찾기에 쓰는 술의 성격입니다. `strength` 1~3(가볍게 · 적당히 · 진하게), `flavors` 는 달콤 · 새콤 · 깔끔 · 구수 가운데, `foods` 는 고기 · 해산물 · 가벼운 안주 가운데에서 고릅니다. 사용자의 답과 견주는 계산은 화면이 합니다.
 - `restaurants` 는 제주 술을 곁들이기 좋은 음식점 거리 · 시장 · 마을 식당입니다. `drinks` 는 어울리는 술(`drinks` 의 `name`), `region` 은 지도의 지역 이름입니다. 위치는 대략 값입니다.
 - `breweries` 의 위치는 마을 수준의 대략 값입니다. 화면은 `notice` 를 반드시 함께 보여 줍니다.
-- `pairings` 는 짝 맞추기 화면의 제주 향토 음식 × 제주 술 한 쌍입니다. `drink` 는 `drinks` 의 `name`, `food_group` 은 해산물 · 고기 · 가벼운 안주(취향 찾기 `profile.foods` 와 같은 말), `motif` 는 화면이 그릴 음식 그림 이름(fish · soup · noodle · board · sashimi · squid · roll · rice-cake · cold-bowl · porridge · pot · pancake · grill — 모르는 이름이면 기본 그림), `tags` 는 맛 꼬리표입니다. 조합을 담은 공공데이터가 없어 지금은 예시(`dummy: true`)이고, 화면은 `pairing_notice` 를 함께 보여 줍니다. 파일(`topic_local.json`)에서만 읽습니다(DB 표 없음). 조사 내용은 [pairing/README.md](pairing/README.md).
+- `colors` 는 나의 제주술 · 색으로 찾기의 제주의 빛 여덟 가지입니다. `id` 는 사진 파일 이름(`web/public/mine/<id>.jpg`)과 같고, `drinks` 는 도감 술의 `name`(앞이 으뜸), `months` 는 그 빛이 제철인 달, `credit` 은 사진 출처입니다. `heritage` 는 전통주로 찾기의 술(`drinks` 의 `name`)마다 역사 한 줄입니다. 짝은 예시라 화면은 `mine_notice` 를 함께 보여 줍니다. 파일(`topic_local.json`)에서만 읽습니다(DB 표 없음).
+- `pairings` 는 음식으로 찾기(나의 제주술) 화면의 제주 향토 음식 × 제주 술 한 쌍입니다. `drink` 는 `drinks` 의 `name`, `food_group` 은 해산물 · 고기 · 가벼운 안주(취향 찾기 `profile.foods` 와 같은 말), `motif` 는 화면이 그릴 음식 그림 이름(fish · soup · noodle · board · sashimi · squid · roll · rice-cake · cold-bowl · porridge · pot · pancake · grill — 모르는 이름이면 기본 그림), `tags` 는 맛 꼬리표입니다. 조합을 담은 공공데이터가 없어 지금은 예시(`dummy: true`)이고, 화면은 `pairing_notice` 를 함께 보여 줍니다. 파일(`topic_local.json`)에서만 읽습니다(DB 표 없음). 조사 내용은 [pairing/README.md](pairing/README.md).

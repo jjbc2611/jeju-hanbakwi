@@ -199,3 +199,19 @@
 | `places/food/cafe_18.jpg` | 카페 | Guillaume Blum | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:BC_trip_(9533284911).jpg) |
 | `places/food/cafe_19.jpg` | 카페 | bryan... from Taipei, Taiwan | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Food_(31881044841).jpg) |
 | `places/food/cafe_20.jpg` | 카페 | Pemba.mpimaji | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Bem_Vindo_1.jpg) |
+
+## 나의 제주술 · 색으로 찾기 사진 (`web/public/mine/`)
+
+모두 Wikimedia Commons 의 CC0 · 퍼블릭 도메인 · 공공누리 제1유형 사진입니다(조사 기록 `docs/pairing/color-chapter/photos/CREDITS.md`). 화면은 사진 아래에 작가와 라이선스를 보여 줍니다(`colors[].credit`). 제주에서 찍은 것이 아닐 수 있어 분위기용으로만 쓰며, 화면에도 그렇게 적습니다.
+
+| 파일 | 작가 | 라이선스 |
+|---|---|---|
+| `mine/camellia.jpg` | 국립생태원 | 공공누리 제1유형 |
+| `mine/citrus.jpg` | Kingfantastic | 퍼블릭 도메인 |
+| `mine/canola.jpg` | Nas2 | CC0 |
+| `mine/gosari.jpg` | Fumikas Sagisavas | CC0 |
+| `mine/oreum.jpg` | 제주영상문화산업진흥원 | 공공누리 제1유형 |
+| `mine/jade.jpg` | lumoplank | CC0 |
+| `mine/hydrangea.jpg` | Bea.miau | CC0 |
+| `mine/cherry.jpg` | 국가유산청 | 공공누리 제1유형 |
+

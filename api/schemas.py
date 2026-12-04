@@ -512,6 +512,33 @@ class LocalPairing(BaseModel):
     dummy: bool = False
 
 
+class LocalColorCredit(BaseModel):
+    author: str
+    license: str
+
+
+class LocalColor(BaseModel):
+    """나의 제주술 · 색으로 찾기 — 제주의 계절과 자연의 빛 하나와 어울리는 술 · 음식. 짝은 지금 예시입니다."""
+    id: str             # 사진 파일 이름과 같음(web/public/mine/<id>.jpg)
+    no: str
+    name: str
+    en: str
+    hex: str
+    place: str
+    line: str
+    notes: list[str]
+    drinks: list[str]   # 어울리는 술(LocalDrink 의 name) — 앞이 으뜸
+    food: list[str]
+    months: list[int]   # 이 빛이 제철인 달
+    credit: LocalColorCredit
+
+
+class LocalHeritage(BaseModel):
+    """나의 제주술 · 전통주로 찾기 — 술 이름(LocalDrink 의 name)마다 역사 한 줄."""
+    drink: str
+    history: str
+
+
 class LocalGuide(BaseModel):
     month: int
     notice: str
@@ -524,3 +551,6 @@ class LocalGuide(BaseModel):
     restaurants: list[LocalRestaurant] = []
     pairing_notice: str = ""
     pairings: list[LocalPairing] = []
+    mine_notice: str = ""
+    colors: list[LocalColor] = []
+    heritage: list[LocalHeritage] = []

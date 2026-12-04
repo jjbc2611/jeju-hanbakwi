@@ -353,7 +353,27 @@ export type LocalGuide = {
   restaurants: LocalRestaurant[];
   pairing_notice?: string;
   pairings?: LocalPairing[];
+  mine_notice?: string;
+  colors?: LocalColor[];
+  heritage?: LocalHeritage[];
 };
+/** 나의 제주술 · 색으로 찾기 — 제주의 빛 하나. drinks 는 LocalDrink 의 name(앞이 으뜸), 사진은 /mine/<id>.jpg. 짝은 지금 예시. */
+export type LocalColor = {
+  id: string;
+  no: string;
+  name: string;
+  en: string;
+  hex: string;
+  place: string;
+  line: string;
+  notes: string[];
+  drinks: string[];
+  food: string[];
+  months: number[];
+  credit: { author: string; license: string };
+};
+/** 나의 제주술 · 전통주로 찾기 — 술 이름마다 역사 한 줄. */
+export type LocalHeritage = { drink: string; history: string };
 /** 짝 맞추기 — 제주 향토 음식과 어울리는 제주 술 한 쌍. drink 는 LocalDrink 의 name, motif 는 음식 그림 이름. 지금은 예시(dummy). */
 export type LocalPairing = {
   id: string;

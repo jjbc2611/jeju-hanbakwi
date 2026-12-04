@@ -1,37 +1,23 @@
 "use client";
 
-// 01 짝 맞추기 — 제주 향토 음식과 어울리는 제주 술.
+// 나의 제주술 · 음식으로 찾기 — 제주 향토 음식과 어울리는 제주 술.
 // 카드를 밑으로 늘어놓지 않고 한 상자 안에서 고릅니다: 왼쪽(좁은 화면은 위)은 술로 거르기 · 음식 분류 · 음식 그림 단추,
 // 오른쪽(좁은 화면은 아래)은 고른 짝의 설명과 "사러 가기". 사러 가기는 바깥 판매 사이트가 아니라 도감 안의 화면으로만 잇습니다.
 // 묶기 · 거르기 계산은 lib/pairing.ts(순수 함수), 짝 자료는 서버(pairings)에서 옵니다. 지금 짝은 예시라 pairing_notice 를 늘 보여 줍니다.
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Store, UtensilsCrossed, Warehouse, type LucideIcon } from "lucide-react";
-import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
-import { ErrorBox, Loading } from "@/components/States";
+import { IconBadge } from "@/components/local/LocalParts";
 import { DOGAM_PAGES } from "@/lib/brand";
 import { drinkIcon, foodIcon } from "@/lib/localIcons";
 import { FOOD_GROUPS, buyLinks, drinkCounts, groupPairings, keepPicked, sameDrinkFoods, type BuyLink } from "@/lib/pairing";
 import type { LocalGuide, LocalPairing } from "@/lib/types";
-import { useLocalGuide } from "@/hooks/useLocalGuide";
 
 const PAGE = Object.fromEntries(DOGAM_PAGES.map((p) => [p.href.split("/").pop(), p.href]));
 const LINKS = buyLinks({ table: PAGE.table, season: PAGE.season, breweries: PAGE.breweries, drinks: PAGE.drinks });
 const LINK_ICONS: Record<BuyLink["icon"], LucideIcon> = { table: UtensilsCrossed, market: Store, brewery: Warehouse, drinks: BookOpen };
 
-export default function PairingPage() {
-  const guide = useLocalGuide();
-  return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 md:space-y-10 md:py-14">
-      <ChapterHead as="h1" mark="01" title="짝 맞추기 · 제주 음식과 술" line="한 상 위에서 만나는 섬의 맛" />
-      {guide.loading && <Loading />}
-      {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
-      {guide.data && <Pairing guide={guide.data} />}
-    </div>
-  );
-}
-
-function Pairing({ guide }: { guide: LocalGuide }) {
+export function FoodWay({ guide }: { guide: LocalGuide }) {
   const pairings = guide.pairings ?? [];
   const [drink, setDrink] = useState("");
   const [group, setGroup] = useState("");
@@ -50,7 +36,6 @@ function Pairing({ guide }: { guide: LocalGuide }) {
 
   return (
     <div className="space-y-6">
-      <LocalNotice text={guide.notice} />
       {guide.pairing_notice && (
         <p role="note" className="rounded-card border border-dashed border-gold/70 bg-gold/10 px-4 py-3 text-sm text-bam">
           <span className="font-semibold text-dongbaek">예시 자료</span> · {guide.pairing_notice}
