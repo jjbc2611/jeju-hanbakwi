@@ -4,18 +4,20 @@ import pytest
 
 import main
 from auth import get_optional_user
-from services import planner
+from services import consent, planner
 from tests.conftest import ALICE, BOB
 
 BODY = {"message": "바다 보고 싶어요", "days": 1}
 
 
 @pytest.fixture
-def login_optional():
-    """login_optional(ALICE) 처럼 부르면, 로그인이 "선택"인 주소에서 그 사용자로 로그인한 것으로 칩니다."""
+def login_optional(repo):
+    """login_optional(ALICE) 처럼 부르면, 로그인이 "선택"인 주소에서 그 사용자로 로그인한 것으로 칩니다(동의도 마친 것으로)."""
 
-    def _login(user):
+    def _login(user, consented=True):
         main.app.dependency_overrides[get_optional_user] = lambda: user
+        if consented:
+            repo.set_consent(user.id, user.email, consent.VERSION)
 
     return _login
 
@@ -66,6 +68,14 @@ def test_suspended_user_gets_plan_but_nothing_is_saved(client, repo, login_optio
     response = client.post("/agent/plan", json=BODY)
     assert response.status_code == 200
     assert response.json()["itinerary"]
+    assert response.json()["saved_trip"] is None
+    assert repo.trips == []
+
+
+def test_user_without_consent_gets_plan_but_nothing_is_saved(client, repo, login_optional):
+    login_optional(ALICE, consented=False)
+    response = client.post("/agent/plan", json=BODY)
+    assert response.status_code == 200 and response.json()["itinerary"]
     assert response.json()["saved_trip"] is None
     assert repo.trips == []
 

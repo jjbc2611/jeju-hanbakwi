@@ -2,13 +2,18 @@
 
 // 이 파일이 하는 일: 구글 로그인 버튼(LoginPanel)과, 로그인이 필요한 버튼을 먼저 눌렀을 때 띄우는 안내창(LoginDialog).
 // Supabase 설정이 비어 있으면 버튼 대신 안내 문구를 보여 줍니다. 로그인 기능은 AuthProvider 에서 가져다 씁니다.
+import { useState } from "react";
 import { Info, LogIn, X } from "lucide-react";
+import { CONSENT } from "@/lib/brand";
+import { allAgreed, savePending, type ConsentId } from "@/lib/consent";
 import { useAuth } from "./AuthProvider";
+import { ConsentChecklist } from "./ConsentChecklist";
 import { btnPrimary, btnOutline } from "./ui";
 
-/** next: 로그인 뒤 돌아올 경로. 생략하면 "/my". */
+/** next: 로그인 뒤 돌아올 경로. 생략하면 "/my". 로그인(처음이면 가입) 전에 개인정보 동의를 먼저 받습니다. */
 export function LoginPanel({ next }: { next?: string }) {
   const { configured, signInWithGoogle } = useAuth();
+  const [agreed, setAgreed] = useState<ConsentId[]>([]);
 
   if (!configured) {
     return (
@@ -20,11 +25,20 @@ export function LoginPanel({ next }: { next?: string }) {
       </p>
     );
   }
+  const login = () => {
+    // 구글에 다녀오는 동안 동의를 맡겨 두고, 돌아오면 ConsentGate 가 서버에 보냅니다.
+    savePending(window.localStorage, agreed);
+    signInWithGoogle(next);
+  };
   return (
-    <button type="button" onClick={() => signInWithGoogle(next)} className={btnPrimary}>
-      <LogIn size={18} aria-hidden="true" />
-      구글로 로그인
-    </button>
+    <div className="space-y-4 text-left">
+      <p className="text-sm text-muted">{CONSENT.intro}</p>
+      <ConsentChecklist agreed={agreed} onChange={setAgreed} />
+      <button type="button" onClick={login} disabled={!allAgreed(agreed)} className={`${btnPrimary} w-full`}>
+        <LogIn size={18} aria-hidden="true" />
+        {CONSENT.login}
+      </button>
+    </div>
   );
 }
 

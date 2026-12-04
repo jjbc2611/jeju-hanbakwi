@@ -119,6 +119,14 @@ class Me(User):
     """GET /me 응답. 화면이 관리자 메뉴와 이용 정지 안내를 보여 줄지 정하는 데 씁니다."""
     is_admin: bool = False
     suspended: bool = False
+    consented: bool = False  # 지금 판의 개인정보 동의를 했는지. false 면 화면이 동의창을 띄웁니다
+    consent_version: str = ""  # 지금 동의서의 판(날짜). 동의할 때 이 값을 그대로 돌려보냅니다
+
+
+class ConsentIn(BaseModel):
+    """POST /me/consent 본문. agreed 는 화면에서 고른 항목 이름(collect · age · policy)."""
+    version: str
+    agreed: list[str]
 
 
 class FavoriteIn(BaseModel):

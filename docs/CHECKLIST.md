@@ -837,3 +837,26 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 화면 캡처 | ✅ 배포 주소를 1280 폭 · 390 폭으로 캡처, 앱은 지금 소스를 배포 서버 주소로 `flutter build web` 해 390 폭으로 캡처 |
 | 배포 주소 | ✅ `jeju-hanbakwi-sand.vercel.app/dogam` 과 여섯 장 주소가 모두 200, 페이지 오류 0건 |
 | ⏳ 확인 못 한 것 | 다른 사람 PC · 휴대폰(시크릿 창)에서 열리는지는 본인이 확인받음(김연주님) — 이 기록을 쓴 도구가 직접 본 것은 아님. 앱 캡처는 안드로이드 기기가 아니라 Flutter 웹 빌드 |
+
+## D5-1 깃허브 정리 — QR · 시작 · 종료 명령 · 스토어 안내 (2026-12-04)
+
+| 무엇 | 내용 |
+|---|---|
+| 왜 | D5-1: README 에 포트폴리오 · 영상 · 배포 주소 · QR · 다시 열 때의 튜토리얼, 로컬 실행과 간단한 시작 · 종료 명령, 스토어 배포 안내 |
+| QR | ✅ `docs/qr-vercel.png` (`https://jeju-hanbakwi-sand.vercel.app/dogam`, segno 로 만듦) — README "3. 주소" 에 넣음. ⏳ 휴대폰 카메라로 찍어 보는 것은 못 함 |
+| 시작 · 종료 | ✅ `.\stop.ps1` → 8000 · 3000 포트가 비는 것 확인 → `.\start.ps1 -NoBrowser` → 서버 `/health` · 웹 `/dogam` 응답, `/topics/local` · `/dogam/table` 200. README "다시 열었을 때" 에 명령 정리 |
+| 스토어 | ✅ `docs/store-release.md`(구글 플레이 · 앱 스토어 비용 · 조건 · 순서). `build.gradle.kts` 가 `android/key.properties` 가 있을 때만 출시용 키로 서명(없으면 디버그 키) — 키 없이 `flutter build appbundle --release` 로 `app-release.aab`(52.8MB) 만들어짐. ⏳ 실제 업로드 · iOS 빌드는 못 함(개발자 계정 · Mac 필요) |
+
+## 개인정보 처리방침 · 수집 이용 동의 절차 (2026-12-04)
+
+| 무엇 | 내용 |
+|---|---|
+| 왜 | D5-1 프롬프트3: 회원 가입(처음 구글 로그인) 때 개인정보 처리방침 · 수집 이용 동의서를 보여 주고 동의를 받는 절차 |
+| 예시 확인 | 사용자에게 예시본으로 확인받음(`docs/pairing/consent/mockup.png`): [필수] 수집 · 이용 · 만 19세 이상 · 처리방침 확인 + 모두 동의 |
+| 바꾼 것 — 서버 | `supabase/migrations/007_consent.sql`(`profiles.consent_version` · `consented_at`), `services/consent.py`(판 `VERSION` · 필수 항목 검사), `POST /me/consent`, `/me` 에 `consented` · `consent_version`, 동의 전에는 찜 · 일정 주소 403 · AI 일정 자동 저장 안 함. `docs/api.md` 고침 |
+| 바꾼 것 — 웹 | `/privacy` 처리방침 페이지, `ConsentChecklist`, 로그인 안내(`LoginPanel`)에 동의 받기 — 다 골라야 "동의하고 구글로 로그인", 구글에 다녀오는 동안 고른 동의를 맡겨 두었다가 돌아오면 서버로 보냄, 동의 없는 기존 사용자에게 `ConsentGate` 동의창(동의 안 하면 로그아웃) |
+| 바꾼 것 — 앱 | 웹과 같게: `brand.dart` 의 `ConsentText` · `PrivacyPolicy`, `consent.dart`(순수 함수), `ConsentController`, `ConsentChecklist`, `PrivacyScreen`, 내 여행 화면의 동의 · 동의창. 테마의 꺼진 `FilledButton` 이 켜진 것과 같은 색이던 것을 흐리게(웹 `disabled:opacity-50` 과 같게) |
+| 자동 검사 | ✅ 서버 `pytest` 227건(동의 7건 더함). 웹 `npm run lint` · `npx tsc --noEmit` · `npm test` 219건(동의 5건) · `npm run build`. 앱 `flutter test` 234건(동의 12건), `flutter analyze` 새 오류 · 경고 없음(info 는 모두 기존과 같은 `deprecated_member_use`) |
+| 로컬 화면 — 웹 | ✅ 공개 Supabase 값을 흉내 낸 빌드(3100)로: `/my` 처음엔 로그인 단추 꺼짐 → 하나만 고르면 꺼짐 → 모두 동의하면 켜짐, `/privacy` 표 · 6절. 로그인 세션 · `/me` 를 흉내 내 `consented: false` 면 동의창이 뜨고, 동의하면 `POST /me/consent` 에 `{version: "2026-12-04", agreed: [collect, age, policy]}` 가 가고 창이 닫힘 |
+| 로컬 화면 — 앱 | ✅ 내 여행 화면만 띄운 Flutter 웹(390 폭): 단추 흐림 → 모두 동의하면 켜짐, "보기" → 처리방침 화면 |
+| ⏳ 확인 못 한 것 | 실제 구글 로그인으로 가입하는 전 과정(로컬 Supabase 가 꺼져 있음). 앱은 지금 첫 화면이 도감이라 내 여행(로그인) 입구가 화면에 없음 — 동의 화면은 로그인 입구를 다시 열 때 그대로 쓰임. 배포 DB 에 007 을 실행하기 전에는 배포 서버의 `/me` 가 실패하므로, 007 실행 뒤에 합침 |

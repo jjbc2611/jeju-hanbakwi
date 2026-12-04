@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import main  # noqa: E402
 from auth import get_current_user  # noqa: E402
+from services import consent  # noqa: E402
 from config import settings  # noqa: E402
 from repo import get_repo  # noqa: E402
 from schemas import User  # noqa: E402
@@ -42,10 +43,15 @@ def client(repo):
 
 
 @pytest.fixture
-def login():
-    """login(ALICE) 처럼 부르면 그 사용자로 로그인한 것으로 칩니다."""
+def login(repo):
+    """login(ALICE) 처럼 부르면 그 사용자로 로그인한 것으로 칩니다.
 
-    def _login(user: User):
+    보통의 사용자처럼 개인정보 동의도 마친 것으로 칩니다. 동의 전을 보려면 login(ALICE, consented=False).
+    """
+
+    def _login(user: User, consented: bool = True):
         main.app.dependency_overrides[get_current_user] = lambda: user
+        if consented and not consent.has_consent(repo, user.id):
+            repo.set_consent(user.id, user.email, consent.VERSION)
 
     return _login

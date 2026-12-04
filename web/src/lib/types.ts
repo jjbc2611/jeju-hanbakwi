@@ -139,6 +139,8 @@ export type Me = {
   email: string | null;
   is_admin: boolean; // 관리자 메뉴를 보일지 정할 때만 씁니다(막는 일은 서버가 합니다)
   suspended: boolean; // 이용 정지된 계정이면 찜·일정 주소가 403
+  consented: boolean; // 지금 판의 개인정보 동의를 했는지. false 면 동의창(ConsentGate)을 띄움
+  consent_version: string; // 지금 동의서의 판(날짜). 동의할 때 그대로 돌려보냄
 };
 
 export type Trip = {

@@ -90,7 +90,12 @@ ThemeData buildTheme() {
       style: ButtonStyle(
         shape: const WidgetStatePropertyAll(pill),
         backgroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.pressed) ? AppColors.primaryDark : AppColors.primary,
+          // 꺼진 단추도 켜진 것처럼 보이면 누를 수 있는 줄 압니다. 웹(disabled:opacity-50)처럼 흐리게.
+          (s) => s.contains(WidgetState.disabled)
+              ? AppColors.primary.withValues(alpha: 0.5)
+              : s.contains(WidgetState.pressed)
+                  ? AppColors.primaryDark
+                  : AppColors.primary,
         ),
         foregroundColor: const WidgetStatePropertyAll(Colors.white),
         padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20, vertical: 14)),

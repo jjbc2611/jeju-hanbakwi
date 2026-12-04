@@ -133,7 +133,7 @@ def test_admin_users_list_with_counts_and_cursor(client, login, repo):
     client.post("/me/favorites", json={"spot_id": 2})
     client.post("/me/trips", json={"title": "제목", "itinerary": ITINERARY})
 
-    login(ADMIN)
+    login(ADMIN, consented=False)  # 관리자 주소는 동의와 상관없고, 동의하면 사용자 목록에 한 줄이 생기므로
     pages = walk(client, "/admin/users", size=4)
     assert [len(p["items"]) for p in pages] == [4, 2]
     newest = pages[0]["items"][0]

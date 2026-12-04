@@ -11,13 +11,14 @@
   upsert_spots(rows) → 넣은 개수
   list_favorites(user_id, before_id, size) → [(찜 번호, 관광지)] / has_favorite / add_favorite / remove_favorite
   list_trips(user_id, before_id, size) / add_trip(user_id, title, itinerary) / delete_trip(user_id, trip_id) → 지웠으면 True
-  is_suspended(user_id) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
+  is_suspended(user_id) / consent_version(user_id) / set_consent(user_id, email, version) / list_users(q, before_no, size) / set_suspended(user_id, suspended)
   list_local(name) → 도감 목록 하나(sort 차례) / upsert_local(name, rows) → 넣은 개수
 
 목록은 모두 커서 방식입니다: "마지막으로 받은 줄의 번호"를 주면 그다음 묶음을 돌려줍니다.
 """
 
 import re
+from datetime import datetime, timezone
 from functools import lru_cache
 
 from supabase import Client, create_client
@@ -188,6 +189,18 @@ class SupabaseRepo:
     def is_suspended(self, user_id: str) -> bool:
         result = self.db.table("profiles").select("suspended").eq("id", user_id).limit(1).execute()
         return bool(result.data and result.data[0]["suspended"])
+
+    def consent_version(self, user_id: str) -> str | None:
+        """그 사람이 동의한 동의서의 판. 동의한 적이 없으면 None."""
+        result = self.db.table("profiles").select("consent_version").eq("id", user_id).limit(1).execute()
+        return result.data[0]["consent_version"] if result.data else None
+
+    def set_consent(self, user_id: str, email: str | None, version: str) -> None:
+        """동의를 적습니다. 가입 트리거보다 먼저 불려도 되도록 없으면 한 줄을 만듭니다(upsert)."""
+        row = {"id": user_id, "consent_version": version, "consented_at": datetime.now(timezone.utc).isoformat()}
+        if email:
+            row["email"] = email
+        self.db.table("profiles").upsert(row, on_conflict="id").execute()
 
     def list_users(self, q=None, before_no=None, size=20):
         """최근에 가입한 순. 찜 수 · 일정 수는 admin_users 보기(view)가 한 번에 세어 줍니다."""

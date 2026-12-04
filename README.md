@@ -42,7 +42,10 @@
 | 서버 (Vercel) | <https://jeju-hanbakwi-api-ten.vercel.app/docs> |
 | 기능 소개 영상 (1분 59초, 합성 음성 해설 · 자막) | [portfolio/tamra-aragil-intro.mp4](portfolio/tamra-aragil-intro.mp4) — 파일을 누른 뒤 "View raw" 로 내려받아 봅니다 |
 | 포트폴리오 (pptx 21장 · 같은 내용 pdf) | [portfolio/tamra-aragil.pptx](portfolio/tamra-aragil.pptx) · [portfolio/tamra-aragil.pdf](portfolio/tamra-aragil.pdf) |
+| 배포 주소 QR 코드 | [docs/qr-vercel.png](docs/qr-vercel.png) — 휴대폰 카메라로 찍으면 도감 홈이 열립니다 |
 | GitHub 코드 | <https://github.com/jjbc2611/jeju-hanbakwi> (`my-jeju` 브랜치에서 작업 → `main` 에 합쳐 배포) |
+
+<img src="docs/qr-vercel.png" alt="배포된 도감 홈으로 가는 QR 코드" width="160">
 
 > `portfolio/` 폴더의 `jeju_*` 파일은 강사 샘플(「제주 한 바퀴」)의 제출물입니다.
 
@@ -59,7 +62,7 @@
 | `api/` | 서버 (FastAPI) · 데이터 넣는 도구 · 테스트 |
 | `web/` | 웹 화면 (Next.js 16, Tailwind) — 도감은 `web/src/app/dogam/` |
 | `app/` | 앱 화면 (Flutter — 안드로이드 · 웹) |
-| `supabase/migrations/` | DB 테이블 정의 (SQL, 001 ~ 006) |
+| `supabase/migrations/` | DB 테이블 정의 (SQL, 001 ~ 007) |
 | `docs/` | 문서 (아래 "문서" 표) |
 | `portfolio/` | 제출물 (포트폴리오 · 소개 영상) |
 
@@ -72,6 +75,7 @@
 - **서버**: 도감 자료를 DB 표(`local_*`, 마이그레이션 005 · 006)로 옮기고, 특산품 산지 · 쓰임 · 다루는 곳, 술 취향 정보, 음식 × 술 20쌍, 제주의 빛 8가지, 즐기기 자료를 `GET /topics/local` 하나로 내줌
 - **웹**: `/dogam` 을 따로 서는 홈페이지로(사이트 첫 화면도 도감 홈), 직접 그린 섬 풍경 · 읍면 그림 지도 · 술 그림, 01 나의 제주술 네 갈래, 06 즐기기 오프라인 · 온라인
 - **앱**: 첫 화면을 도감 홈으로, 웹의 화면을 앱으로 옮기고 그림 · 글꼴(Noto Serif KR)을 웹과 같게, Flutter 3.50 에 맞춘 안드로이드 빌드
+- **개인정보 동의**: 처음 로그인(회원 가입) 전에 [필수] 수집 · 이용 동의 · 만 19세 이상 · 처리방침 확인을 받고, 서버가 사용자별로 동의서 판을 기록(동의 전에는 찜 · 일정 저장을 막음). 처리방침은 웹 [`/privacy`](https://jeju-hanbakwi-sand.vercel.app/privacy)
 - 디자인은 바꾸기 전에 예시본을 먼저 만들어 확인받고, 화면 변경은 웹과 앱에 함께 반영
 
 ## 6. 배운 점
@@ -114,7 +118,7 @@ git switch my-jeju
 
 ### 1. DB 만들기 (처음 한 번)
 
-Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 을 **번호 순서대로**(001 → 006) 붙여 넣고 실행합니다.
+Supabase 대시보드 > SQL Editor 에 [`supabase/migrations/`](supabase/migrations) 의 SQL 을 **번호 순서대로**(001 → 007) 붙여 넣고 실행합니다.
 
 ### 2. 서버 (api)
 
@@ -163,7 +167,17 @@ Google Cloud 에서 OAuth 클라이언트를 만들어 Supabase > Authentication
 
 ## 다시 열었을 때 — 매일 켜는 순서
 
-켜는 순서는 언제나 **서버 → 웹 · 앱**입니다.
+처음 실행하기(위)를 한 번 마쳤다면, 저장소 맨 위 폴더의 PowerShell 에서 **명령 하나로 켜고 끕니다.**
+
+```powershell
+.\start.ps1            # 서버(8000) + 웹(3000)을 켜고 브라우저로 도감 홈을 엽니다
+.\start.ps1 -App       # Flutter 앱(크롬)도 함께
+.\stop.ps1             # 켠 것을 모두 끕니다 (포트를 쥔 프로그램까지)
+```
+
+> "스크립트를 실행할 수 없습니다" 가 나오면 한 번만 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` 를 실행합니다.
+
+손으로 켤 때는 언제나 **서버 → 웹 · 앱** 순서입니다.
 
 1. 터미널 1: `cd api` → `.venv\Scripts\activate` → `uvicorn main:app --reload --port 8000`
 2. 터미널 2: `cd web` → `npm run dev`
@@ -204,6 +218,7 @@ cd app; flutter analyze; flutter test
 | [구조와 설계](docs/architecture.md) | 층 나누기, 자료가 흐르는 길, 테스트 전략 |
 | [API 명세](docs/api.md) | 서버 주소와 응답 모양 (웹 · 앱이 함께 쓰는 약속) |
 | [화면 · 디자인 기준](docs/design.md) | 디자인 토큰, 화면 구성 |
+| [스토어에 앱 올리기](docs/store-release.md) | 구글 플레이 · 앱 스토어 등록 비용 · 조건 · 순서 |
 | [배포 안내](docs/deploy.md) | Supabase + Vercel 무료 등급에 올리는 순서 |
 | [운영과 수정](docs/operations.md) | "이걸 바꾸려면 어디를", 사고 대응 |
 | [체크리스트](docs/CHECKLIST.md) | 무엇을 확인했고 무엇이 남았는지 |

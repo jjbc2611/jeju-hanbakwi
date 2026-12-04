@@ -1,0 +1,5 @@
+# 이 파일을 key.properties 로 복사해 값을 채웁니다. key.properties 와 .jks 는 git 에 올리지 않습니다.
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=C:/Users/<내 이름>/upload-keystore.jks

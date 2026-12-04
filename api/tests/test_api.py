@@ -1,5 +1,6 @@
 """주소별 동작. docs/api.md 의 약속을 지키는지 확인합니다."""
 
+from services import consent
 from tests.conftest import ALICE, BOB
 
 
@@ -145,7 +146,63 @@ def test_wrong_token_is_401(client):
 
 def test_me(client, login):
     login(ALICE)
-    assert client.get("/me").json() == {"id": ALICE.id, "email": "alice@example.com", "is_admin": False, "suspended": False}
+    assert client.get("/me").json() == {
+        "id": ALICE.id, "email": "alice@example.com", "is_admin": False, "suspended": False,
+        "consented": True, "consent_version": consent.VERSION,
+    }
+
+
+# ---------------------------------------------------------------- 개인정보 동의
+
+ALL_AGREED = {"version": consent.VERSION, "agreed": ["collect", "age", "policy"]}
+
+
+def test_new_user_must_consent_before_saving(client, login):
+    login(ALICE, consented=False)
+    me = client.get("/me").json()
+    assert me["consented"] is False and me["consent_version"] == consent.VERSION
+    blocked = client.post("/me/favorites", json={"spot_id": 1})
+    assert blocked.status_code == 403 and "동의" in blocked.json()["detail"]
+    assert client.get("/me/trips").status_code == 403
+
+    given = client.post("/me/consent", json=ALL_AGREED)
+    assert given.status_code == 200 and given.json()["consented"] is True
+    assert client.post("/me/favorites", json={"spot_id": 1}).status_code == 201
+
+
+def test_consent_needs_every_required_item(client, login):
+    login(ALICE, consented=False)
+    for missing in ["collect", "age", "policy"]:
+        agreed = [name for name in ALL_AGREED["agreed"] if name != missing]
+        response = client.post("/me/consent", json={"version": consent.VERSION, "agreed": agreed})
+        assert response.status_code == 400 and missing in response.json()["detail"]
+    assert client.get("/me").json()["consented"] is False
+
+
+def test_consent_to_old_version_is_refused(client, login):
+    login(ALICE, consented=False)
+    response = client.post("/me/consent", json={**ALL_AGREED, "version": "2000-01-01"})
+    assert response.status_code == 400
+    assert client.get("/me").json()["consented"] is False
+
+
+def test_consent_needs_login(client):
+    assert client.post("/me/consent", json=ALL_AGREED).status_code == 401
+
+
+def test_consent_is_only_for_myself(client, login, repo):
+    """동의는 토큰의 주인에게만 적힙니다. 본문에 남의 ID 를 넣을 자리가 없습니다."""
+    login(BOB, consented=False)
+    login(ALICE, consented=False)
+    client.post("/me/consent", json={**ALL_AGREED, "user_id": BOB.id})
+    assert consent.has_consent(repo, ALICE.id) and not consent.has_consent(repo, BOB.id)
+
+
+def test_old_version_consent_asks_again(client, login, repo):
+    login(ALICE, consented=False)
+    repo.set_consent(ALICE.id, ALICE.email, "2000-01-01")
+    assert client.get("/me").json()["consented"] is False
+    assert client.post("/me/favorites", json={"spot_id": 1}).status_code == 403
 
 
 def test_favorites_flow(client, login):

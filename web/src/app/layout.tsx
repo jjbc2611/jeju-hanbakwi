@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
+import { ConsentGate } from "@/components/ConsentGate";
 import { SiteChrome } from "@/components/SiteChrome";
 import { BRAND } from "@/lib/brand";
 
@@ -24,6 +25,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         <AuthProvider>
           <SiteChrome>{children}</SiteChrome>
+          {/* 로그인했지만 개인정보 동의가 없으면 어느 화면에서든 동의창을 먼저 띄웁니다 */}
+          <ConsentGate />
         </AuthProvider>
       </body>
     </html>

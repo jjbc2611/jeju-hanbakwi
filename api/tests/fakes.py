@@ -160,6 +160,13 @@ class FakeRepo:
     def is_suspended(self, user_id):
         return any(p["id"] == user_id and p["suspended"] for p in self.profiles)
 
+    def consent_version(self, user_id):
+        return next((p.get("consent_version") for p in self.profiles if p["id"] == user_id), None)
+
+    def set_consent(self, user_id, email, version):
+        profile = next((p for p in self.profiles if p["id"] == user_id), None) or self.add_profile(user_id, email)
+        profile["consent_version"] = version
+
     def _admin_row(self, profile):
         return {
             **profile,

@@ -11,6 +11,7 @@ from fastapi import Depends, Header, HTTPException
 from config import settings
 from repo import get_repo
 from schemas import User
+from services import consent
 
 
 # 연결은 한 번만 만들어 계속 씁니다. (repo.py 의 Supabase 연결과 같은 생각)
@@ -63,9 +64,12 @@ def is_admin(user: User) -> bool:
 
 
 def get_active_user(user: User = Depends(get_current_user), repo=Depends(get_repo)) -> User:
-    """로그인했고 이용 정지가 아닌 사람. 찜·일정 주소에 붙입니다. 정지면 403."""
+    """로그인했고, 이용 정지가 아니고, 지금 판의 개인정보 동의를 한 사람. 찜·일정 주소에 붙입니다. 아니면 403."""
     if repo.is_suspended(user.id):
         raise HTTPException(status_code=403, detail="이용이 정지된 계정입니다. 관리자에게 문의해 주세요.")
+    # 동의 전에는 개인정보(찜 · 일정)를 저장하지 않습니다. 화면은 /me 의 consented 로 동의창을 먼저 띄웁니다.
+    if not consent.has_consent(repo, user.id):
+        raise HTTPException(status_code=403, detail="개인정보 수집 · 이용 동의가 필요합니다.")
     return user
 
 
