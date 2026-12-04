@@ -1,5 +1,5 @@
 // 홈의 "나의 제주술" — 위의 목차(네 갈래)를 누르면 아래 먹색 무대가 그 갈래의 모습으로 바뀝니다(웹의 MineStage).
-// 앱은 폭이 좁아 목차 → 무대 순으로 쌓고, 들어가는 길은 무대 아래 금빛 단추 하나입니다.
+// 앱은 폭이 좁아 목차 → 무대 순으로 쌓고, 들어가는 길은 무대 전체입니다(어디를 눌러도 그 갈래로).
 // 무대의 그림은 서버 자료(색 · 짝 · 전통주)를 그대로 보여 주고, 자료가 비면 그 갈래의 그림 자리는 비웁니다.
 
 import 'package:flutter/material.dart';
@@ -49,48 +49,62 @@ class _MineStageState extends State<MineStage> {
           ),
         ),
         const SizedBox(height: 16),
-        // 먹색 무대
-        Container(
-          key: const ValueKey('mine-stage'),
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
-          decoration: BoxDecoration(
+        // 먹색 무대 — 무대 전체가 그 갈래로 들어가는 길입니다(작은 단추만 누르게 하지 않으려고).
+        Semantics(
+          button: true,
+          label: '${w.label}(으)로 가기',
+          child: Material(
+            key: const ValueKey('mine-stage'),
             color: DogamColors.meok,
             borderRadius: BorderRadius.circular(AppRadius.card),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(w.head,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 3, color: DogamColors.goldLight)),
-                  Text(w.mark, style: serifStyle(fontSize: 22, fontWeight: FontWeight.w600, color: DogamColors.goldLight)),
-                ],
-              ),
-              Container(
-                // 웹과 함께 무대 높이를 약 23% 줄였습니다(280 → 216).
-                height: 216,
-                alignment: Alignment.center,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  child: KeyedSubtree(key: ValueKey(_way), child: _Preview(way: _way, guide: widget.guide)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => openMine(context, _way),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(w.head,
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 3, color: DogamColors.goldLight)),
+                        Text(w.mark, style: serifStyle(fontSize: 22, fontWeight: FontWeight.w600, color: DogamColors.goldLight)),
+                      ],
+                    ),
+                    Container(
+                      // 웹과 함께 무대 높이를 약 23% 줄였습니다(280 → 216).
+                      height: 216,
+                      alignment: Alignment.center,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        child: KeyedSubtree(key: ValueKey(_way), child: _Preview(way: _way, guide: widget.guide)),
+                      ),
+                    ),
+                    Divider(height: 1, color: DogamColors.hanji.withValues(alpha: 0.15)),
+                    const SizedBox(height: 16),
+                    Text(w.big, style: serifStyle(fontSize: 22, height: 1.4, color: DogamColors.hanji)),
+                    const SizedBox(height: 8),
+                    Text(w.line, style: serifStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.6, color: DogamColors.hanji.withValues(alpha: 0.65))),
+                    const SizedBox(height: 16),
+                    // 금빛 알약은 "누르면 간다"는 표시일 뿐, 누르기는 무대 전체가 받습니다
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+                      decoration: const ShapeDecoration(color: DogamColors.gold, shape: StadiumBorder()),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(w.label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_forward, size: 16, color: DogamColors.meok),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Divider(height: 1, color: DogamColors.hanji.withValues(alpha: 0.15)),
-              const SizedBox(height: 16),
-              Text(w.big, style: serifStyle(fontSize: 22, height: 1.4, color: DogamColors.hanji)),
-              const SizedBox(height: 8),
-              Text(w.line, style: serifStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.6, color: DogamColors.hanji.withValues(alpha: 0.65))),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: DogamColors.gold, foregroundColor: DogamColors.meok, shape: const StadiumBorder()),
-                onPressed: () => openMine(context, _way),
-                icon: const Icon(Icons.arrow_forward, size: 16),
-                iconAlignment: IconAlignment.end,
-                label: Text(w.label, style: const TextStyle(fontWeight: FontWeight.w700)),
-              ),
-            ],
+            ),
           ),
         ),
       ],
@@ -121,26 +135,26 @@ class _Row extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: on ? DogamColors.meok : DogamColors.hanji,
                   border: on ? null : Border.all(color: DogamColors.gold.withValues(alpha: 0.25)),
                 ),
-                child: Icon(wayIcons[way.key], size: 20, color: on ? DogamColors.goldLight : DogamColors.gold.withValues(alpha: 0.6)),
+                child: Icon(wayIcons[way.key], size: 17, color: on ? DogamColors.goldLight : DogamColors.gold.withValues(alpha: 0.6)),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(way.label, style: serifStyle(fontSize: 20, color: on ? DogamColors.meok : AppColors.muted)),
+                    Text(way.label, style: serifStyle(fontSize: 18, color: on ? DogamColors.meok : AppColors.muted)),
                     if (on) Text(way.ask, style: serifStyle(fontSize: 13, fontWeight: FontWeight.w600, color: DogamColors.gold)),
                   ],
                 ),
               ),
-              if (on) const Icon(Icons.arrow_forward, size: 18, color: DogamColors.gold),
+              if (on) const Icon(Icons.arrow_forward, size: 16, color: DogamColors.gold),
             ],
           ),
         ),

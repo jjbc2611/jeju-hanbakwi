@@ -15,6 +15,7 @@ import {
   smoothPath,
   spreadPoints,
   toPercent,
+  VIEW,
 } from "./jejuMap";
 import { ISLAND_SHAPE, JEJU_CITY_SHAPE, REGION_SHAPES } from "./jejuMapShapes";
 
@@ -43,7 +44,8 @@ describe("project", () => {
   });
 
   it("백분율 자리", () => {
-    expect(toPercent({ x: 0, y: 0 })).toEqual({ left: "0.00%", top: "0.00%" });
+    expect(toPercent({ x: VIEW.x, y: VIEW.y })).toEqual({ left: "0.00%", top: "0.00%" }); // 보이는 창의 왼쪽 위
+    expect(toPercent({ x: VIEW.x + VIEW.w, y: VIEW.y + VIEW.h })).toEqual({ left: "100.00%", top: "100.00%" });
     expect(projectPercent(126.14, 33.505).left).toBe(toPercent(project(126.14, 33.505)).left);
   });
 });

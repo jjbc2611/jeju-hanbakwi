@@ -8,6 +8,14 @@ export const MAP_WIDTH = 830;
 export const MAP_HEIGHT = 530;
 
 /**
+ * 화면에 보이는 범위(SVG viewBox). 그림 좌표(0~830, 0~530)는 그대로 두고, 보이는 창만 넓혀 섬을 가운데로 옮겼습니다.
+ * 본섬이 위쪽 테두리에 붙어 보여, 둘레에 바다를 두르고 본섬의 가운데가 창의 가운데 가까이 오게 했습니다(마라도까지 보이게).
+ * 가로 : 세로 비율은 830 : 530 과 같게 둬서 지도 상자 크기는 그대로입니다.
+ */
+export const VIEW = { x: -46, y: -45, w: 908, h: 580 };
+export const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`;
+
+/**
  * 경도 · 위도 → 그림 지도 안의 자리(왼쪽 위가 0, 0).
  * 참고 그림 위 우도 · 차귀도 · 가파도 · 마라도 · 비양도의 자리와 실제 좌표를 맞춰 얻은 비율입니다.
  * (경도 1도 = 가로 967, 위도 1도 = 세로 1075)
@@ -18,7 +26,9 @@ export function project(lng: number, lat: number): { x: number; y: number } {
 
 /** 그림 지도의 자리 → HTML 단추를 올릴 때 쓰는 백분율 자리. */
 export function toPercent({ x, y }: { x: number; y: number }): { left: string; top: string } {
-  return { left: `${((x / MAP_WIDTH) * 100).toFixed(2)}%`, top: `${((y / MAP_HEIGHT) * 100).toFixed(2)}%` };
+  const left = ((x - VIEW.x) / VIEW.w) * 100;
+  const top = ((y - VIEW.y) / VIEW.h) * 100;
+  return { left: `${left.toFixed(2)}%`, top: `${top.toFixed(2)}%` };
 }
 
 /** 경도 · 위도 → 백분율 자리. */

@@ -3,15 +3,11 @@
 // 나의 제주술 · 색으로 찾기 — 왼쪽 한지 카드에 색고리와 계절 탭, 오른쪽 먹색 카드에 고른 빛의 술 · 음식, 아래 띠에 "오늘의 나의 제주술".
 // 고리 · 계절 계산은 lib/mine.ts(순수 함수), 빛과 술의 짝은 서버(guide.colors)에서 옵니다. 짝은 지금 예시입니다.
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { ColorRing } from "@/components/local/mine/ColorRing";
 import { BuyButton } from "@/components/local/LocalParts";
-import { DOGAM_PAGES } from "@/lib/brand";
 import { SEASONS, colorIdsInSeason, colorPhoto, colorsInMonth, drinksOfColor, seasonOfMonth } from "@/lib/mine";
 import type { LocalGuide } from "@/lib/types";
-
-const FOOD_PAGE = DOGAM_PAGES.find((p) => p.href === "/dogam/table")?.href ?? "/dogam/table";
 
 export function ColorWay({ guide }: { guide: LocalGuide }) {
   const colors = guide.colors ?? [];
@@ -89,10 +85,6 @@ export function ColorWay({ guide }: { guide: LocalGuide }) {
           <p className="text-xs text-hanji/60">곁들임 · {picked.food.join(" · ")}</p>
           <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
             <BuyButton company={guide.company} name={best?.name} dark />
-            <Link href={FOOD_PAGE} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-light hover:underline">
-              곁들일 곳 찾기
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
           </div>
           <p className="text-[10px] text-hanji/45">
             사진 · {picked.credit.author} ({picked.credit.license})
