@@ -12,6 +12,10 @@ function wavePath(y: number, len: number, amp: number, width: number, shift = 0)
   return d;
 }
 
+// 아주 넓은 화면에서는 그림을 1440 크기로 가운데 두고, 양옆을 산자락 · 안개 · 바다로 이어 그려 채웁니다(svg overflow=visible).
+// 물결은 한 주기의 배수만큼 왼쪽으로 늘려, 가운데 그림의 물결 위치가 바뀌지 않게 합니다.
+const SPILL = 1200;
+
 /** 새 한 마리(먹선 두 획). */
 function birdPath(x: number, y: number, size: number): string {
   return `M${x} ${y} q${size * 0.5} ${-size * 0.45} ${size} 0 q${size * 0.5} ${-size * 0.45} ${size} 0`;
@@ -76,11 +80,11 @@ export function JejuLandscape({ className = "" }: Art) {
 
       {/* 한라산 — 완만하게 퍼진 방패 모양 화산. 꼭대기는 백록담 분화구라 평평하고 눈이 남아 있습니다 */}
       <path
-        d="M-20 320 L-20 252 C120 240 260 206 400 160 C470 137 520 112 560 100 Q580 92 600 92 L640 92 Q660 92 680 100 C720 112 780 137 850 160 C980 202 1100 232 1220 246 L1220 320 Z"
+        d="M-1220 320 L-1220 252 L-20 252 C120 240 260 206 400 160 C470 137 520 112 560 100 Q580 92 600 92 L640 92 Q660 92 680 100 C720 112 780 137 850 160 C980 202 1100 232 1220 246 L2420 246 L2420 320 Z"
         fill={`url(#${id}-halla)`}
       />
       <path
-        d="M-20 252 C120 240 260 206 400 160 C470 137 520 112 560 100 Q580 92 600 92 L640 92 Q660 92 680 100 C720 112 780 137 850 160 C980 202 1100 232 1220 246"
+        d="M-1220 252 L-20 252 C120 240 260 206 400 160 C470 137 520 112 560 100 Q580 92 600 92 L640 92 Q660 92 680 100 C720 112 780 137 850 160 C980 202 1100 232 1220 246 L2420 246"
         fill="none"
         className="stroke-gold"
         strokeOpacity="0.55"
@@ -105,7 +109,7 @@ export function JejuLandscape({ className = "" }: Art) {
       </g>
 
       {/* 산허리에 걸린 안개 */}
-      <rect x="0" y="170" width="1200" height="130" fill={`url(#${id}-mist)`} />
+      <rect x={-SPILL} y="170" width={1200 + SPILL * 2} height="130" fill={`url(#${id}-mist)`} />
 
       {/* 오름 — 섬 곳곳에 솟은 작은 화산. 둥근 등성이에 분화구가 살짝 패어 있습니다 */}
       {[
@@ -131,13 +135,13 @@ export function JejuLandscape({ className = "" }: Art) {
       </g>
 
       {/* 바다와 물결 */}
-      <rect x="0" y="292" width="1200" height="28" fill={`url(#${id}-sea)`} />
+      <rect x={-SPILL} y="292" width={1200 + SPILL * 2} height="28" fill={`url(#${id}-sea)`} />
       {[
         { y: 294, len: 22, amp: 5, o: 0.6, s: 0 },
         { y: 304, len: 28, amp: 5, o: 0.4, s: 14 },
         { y: 314, len: 34, amp: 6, o: 0.28, s: 6 },
       ].map((w) => (
-        <path key={w.y} d={wavePath(w.y, w.len, w.amp, 1200, w.s)} fill="none" className="stroke-gold" strokeOpacity={w.o} />
+        <path key={w.y} d={wavePath(w.y, w.len, w.amp, 1200 + SPILL, w.s - Math.ceil(SPILL / (w.len * 2)) * w.len * 2)} fill="none" className="stroke-gold" strokeOpacity={w.o} />
       ))}
 
       {/* 테우 — 통나무를 엮어 만든 제주의 뗏목 배. 돛 하나를 달고 바다에 떠 있습니다 */}

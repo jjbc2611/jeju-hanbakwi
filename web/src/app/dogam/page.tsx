@@ -58,12 +58,12 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
   return (
     // 넓은 화면은 대문 높이를 정해(그림 높이 + 글 자리 150px) 섬 풍경을 바닥에 깔고, 글을 그 위에 겹쳐 얹습니다.
     // 산 크기는 그대로 두고 대문만 낮아져, 첫 화면 아래 내용이 더 일찍 보입니다.
-    <section className="relative overflow-hidden bg-meok text-hanji md:h-[calc(150px+26.67vw)] md:min-h-[520px]">
+    <section className="relative overflow-hidden bg-meok text-hanji md:h-[min(calc(150px+26.67vw),534px)] md:min-h-[520px]">
       <div aria-hidden="true" className="aragil-lattice absolute inset-0 opacity-[0.07]" />
       {/* 글 쪽(왼쪽)에만 먹빛을 옅게 깔아 겹친 그림 위에서도 글씨가 또렷하게. 오른쪽(산 꼭대기 · 해)과 바다 쪽으로 갈수록 사라집니다 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[5] hidden bg-gradient-to-r from-meok/90 via-meok/70 via-28% to-transparent to-50% [mask-image:linear-gradient(180deg,#000_55%,transparent_88%)] md:block"
+        className="pointer-events-none absolute inset-y-0 left-1/2 z-[5] hidden w-full max-w-[1440px] -translate-x-1/2 bg-gradient-to-r from-meok/90 via-meok/70 via-28% to-transparent to-50% [mask-image:linear-gradient(180deg,#000_55%,transparent_88%)] md:block"
       />
       <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-12 md:grid-cols-[1fr_auto] md:items-end md:pt-14">
         <div className="space-y-7">
@@ -99,7 +99,7 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
       </div>
       {/* 섬 풍경(달 · 한라산 · 오름 · 성산일출봉 · 바다). 좁은 화면은 글 아래에 3:1 로 낮게 깔고 양 끝을 잘라 한라산이 가운데 오게 합니다.
           넓은 화면은 그림 전체(15:4)를 대문 바닥에 붙여 깔고, 글(z-10)이 하늘과 왼쪽 산자락 위에 겹쳐 놓이게 합니다 */}
-      <JejuLandscape className="pointer-events-none relative -mt-2 block aspect-[3/1] w-full md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:aspect-[15/4]" />
+      <JejuLandscape className="pointer-events-none relative -mt-2 block aspect-[3/1] w-full md:absolute md:bottom-0 md:left-1/2 md:mt-0 md:aspect-[15/4] md:max-w-[1440px] md:-translate-x-1/2" />
     </section>
   );
 }
