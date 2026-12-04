@@ -757,4 +757,5 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 바꾼 것 | 웹(bc3d431)과 같은 구성: 모델 `LocalColor` · `LocalHeritage`, 순수 계산 `dogam_mine.dart`, `MineScreen`(색 · 취향 · 음식 · 전통 탭), 홈 01 목차 + 먹색 무대(폭이 좁아 위아래로 쌓고 누르면 바뀜), 메뉴 정리(짝 맞추기 · 취향 찾기 삭제, 이름 변경). 사진 8장 `assets/mine/`, 색 `DogamColors.goldLight`. 취향 · 음식 화면은 기존 본문을 `mine_taste_way.dart` · `mine_food_way.dart` 로 옮김 |
 | 자동 검사 | ✅ `flutter test` 215건 통과. `flutter analyze` 오류 · 경고 없음(info 54건은 모두 기존과 같은 `deprecated_member_use`) |
 | ⏳ 확인 못 한 것 | 에뮬레이터 · 기기 화면(고리 터치 · 글자 넘침 · 사진 로딩)은 못 봄. 웹의 격자 무늬 · 금빛 후광은 앱에 옮기지 않음. 사진 2.3MB 가 앱 용량에 주는 영향 |
+| 배포 주소 | ✅ `my-jeju` 를 `main` 에 합침(PR #1, `2697195`) → Vercel 이 서버 · 웹을 자동으로 Production 에 올림. `jeju-hanbakwi-sand.vercel.app/dogam` 에서 메뉴 6개(나의 제주술 · 탐라아라길의 · 제주알기 …), 홈 01 목차 + 먹색 무대 · 색고리, `/dogam/mine` 네 갈래가 실제 서버 자료로 열림, 사진 `/mine/camellia.jpg` 200, `/dogam/pairing` · `/dogam/match` 404 확인. (그전에는 `my-jeju` 푸시가 Preview 로만 배포돼 Production 이 예전 화면이었음) |
 
