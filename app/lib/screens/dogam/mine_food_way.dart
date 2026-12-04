@@ -13,6 +13,7 @@ import '../../models/local_guide.dart';
 import '../../theme.dart';
 import 'dogam_nav.dart';
 import 'dogam_parts.dart';
+import 'table_places.dart';
 
 /// 음식으로 찾기의 본문. 학습용 안내와 나의 제주술 안내는 MineScreen 이 한 번만 보여 줍니다.
 List<Widget> foodWayBody(BuildContext context, PairingController c, LocalGuide g) {
@@ -41,7 +42,33 @@ List<Widget> foodWayBody(BuildContext context, PairingController c, LocalGuide g
         ),
       ),
     ),
+    // 고른 짝에서 이어지는 "곁들이는 곳"(예전 06 즐기기의 음식점). 금빛 세로줄로 위 상자와 잇습니다.
+    // 음식을 바꾸면 key 가 바뀌어 술 거르기도 그 짝의 술로 다시 시작합니다.
+    Center(child: Container(width: 2, height: 36, margin: const EdgeInsets.only(top: 10), color: DogamColors.gold.withValues(alpha: 0.6))),
+    Gutter(
+      top: 10,
+      child: Column(
+        key: foodPlacesKey,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('곁들이는 곳', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 3, color: DogamColors.gold)),
+          const SizedBox(height: 4),
+          Text('${picked.food} × ${picked.drink}, 어디서 맛볼까요?',
+              style: serifStyle(fontSize: 21, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+          const SizedBox(height: 14),
+          TablePlacesView(key: ValueKey(picked.id), guide: g, food: picked.food, initialDrink: picked.drink),
+        ],
+      ),
+    ),
   ];
+}
+
+/// "곁들이는 음식점" 링크가 같은 화면 아래의 곁들이는 곳으로 내려가려고 쓰는 표지.
+final foodPlacesKey = GlobalKey();
+
+void _toPlaces(BuildContext context) {
+  final target = foodPlacesKey.currentContext;
+  if (target != null) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
 }
 
 class _ExampleNote extends StatelessWidget {
@@ -330,14 +357,14 @@ class _Detail extends StatelessWidget {
             Wrap(spacing: 6, runSpacing: 6, children: [for (final name in others) Tag(name, bold: false)]),
           ],
           const Divider(color: DogamColors.goldLine, height: 28),
-          _LinkGroup(title: '음식 사러 가기', links: const [
-            ('곁들이는 음식점', 'table', DogamPageId.table),
-            ('시장 · 제철 재료', 'market', DogamPageId.season),
+          _LinkGroup(title: '음식 사러 가기', links: [
+            ('곁들이는 음식점', 'table', _toPlaces),
+            ('시장 · 제철 재료', 'market', (ctx) => openDogamPage(ctx, DogamPageId.season)),
           ]),
           const SizedBox(height: 12),
-          _LinkGroup(title: '술 사러 가기', links: const [
-            ('빚는 양조장', 'brewery', DogamPageId.breweries),
-            ('술 도감에서 보기', 'drinks', DogamPageId.drinks),
+          _LinkGroup(title: '술 사러 가기', links: [
+            ('빚는 양조장', 'brewery', (ctx) => openDogamPage(ctx, DogamPageId.breweries)),
+            ('술 도감에서 보기', 'drinks', (ctx) => openDogamPage(ctx, DogamPageId.drinks)),
           ]),
           const SizedBox(height: 10),
           const Text('도감 안의 음식점 · 시장 · 양조장 화면으로 이어집니다. 술은 만 19세부터 살 수 있습니다.',
@@ -348,11 +375,11 @@ class _Detail extends StatelessWidget {
   }
 }
 
-// 바깥 판매 사이트와는 잇지 않고, 도감 안의 장(즐기기 · 알기 · 경험하기 · 찾기)으로만 갑니다.
+// 바깥 판매 사이트와는 잇지 않고, 도감 안(아래 곁들이는 곳 · 알기 · 경험하기 · 찾기)으로만 갑니다.
 class _LinkGroup extends StatelessWidget {
   const _LinkGroup({required this.title, required this.links});
   final String title;
-  final List<(String, String, DogamPageId)> links;
+  final List<(String, String, void Function(BuildContext))> links;
 
   @override
   Widget build(BuildContext context) {
@@ -361,7 +388,7 @@ class _LinkGroup extends StatelessWidget {
       children: [
         _smallHead(title),
         const SizedBox(height: 6),
-        for (final (label, glyph, page) in links)
+        for (final (label, glyph, go) in links)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Material(
@@ -369,7 +396,7 @@ class _LinkGroup extends StatelessWidget {
               shape: StadiumBorder(side: BorderSide(color: DogamColors.gold.withValues(alpha: 0.4))),
               child: InkWell(
                 customBorder: const StadiumBorder(),
-                onTap: () => openDogamPage(context, page),
+                onTap: () => go(context),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
                   child: Row(

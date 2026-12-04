@@ -333,15 +333,44 @@ void main() {
       expect(find.text('성읍 양조장'), findsNothing); // 고소리술만 빚는 곳은 빠짐
     });
 
-    testWidgets('06 즐기기: 술 단추로 고르면 어울리지 않는 곳은 흐려진다', (tester) async {
+    testWidgets('06 즐기기: 오프라인(축제 · 프로모션) · 온라인, 술 단추로 고르면 맞지 않는 프로모션은 흐려진다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
       await openPage(tester, '06  즐기기');
 
-      await scrollTo(tester, find.text('모슬포항 방어 식당가'));
-      await scrollTo(tester, find.text('오메기술').first);
-      await tester.tap(find.text('오메기술').first);
+      await scrollTo(tester, find.textContaining('나머지는 예시입니다', findRichText: true));
+      await scrollTo(tester, find.text('제주 우리술 페스티벌'));
+      expect(find.text('실제 행사'), findsOneWidget);
+      await scrollTo(tester, find.text('비짓제주에서 자세히 보기'));
+      await scrollTo(tester, find.text('원도심 전통주 바 (예시)'));
+      final pill = find.widgetWithText(PillButton, '오메기술');
+      await scrollTo(tester, pill, delta: -300);
+      await tester.tap(pill);
       await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('모슬포 포구 횟집 (예시)'));
+      final faded = tester.widget<Opacity>(
+        find.ancestor(of: find.text('모슬포 포구 횟집 (예시)'), matching: find.byType(Opacity)).first,
+      );
+      expect(faded.opacity, lessThan(1));
+      await scrollTo(tester, find.text('더술닷컴'));
+      await scrollTo(tester, find.text('준비 중'));
+    });
+
+    testWidgets('01 나의 제주술 · 음식으로 찾기 아래 곁들이는 곳: 고른 음식이 있는 곳에 표시', (tester) async {
+      await openTopicsTab(tester, FakeApi());
+      await openCard(tester, 'local 샘플 기능');
+      await openPage(tester, '01  나의 제주술');
+      await tester.ensureVisible(find.text('음식으로 찾기'));
+      await tester.tap(find.text('음식으로 찾기'));
+      await tester.pumpAndSettle();
+
+      // 음식 단추 줄은 옆으로 미는 목록이라, 위아래로 움직이는 화면 목록을 따로 골라 내립니다
+      final down = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last;
+      for (final text in ['옥돔구이 × 오메기술, 어디서 맛볼까요?', '흑돼지 거리', '모슬포항 방어 식당가']) {
+        await tester.scrollUntilVisible(find.text(text), 300, scrollable: down);
+        await tester.pumpAndSettle();
+      }
+      // 처음 술은 고른 짝의 술(오메기술) — 오메기술이 없는 모슬포항은 흐림
       final faded = tester.widget<Opacity>(
         find.ancestor(of: find.text('모슬포항 방어 식당가'), matching: find.byType(Opacity)).first,
       );

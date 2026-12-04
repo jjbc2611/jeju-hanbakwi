@@ -3,6 +3,7 @@
 // 화면은 이 값을 읽어 그리기만 하고, 고르는 규칙은 여기와 순수 함수(dogam.dart · dogam_match.dart)에 둡니다.
 
 import '../dogam.dart';
+import '../dogam_enjoy.dart';
 import '../dogam_match.dart';
 import '../dogam_mine.dart';
 import '../dogam_pairing.dart';
@@ -138,18 +139,20 @@ class BreweriesController extends LocalController {
   }
 }
 
-/// 06 즐기기: 술로 거르기 · 고른 음식점.
+/// 06 즐기기: 프로모션의 술로 거르기 · 고른 곳.
 class TableController extends LocalController {
   TableController({required super.api});
 
+  // 06 즐기기 · 프로모션의 술 거르기와 고른 곳. 음식점은 나의 제주술 · 음식으로 찾기 아래(TablePlacesView)로 옮겼습니다.
   String drink = ''; // "" 이면 모든 술
   String? picked;
 
-  List<LocalRestaurant> get places => data?.restaurants ?? const [];
-  List<String> get drinkNames => drinksWithTables(data?.drinks ?? const [], places);
-  bool fits(LocalRestaurant r) => drink.isEmpty || r.drinks.contains(drink);
+  EnjoyGuide get enjoy => data?.enjoy ?? const EnjoyGuide();
+  List<EnjoyPromotion> get places => enjoy.promotions;
+  List<String> get drinkNames => promoDrinkNames(data?.drinks ?? const [], places);
+  bool fits(EnjoyPromotion p) => promoFits(p, drink);
 
-  LocalRestaurant? get pickedPlace {
+  EnjoyPromotion? get pickedPlace {
     for (final r in places) {
       if (r.id == picked) return r;
     }

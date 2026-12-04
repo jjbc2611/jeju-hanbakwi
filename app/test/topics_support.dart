@@ -263,4 +263,19 @@ Map<String, dynamic> localJson({int month = 11}) => {
     {'drink': '오메기술', 'history': '쌀이 귀한 섬에서 차조로 빚어 온 술.'},
     {'drink': '고소리술', 'history': '오메기술을 한 번 더 내려 만든 술.'},
   ],
+  'enjoy': {
+    'notice': '축제 한 곳만 실제 행사이고 나머지는 예시입니다.',
+    'festivals': [
+      {'id': 'jesulpe', 'name': '제주 우리술 페스티벌', 'when': '10월', 'place': '제주시', 'region': '제주 시내', 'lat': 33.5, 'lng': 126.5, 'summary': '우리술 축제', 'programs': ['시음'], 'source': '비짓제주', 'source_url': 'https://www.visitjeju.net/', 'status': '지난 행사', 'image': '/enjoy/festival.jpg', 'credit': {'author': 'jinho kim', 'license': 'CC0'}, 'dummy': false},
+      {'id': 'gosori-demo', 'name': '고소리술 내림 시연 (예시)', 'when': '겨울', 'place': '표선', 'region': '표선', 'lat': 33.39, 'lng': 126.8, 'summary': '시연', 'programs': [], 'source': '', 'source_url': '', 'status': '예시', 'image': '/enjoy/gosori-still.jpg', 'credit': null, 'dummy': true},
+    ],
+    'promotions': [
+      {'id': 'promo-a', 'name': '원도심 전통주 바 (예시)', 'kind': '술집', 'region': '제주 시내', 'area': '제주시', 'town': '원도심', 'lat': 33.51, 'lng': 126.52, 'offer': '석 잔 세트 10% 할인', 'period': '12월', 'drinks': ['오메기술', '고소리술'], 'image': '/enjoy/bottles.jpg', 'credit': null, 'dummy': true},
+      {'id': 'promo-b', 'name': '모슬포 포구 횟집 (예시)', 'kind': '식당', 'region': '대정', 'area': '서귀포시', 'town': '하모리', 'lat': 33.22, 'lng': 126.25, 'offer': '방어회 주문 시 한 병', 'period': '겨울', 'drinks': ['고소리술'], 'image': '/enjoy/onggi.jpg', 'credit': null, 'dummy': true},
+    ],
+    'online': [
+      {'id': 'thesool', 'name': '더술닷컴', 'kind': '전통주 안내 포털', 'url': 'https://thesool.com', 'note': '우리술 안내', 'drinks': [], 'dummy': false},
+      {'id': 'shop', 'name': '제주 술 온라인 상점 (예시)', 'kind': '온라인 상점', 'url': '', 'note': '예시', 'drinks': ['오메기술'], 'dummy': true},
+    ],
+  },
 };

@@ -435,6 +435,155 @@ class LocalHeritage {
       LocalHeritage(drink: json['drink'] as String, history: json['history'] as String? ?? '');
 }
 
+/// 06 즐기기 · 축제 · 행사. [dummy] 면 예시, 아니면 [sourceUrl] 에서 확인한 실제 행사.
+/// [image] 는 웹의 사진 주소(/enjoy/x.jpg) — 앱은 [enjoyAsset] 으로 assets/enjoy/ 의 같은 파일을 씁니다.
+class EnjoyFestival {
+  final String id;
+  final String name;
+  final String when;
+  final String place;
+  final String region;
+  final String summary;
+  final List<String> programs;
+  final String source;
+  final String sourceUrl;
+  final String status;
+  final String image;
+  final PhotoCredit? credit;
+  final bool dummy;
+
+  const EnjoyFestival({
+    required this.id,
+    required this.name,
+    this.when = '',
+    this.place = '',
+    this.region = '',
+    this.summary = '',
+    this.programs = const [],
+    this.source = '',
+    this.sourceUrl = '',
+    this.status = '',
+    this.image = '',
+    this.credit,
+    this.dummy = true,
+  });
+
+  factory EnjoyFestival.fromJson(Map<String, dynamic> json) => EnjoyFestival(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        when: json['when'] as String? ?? '',
+        place: json['place'] as String? ?? '',
+        region: json['region'] as String? ?? '',
+        summary: json['summary'] as String? ?? '',
+        programs: _strings(json['programs']),
+        source: json['source'] as String? ?? '',
+        sourceUrl: json['source_url'] as String? ?? '',
+        status: json['status'] as String? ?? '',
+        image: json['image'] as String? ?? '',
+        credit: json['credit'] == null ? null : PhotoCredit.fromJson(json['credit'] as Map<String, dynamic>),
+        dummy: json['dummy'] as bool? ?? true,
+      );
+}
+
+/// 06 즐기기 · 제주 전통주 프로모션을 하는 곳(지금은 예시). [area] 는 제주시 · 서귀포시, [region] 은 지도의 지역 이름.
+class EnjoyPromotion {
+  final String id;
+  final String name;
+  final String kind;
+  final String region;
+  final String area;
+  final String town;
+  final double lat;
+  final double lng;
+  final String offer;
+  final String period;
+  final List<String> drinks;
+  final String image;
+  final PhotoCredit? credit;
+  final bool dummy;
+
+  const EnjoyPromotion({
+    required this.id,
+    required this.name,
+    this.kind = '',
+    this.region = '',
+    this.area = '',
+    this.town = '',
+    required this.lat,
+    required this.lng,
+    this.offer = '',
+    this.period = '',
+    this.drinks = const [],
+    this.image = '',
+    this.credit,
+    this.dummy = true,
+  });
+
+  factory EnjoyPromotion.fromJson(Map<String, dynamic> json) => EnjoyPromotion(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        kind: json['kind'] as String? ?? '',
+        region: json['region'] as String? ?? '',
+        area: json['area'] as String? ?? '',
+        town: json['town'] as String? ?? '',
+        lat: (json['lat'] as num).toDouble(),
+        lng: (json['lng'] as num).toDouble(),
+        offer: json['offer'] as String? ?? '',
+        period: json['period'] as String? ?? '',
+        drinks: _strings(json['drinks']),
+        image: json['image'] as String? ?? '',
+        credit: json['credit'] == null ? null : PhotoCredit.fromJson(json['credit'] as Map<String, dynamic>),
+        dummy: json['dummy'] as bool? ?? true,
+      );
+}
+
+/// 06 즐기기 · 온라인 — 제주 술을 사거나 찾아보는 곳. [url] 이 비면 아직 잇지 않은 예시.
+class EnjoyOnline {
+  final String id;
+  final String name;
+  final String kind;
+  final String url;
+  final String note;
+  final List<String> drinks;
+  final bool dummy;
+
+  const EnjoyOnline({required this.id, required this.name, this.kind = '', this.url = '', this.note = '', this.drinks = const [], this.dummy = true});
+
+  factory EnjoyOnline.fromJson(Map<String, dynamic> json) => EnjoyOnline(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        kind: json['kind'] as String? ?? '',
+        url: json['url'] as String? ?? '',
+        note: json['note'] as String? ?? '',
+        drinks: _strings(json['drinks']),
+        dummy: json['dummy'] as bool? ?? true,
+      );
+}
+
+/// 06 즐기기 한 벌. 실제 행사 하나 말고는 예시라 화면은 [notice] 를 늘 보여 줍니다.
+class EnjoyGuide {
+  final String notice;
+  final List<EnjoyFestival> festivals;
+  final List<EnjoyPromotion> promotions;
+  final List<EnjoyOnline> online;
+
+  const EnjoyGuide({this.notice = '', this.festivals = const [], this.promotions = const [], this.online = const []});
+
+  bool get isEmpty => festivals.isEmpty && promotions.isEmpty && online.isEmpty;
+
+  factory EnjoyGuide.fromJson(Map<String, dynamic>? json) => json == null
+      ? const EnjoyGuide()
+      : EnjoyGuide(
+          notice: json['notice'] as String? ?? '',
+          festivals: _list(json['festivals'], EnjoyFestival.fromJson),
+          promotions: _list(json['promotions'], EnjoyPromotion.fromJson),
+          online: _list(json['online'], EnjoyOnline.fromJson),
+        );
+}
+
+/// 웹 사진 주소(/enjoy/x.jpg)를 앱 자산 경로(assets/enjoy/x.jpg)로.
+String enjoyAsset(String image) => 'assets${image.startsWith('/') ? image : '/$image'}';
+
 /// 제주 술 · 특산품 도감 한 벌. products 는 [month] 에 제철인 것이 앞에 옵니다.
 class LocalGuide {
   final int month;
@@ -451,6 +600,7 @@ class LocalGuide {
   final String mineNotice; // 나의 제주술의 색 · 술 짝이 예시라는 안내
   final List<LocalColor> colors;
   final List<LocalHeritage> heritage;
+  final EnjoyGuide enjoy;
 
   const LocalGuide({
     required this.month,
@@ -467,6 +617,7 @@ class LocalGuide {
     this.mineNotice = '',
     this.colors = const [],
     this.heritage = const [],
+    this.enjoy = const EnjoyGuide(),
   });
 
   factory LocalGuide.fromJson(Map<String, dynamic> json) => LocalGuide(
@@ -484,5 +635,6 @@ class LocalGuide {
         mineNotice: json['mine_notice'] as String? ?? '',
         colors: _list(json['colors'], LocalColor.fromJson),
         heritage: _list(json['heritage'], LocalHeritage.fromJson),
+        enjoy: EnjoyGuide.fromJson(json['enjoy'] as Map<String, dynamic>?),
       );
 }

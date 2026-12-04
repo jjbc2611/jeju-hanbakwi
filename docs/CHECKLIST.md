@@ -771,3 +771,13 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 로컬 화면 — 웹 | ✅ `/dogam/table` 넓은 화면 · 휴대폰 폭 캡처로 세 묶음 · 지도 표시 · 사진 출처 확인 |
 | ⏳ 확인 못 한 것 | 프로모션 · 온라인 상점 3곳 · 행사 2곳은 예시(실제 업체 확인 전). 로컬 서버(8000)가 DB 에 닿지 않아 파일 자료 서버로 확인. 배포 주소는 `main` 에 합쳐야 반영 |
 
+## 06 즐기기 · 곁들이는 곳 — 앱(Flutter) (2026-12-04)
+
+| 무엇 | 내용 |
+|---|---|
+| 바꾼 것 — 앱 | 웹(3d7944e)과 같은 구성: 모델 `EnjoyGuide` 등, 순수 계산 `dogam_enjoy.dart`(`promoDrinkNames` · `promoFits` · `promosByCity` · `placesForFood`), `TableScreen` 을 오프라인(축제 · 프로모션 지도 · 시 별 사진 카드) / 온라인(탐라아라길 구매 + 사이트 카드)으로. 음식점 본문은 `table_places.dart`(`TablePlacesView`)로 빼서 음식으로 찾기 아래 "곁들이는 곳"에 붙임. "곁들이는 음식점" 링크는 같은 화면 아래로 내려감. 사진 5장 `assets/enjoy/`. 메뉴 설명 "축제 · 프로모션 · 온라인 구매" |
+| 바꾼 것 — 웹 | 음식으로 찾기의 "곁들이는 음식점" 링크를 즐기기 대신 같은 화면 아래(`#food-places`)로, "즐기기에서 모두 보기" → "즐기기 · 축제와 프로모션" |
+| 자동 검사 | ✅ `flutter test` 220건 통과. `flutter analyze` 오류 · 경고 없음(info 는 모두 기존과 같은 `deprecated_member_use`). 웹 lint · tsc · `npm test` |
+| 로컬 화면 — 앱 | ✅ `flutter build web` 을 휴대폰 폭(375)으로 열어 메뉴 06 즐기기 → 안내 · 실제 행사 카드 · 예시 행사 · 술 단추 · 그림 지도 · 제주시 프로모션 사진 카드 확인(`docs/pairing/color-chapter/enjoy-app-*.jpg`) |
+| ⏳ 확인 못 한 것 | 안드로이드 에뮬레이터 · 기기 화면은 못 봄. 바깥 링크(비짓제주 · 더술닷컴) 여는 것은 눌러 보지 않음 |
+

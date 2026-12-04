@@ -15,7 +15,8 @@ import { FOOD_GROUPS, buyLinks, drinkCounts, groupPairings, keepPicked, sameDrin
 import type { LocalGuide, LocalPairing } from "@/lib/types";
 
 const PAGE = Object.fromEntries(DOGAM_PAGES.map((p) => [p.href.split("/").pop(), p.href]));
-const LINKS = buyLinks({ table: PAGE.table, season: PAGE.season, breweries: PAGE.breweries, drinks: PAGE.drinks });
+// 음식점은 즐기기에서 이 화면 아래("곁들이는 곳")로 옮겨 왔으므로 같은 화면의 그 자리로 잇습니다
+const LINKS = buyLinks({ table: `${PAGE.mine}?way=food#food-places`, season: PAGE.season, breweries: PAGE.breweries, drinks: PAGE.drinks });
 const LINK_ICONS: Record<BuyLink["icon"], LucideIcon> = { table: UtensilsCrossed, market: Store, brewery: Warehouse, drinks: BookOpen };
 
 export function FoodWay({ guide }: { guide: LocalGuide }) {
@@ -114,7 +115,7 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
             </h2>
           </div>
           <Link href={PAGE.table} className="inline-flex items-center gap-1 text-sm font-semibold text-meok hover:underline">
-            즐기기에서 모두 보기
+            즐기기 · 축제와 프로모션
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
