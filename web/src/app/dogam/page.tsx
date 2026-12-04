@@ -66,7 +66,7 @@ function Hero({ guide }: { guide: LocalGuide | null }) {
         className="pointer-events-none absolute inset-0 z-[5] hidden bg-gradient-to-r from-meok/90 via-meok/70 via-28% to-transparent to-50% [mask-image:linear-gradient(180deg,#000_55%,transparent_88%)] md:block"
       />
       <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 pb-4 pt-12 md:grid-cols-[1fr_auto] md:items-end md:pt-14">
-        <div className="space-y-7 md:space-y-5">
+        <div className="space-y-7">
           <p className="text-xs font-semibold tracking-[0.4em] text-gold">
             {guide ? `${guide.month}월의 제주` : "제주의 열두 달"} · {DOGAM.mark}
           </p>
