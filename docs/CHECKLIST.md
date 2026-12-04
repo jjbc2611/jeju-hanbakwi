@@ -730,4 +730,5 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 바꾼 것 | 넓은 화면도 좁은 화면과 같은 `space-y-7` 간격. 대문 높이 · 그림은 그대로 |
 | 자동 검사 | ✅ `npm run lint` · `npx tsc --noEmit` · `npm test`(203건) |
 | 로컬 화면 | ✅ `localhost:3000/dogam` 1440×900 에서 밑줄 · 소개 · 단추 자리가 예시본과 같음 |
-| ⏳ 확인 못 한 것 | 배포 주소(Production)에는 아직 올리지 않음. `npm run build` 는 이번에 돌리지 않음(한 줄 클래스 변경) |
+| 배포 확인 | ✅ 46c9b7a 를 Production 으로 올림(Vercel 빌드 통과). `jeju-hanbakwi-sand.vercel.app/dogam` 1440×900 에서 글 간격이 예시본과 같음 |
+| ⏳ 확인 못 한 것 | 로컬 `npm run build` 는 돌리지 않음(한 줄 클래스 변경 — 대신 Vercel 빌드가 통과함) |
