@@ -2,22 +2,25 @@
 
 // 나의 제주술 · 음식으로 찾기 — 제주 향토 음식과 어울리는 제주 술.
 // 카드를 밑으로 늘어놓지 않고 한 상자 안에서 고릅니다: 왼쪽(좁은 화면은 위)은 술로 거르기 · 음식 분류 · 음식 그림 단추,
-// 오른쪽(좁은 화면은 아래)은 고른 짝의 설명과 "사러 가기". 사러 가기는 바깥 판매 사이트가 아니라 도감 안의 화면으로만 잇습니다.
+// 음식은 길게 늘어놓지 않고 번호 섹션(01 해산물 · 02 고기 · 03 떡 · 가벼운 안주)으로 하나씩 보고, 섹션 안에서 향토 음식 아래에 대중 음식을 나눠 둡니다.
+// 오른쪽(좁은 화면은 아래)은 고른 짝의 설명과 "사러 가기" — 음식은 도감 안의 음식점, 술은 찾기 바로가기 카드로 잇습니다.
 // 묶기 · 거르기 계산은 lib/pairing.ts(순수 함수), 짝 자료는 서버(pairings)에서 옵니다. 지금 짝은 예시라 pairing_notice 를 늘 보여 줍니다.
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Store, UtensilsCrossed, Warehouse, type LucideIcon } from "lucide-react";
-import { IconBadge, SoolGroupLink } from "@/components/local/LocalParts";
+import { ArrowRight, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { IconBadge, SoolFindCard } from "@/components/local/LocalParts";
 import { TablePlaces } from "@/components/local/TablePlaces";
 import { DOGAM_PAGES } from "@/lib/brand";
-import { drinkIcon, foodIcon } from "@/lib/localIcons";
-import { FOOD_GROUPS, buyLinks, drinkGroupId, groupPairings, keepPickedInGroup, pairingGroups, sameDrinkFoods, type BuyLink } from "@/lib/pairing";
+import { drinkIcon, foodIcon, type IconTone } from "@/lib/localIcons";
+import { FOOD_GROUPS, buyLinks, drinkGroupId, foodSections, keepPickedInGroup, pairingGroups, sameDrinkFoods, sectionOf, splitPopular, type BuyLink } from "@/lib/pairing";
 import type { LocalGuide, LocalPairing } from "@/lib/types";
 
 const PAGE = Object.fromEntries(DOGAM_PAGES.map((p) => [p.href.split("/").pop(), p.href]));
 // 음식점은 즐기기에서 이 화면 아래("곁들이는 곳")로 옮겨 왔으므로 같은 화면의 그 자리로 잇습니다
-const LINKS = buyLinks({ table: `${PAGE.mine}?way=food#food-places`, season: PAGE.season, breweries: PAGE.breweries, drinks: PAGE.drinks });
-const LINK_ICONS: Record<BuyLink["icon"], LucideIcon> = { table: UtensilsCrossed, market: Store, brewery: Warehouse, drinks: BookOpen };
+const LINKS = buyLinks({ table: `${PAGE.mine}?way=food#food-places` });
+const LINK_ICONS: Record<BuyLink["icon"], LucideIcon> = { table: UtensilsCrossed };
+// 대중 음식 그림은 한지 위의 옅은 금빛 — 향토 음식(무리 색)과 나뉘되 화면의 금빛 선과 같은 결로 튀지 않게 둡니다
+const POPULAR_TONE: IconTone = { soft: "bg-gold/15", ink: "text-bam", solid: "bg-gold" };
 
 export function FoodWay({ guide }: { guide: LocalGuide }) {
   const pairings = guide.pairings ?? [];
@@ -33,12 +36,27 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
   const picked = pairings.find((p) => p.id === pickedId) ?? pairings[0];
   // 술로 거르기는 찾기 메뉴와 같은 갈래로(오메기술 → 제주 약주 · 청주 …). drink 에는 갈래 id 를 담습니다
   const drinks = pairingGroups(pairings, guide.drinks, guide.sool_groups);
-  const groups = groupPairings(pairings, group);
+  const sections = foodSections(pairings);
+  // 고른 섹션이 없으면 고른 짝이 든 섹션을 엽니다
+  const section = sections.find((t) => t.id === (group || sectionOf(picked))) ?? sections[0];
+  const split = splitPopular(section?.items ?? []);
   const chooseDrink = (group: string) => {
+    const next = keepPickedInGroup(pairings, pickedId, group, guide.drinks);
     setDrink(group);
-    setPickedId(keepPickedInGroup(pairings, pickedId, group, guide.drinks));
+    setPickedId(next);
+    // 술을 바꿔 고른 음식이 다른 섹션으로 옮겨 가면 그 섹션을 따라 엽니다
+    setGroup("");
     setPlaceDrink(null);
   };
+  const row = (items: LocalPairing[]) => (
+    <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:px-0">
+      {items.map((p) => (
+        <li key={p.id} className="shrink-0">
+          <FoodButton pairing={p} on={p.id === picked.id} dim={!!drink && drinkGroupId(p.drink, guide.drinks) !== drink} tone={drinkTone(guide, p.drink)} onClick={() => pickFood(p.id)} />
+        </li>
+      ))}
+    </ul>
+  );
   const pickFood = (id: string) => {
     setPickedId(id);
     setPlaceDrink(null);
@@ -66,36 +84,47 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
 
           <div className="space-y-3">
             <p className="text-xs font-semibold tracking-[0.3em] text-gold">음식 고르기</p>
-            <div role="tablist" aria-label="음식 분류" className="flex gap-4 overflow-x-auto">
-              {[{ id: "", label: "전체", n: pairings.length }, ...FOOD_GROUPS.map((g) => ({ id: g.id as string, label: g.label as string, n: pairings.filter((p) => p.food_group === g.id).length }))]
-                .filter((t) => t.n > 0)
-                .map((t) => (
+            {/* 길게 늘어놓지 않고 번호 섹션 하나씩 — 01 해산물 · 02 고기 · 03 떡 · 가벼운 안주 */}
+            <div role="tablist" aria-label="음식 섹션" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:px-0">
+              {sections.map((t) => {
+                const on = section?.id === t.id;
+                return (
                   <button
-                    key={t.id || "all"}
+                    key={t.id}
                     type="button"
                     role="tab"
-                    aria-selected={group === t.id}
+                    aria-selected={on}
                     onClick={() => setGroup(t.id)}
-                    className={`shrink-0 border-b-2 pb-1 text-sm transition-colors ${group === t.id ? "border-gold font-bold text-meok" : "border-transparent text-muted hover:text-meok"}`}
+                    className={`flex shrink-0 flex-col items-start rounded-xl border px-3 py-2 text-left transition-colors ${
+                      on ? "border-meok bg-meok text-hanji" : "border-gold/30 bg-hanji text-meok hover:border-gold"
+                    }`}
                   >
-                    {t.label} <span className="text-xs text-gold">{t.n}</span>
+                    <span className={`font-serif text-xs font-bold ${on ? "text-gold-light" : "text-gold"}`}>{t.no}</span>
+                    <span className="whitespace-nowrap text-sm font-semibold">
+                      {t.label} <span className={`text-xs font-normal ${on ? "text-hanji/60" : "text-muted"}`}>{t.items.length}</span>
+                    </span>
                   </button>
-                ))}
+                );
+              })}
             </div>
-            {groups.map((g) => (
-              <div key={g.id} className="space-y-2">
-                <p className="flex items-center gap-2 text-sm font-bold text-bam after:h-px after:flex-1 after:bg-gold/30">
-                  {g.label} <span className="text-xs font-normal text-muted">{g.items.length}</span>
-                </p>
-                <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:px-0">
-                  {g.items.map((p) => (
-                    <li key={p.id} className="shrink-0">
-                      <FoodButton pairing={p} on={p.id === picked.id} dim={!!drink && drinkGroupId(p.drink, guide.drinks) !== drink} tone={drinkTone(guide, p.drink)} onClick={() => pickFood(p.id)} />
-                    </li>
+            {section && (
+              // 섹션 안: 제주 향토 음식 한 줄, 그 아래 점선으로 나눠 대중 음식 한 줄
+              <div role="tabpanel" className="space-y-3 pt-1">
+                {[
+                  { title: "제주 향토 음식", items: split.local },
+                  { title: "대중 음식", items: split.popular },
+                ]
+                  .filter((b) => b.items.length > 0)
+                  .map((b) => (
+                    <div key={b.title} className="space-y-2">
+                      <p className="flex items-center gap-2 text-xs font-semibold text-muted after:flex-1 after:border-t after:border-dashed after:border-gold/30">
+                        {b.title} <span className="font-normal text-gold">{b.items.length}</span>
+                      </p>
+                      {row(b.items)}
+                    </div>
                   ))}
-                </ul>
               </div>
-            ))}
+            )}
           </div>
         </div>
 
@@ -150,7 +179,8 @@ function drinkTone(guide: LocalGuide, name: string): string {
 }
 
 function FoodButton({ pairing, on, dim, tone, onClick }: { pairing: LocalPairing; on: boolean; dim: boolean; tone: string; onClick: () => void }) {
-  const entry = foodIcon(pairing.motif, pairing.food_group);
+  const found = foodIcon(pairing.motif, pairing.food_group);
+  const entry = pairing.popular ? { ...found, tone: POPULAR_TONE } : found;
   return (
     <button
       type="button"
@@ -170,7 +200,8 @@ function FoodButton({ pairing, on, dim, tone, onClick }: { pairing: LocalPairing
 }
 
 function Detail({ guide, pairings, picked }: { guide: LocalGuide; pairings: LocalPairing[]; picked: LocalPairing }) {
-  const food = foodIcon(picked.motif, picked.food_group);
+  const found = foodIcon(picked.motif, picked.food_group);
+  const food = picked.popular ? { ...found, tone: POPULAR_TONE } : found;
   const drinkInfo = guide.drinks.find((d) => d.name === picked.drink);
   const drink = drinkIcon(drinkInfo?.icon ?? "");
   const others = sameDrinkFoods(pairings, picked);
@@ -193,7 +224,7 @@ function Detail({ guide, pairings, picked }: { guide: LocalGuide; pairings: Loca
         </p>
       </div>
       <p className="text-sm leading-relaxed text-ink">{picked.reason}</p>
-      <SoolGroupLink name={picked.drink} drinks={guide.drinks} groups={guide.sool_groups} />
+      {picked.source && <p className="-mt-2 text-[11px] text-muted">출처 · {picked.source}</p>}
       <ul className="flex flex-wrap gap-1.5" aria-label="맛 꼬리표">
         {picked.tags.map((t) => (
           <li key={t} className="rounded-pill bg-bada/10 px-2.5 py-0.5 text-xs text-bada">
@@ -214,16 +245,21 @@ function Detail({ guide, pairings, picked }: { guide: LocalGuide; pairings: Loca
         </div>
       )}
 
-      <div className="mt-auto grid gap-4 border-t border-gold/40 pt-4 sm:grid-cols-2">
-        <LinkGroup title="음식 사러 가기" links={LINKS.food} tone={food.tone} />
-        <LinkGroup title="술 사러 가기" links={LINKS.drink} tone={drink.tone} />
-        <p className="text-[11px] text-muted sm:col-span-2">도감 안의 음식점 · 시장 · 양조장 화면으로 이어집니다. 술은 만 19세부터 살 수 있습니다.</p>
+      <div className="mt-auto space-y-4 border-t border-gold/40 pt-4">
+        <LinkGroup title="음식 사러 가기" links={LINKS.food} tone={food.tone} note={`아래 지도에서 ${picked.food} 맛볼 곳 찾기`} />
+        <div className="space-y-2">
+          <p className="text-xs font-semibold tracking-[0.15em] text-gold">술 사러 가기</p>
+          {/* 술은 링크 목록 대신 찾기의 그 갈래 카드 — 도감의 술 종류에서 바로 고릅니다 */}
+          <SoolFindCard name={picked.drink} kicker="찾기 · 술 사러 가기" drinks={guide.drinks} groups={guide.sool_groups} />
+        </div>
+        <p className="text-[11px] text-muted">도감 안의 음식점 · 찾기 화면으로 이어집니다. 술은 만 19세부터 살 수 있습니다.</p>
       </div>
     </div>
   );
 }
 
-function LinkGroup({ title, links, tone }: { title: string; links: BuyLink[]; tone: { soft: string; ink: string } }) {
+// 술 사러 가기(찾기 카드)와 같은 크기 · 모양의 카드로 둬서 두 칸이 나란히 정돈돼 보이게 합니다. 카드 전체가 링크입니다.
+function LinkGroup({ title, links, tone, note }: { title: string; links: BuyLink[]; tone: { soft: string; ink: string }; note: string }) {
   return (
     <div className="space-y-2">
       <p className="text-xs font-semibold tracking-[0.15em] text-gold">{title}</p>
@@ -232,12 +268,27 @@ function LinkGroup({ title, links, tone }: { title: string; links: BuyLink[]; to
           const Icon = LINK_ICONS[l.icon];
           return (
             <li key={l.label}>
-              <Link href={l.href} className="flex items-center gap-2 rounded-pill border border-gold/40 bg-surface py-1.5 pl-1.5 pr-3 text-sm text-meok transition-colors hover:border-gold">
-                <span className={`flex h-7 w-7 items-center justify-center rounded-full ${tone.soft} ${tone.ink}`}>
-                  <Icon size={15} aria-hidden="true" />
+              <Link
+                href={l.href}
+                className="group flex flex-col gap-3 rounded-xl border border-gold/35 bg-surface px-3.5 py-3 text-meok transition-colors hover:border-gold hover:bg-hanji/40 sm:flex-row sm:items-center"
+              >
+                <span className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tone.soft} ${tone.ink}`}>
+                    <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-bold tracking-[0.2em] text-gold">즐기기 · 곁들이는 곳</span>
+                    <span className="block font-serif text-base font-bold leading-snug">{l.label}</span>
+                    <span className="mt-1 block truncate text-[11px] text-muted">{note}</span>
+                  </span>
                 </span>
-                <span className="flex-1">{l.label}</span>
-                <ArrowRight size={14} aria-hidden="true" className="text-gold" />
+                <span
+                  aria-hidden="true"
+                  className="inline-flex shrink-0 items-center justify-center gap-1 self-start rounded-pill bg-meok px-4 py-2 text-xs font-bold text-hanji transition-colors group-hover:bg-gold group-hover:text-meok sm:self-center"
+                >
+                  음식점 보기
+                  <ArrowRight size={14} aria-hidden="true" />
+                </span>
               </Link>
             </li>
           );

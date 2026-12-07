@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   groupOfDrink,
+  groupPreview,
+  onePerGroup,
   soolGroupHref,
   FLOWER_TONES,
   flowerSealTone,
@@ -24,7 +26,7 @@ import {
   shoppingSearch,
   toneAt,
 } from "./aragil";
-import type { LocalShop } from "./types";
+import type { LocalDrink, LocalShop } from "./types";
 
 const company = {
   lineup: [
@@ -253,5 +255,41 @@ describe("분류 표로 찾기와 잇기", () => {
     expect(groupOfDrink("고소리술", table, groups)?.id).toBe("soju");
     expect(groupOfDrink("갈래 없는 술", table, groups)).toBeUndefined();
     expect(groupOfDrink("모르는 술", table, groups)).toBeUndefined();
+  });
+});
+
+describe("찾기 바로가기 카드", () => {
+  const mk = (name: string, type: string, strength = "") => ({ name, brewery: "", strength, note: "", image: "", url: "", type });
+  const drinks = [
+    { makers: [mk("고소리술", "soju", "40도"), mk("고소리술", "soju", "29 · 40도"), mk("오메기술", "yakju")] },
+    { makers: [mk("성산포소주", "soju", "25도"), mk("메밀이슬", "soju", "40도"), mk("세우리", "soju")] },
+  ] as unknown as LocalDrink[];
+
+  it("갈래의 술 수와 앞의 세 가지 — 같은 이름은 한 번만", () => {
+    const r = groupPreview(drinks, "soju");
+    expect(r.count).toBe(5);
+    expect(r.picks).toEqual([
+      { name: "고소리술", strength: "40도" },
+      { name: "성산포소주", strength: "25도" },
+      { name: "메밀이슬", strength: "40도" },
+    ]);
+  });
+
+  it("술이 없는 갈래면 0종, 빈 목록", () => {
+    expect(groupPreview(drinks, "beer")).toEqual({ count: 0, picks: [] });
+  });
+});
+
+describe("갈래마다 한 술", () => {
+  it("같은 갈래는 앞의 술 하나만, 표에 없는 술은 빼고 n 개까지", () => {
+    const list = [
+      { name: "오메기술", sool_group: "yakju" },
+      { name: "제주 맑은 술", sool_group: "yakju" },
+      { name: "모르는 술", sool_group: "" },
+      { name: "고소리술", sool_group: "soju" },
+      { name: "감귤 술", sool_group: "fruit" },
+    ];
+    expect(onePerGroup(list).map((d) => d.name)).toEqual(["오메기술", "고소리술"]);
+    expect(onePerGroup(list, 3).map((d) => d.name)).toEqual(["오메기술", "고소리술", "감귤 술"]);
   });
 });

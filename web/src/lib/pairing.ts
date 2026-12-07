@@ -21,6 +21,24 @@ export function groupPairings(pairings: LocalPairing[], group = ""): FoodGroupVi
   return views.filter((v) => v.items.length > 0 && (!group || v.id === group));
 }
 
+/** 한 무리의 음식을 제주 향토 음식과 대중 음식(치킨 등, popular)으로 나눕니다. 차례는 그대로입니다. */
+export function splitPopular(items: LocalPairing[]): { local: LocalPairing[]; popular: LocalPairing[] } {
+  return { local: items.filter((p) => !p.popular), popular: items.filter((p) => p.popular) };
+}
+
+/** 음식 고르기의 번호 섹션 — 01 해산물 · 02 고기 · 03 떡 · 가벼운 안주. 섹션 안에서 향토 음식 아래에 대중 음식이 따로 놓입니다. */
+export type FoodSection = { id: string; no: string; label: string; items: LocalPairing[] };
+
+/** 짝을 음식 무리별 번호 섹션으로 나눕니다. 빈 섹션은 빼고 차례대로 번호를 붙입니다. */
+export function foodSections(pairings: LocalPairing[]): FoodSection[] {
+  return groupPairings(pairings).map((g, i) => ({ ...g, no: String(i + 1).padStart(2, "0") }));
+}
+
+/** 짝이 드는 섹션의 id — 음식 무리(표에 없으면 "그 밖"). */
+export function sectionOf(p: LocalPairing): string {
+  return (FOOD_GROUPS.map((g) => g.id) as string[]).includes(p.food_group) ? p.food_group : "그 밖";
+}
+
 export type DrinkCount = { name: string; label: string; icon: string; count: number };
 
 /** "술로 거르기" 단추 — 술 도감 차례대로, 짝이 하나라도 있는 술만, 짝 수와 함께. */
@@ -49,23 +67,14 @@ export function sameDrinkFoods(pairings: LocalPairing[], picked: LocalPairing): 
   return pairings.filter((p) => p.drink === picked.drink && p.id !== picked.id).map((p) => p.food);
 }
 
-export type BuyLink = { label: string; href: string; icon: "table" | "market" | "brewery" | "drinks" };
+export type BuyLink = { label: string; href: string; icon: "table" };
 
 /**
- * 오른쪽 맨 밑 "사러 가기" 링크. 바깥 판매 사이트와는 잇지 않고 도감 안의 화면으로만 잇습니다
- * (음식점 · 시장 → 즐기기 · 알기, 양조장 · 술 → 경험하기 · 찾기).
+ * 오른쪽 맨 밑 "음식 사러 가기" 링크. 바깥 판매 사이트와는 잇지 않고 도감 안의 음식점으로만 잇습니다.
+ * 술 사러 가기는 링크 목록 대신 찾기 바로가기 카드(그 술의 갈래)로 보여 줍니다.
  */
-export function buyLinks(pages: { table: string; season: string; breweries: string; drinks: string }): { food: BuyLink[]; drink: BuyLink[] } {
-  return {
-    food: [
-      { label: "곁들이는 음식점", href: pages.table, icon: "table" },
-      { label: "시장 · 제철 재료", href: pages.season, icon: "market" },
-    ],
-    drink: [
-      { label: "빚는 양조장", href: pages.breweries, icon: "brewery" },
-      { label: "술 도감에서 보기", href: pages.drinks, icon: "drinks" },
-    ],
-  };
+export function buyLinks(pages: { table: string }): { food: BuyLink[] } {
+  return { food: [{ label: "곁들이는 음식점", href: pages.table, icon: "table" }] };
 }
 
 /** 술 이름이 드는 찾기 갈래의 id(서버 분류 표 drinks[].sool_group). 모르면 빈 글. */

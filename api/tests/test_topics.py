@@ -295,18 +295,34 @@ def test_local_pairings_use_known_drinks_and_say_they_are_examples():
     data = load_data("topic_local.json")
     drink_names = {drink["name"] for drink in data["drinks"]}
     pairings = data["pairings"]
-    assert len(pairings) == 20 and len({p["id"] for p in pairings}) == 20
+    assert len(pairings) == 31 and len({p["id"] for p in pairings}) == 31
     for p in pairings:
         assert p["drink"] in drink_names, p["id"]
         assert p["food_group"] in ("해산물", "고기", "가벼운 안주"), p["id"]
         assert p["months"] and set(p["months"]) <= set(range(1, 13)), p["id"]
-        assert p["reason"] and p["tags"] and p["motif"] and p["dummy"] is True, p["id"]
+        assert p["reason"] and p["tags"] and p["motif"], p["id"]
+        # 출처가 없는 짝은 지은 예시라는 표시가 있어야 합니다
+        assert p["dummy"] is True or p.get("source"), p["id"]
     assert "예시" in data["pairing_notice"]
+
+
+def test_local_pairings_have_popular_foods_in_every_group():
+    """대중 음식은 popular 로 표시하고 무리마다 있어야 합니다. 출처(더술닷컴 상세의 어울리는 음식)를 꼭 적습니다."""
+    data = load_data("topic_local.json")
+    popular = [p for p in data["pairings"] if p.get("popular")]
+    assert {p["food"] for p in popular} >= {"닭강정", "삼겹살", "초밥"}
+    for group in ("해산물", "고기", "가벼운 안주"):
+        assert len([p for p in popular if p["food_group"] == group]) >= 3, group
+    for p in popular:
+        assert p["source"].startswith("더술닷컴"), p["id"]
+    # 향토 음식은 표시가 없어 그대로 향토 음식입니다
+    assert not data["pairings"][0].get("popular")
 
 
 def test_local_address_sends_pairings(client, monkeypatch):
     body = client.get("/topics/local").json()
-    assert len(body["pairings"]) == 20 and body["pairing_notice"]
+    assert len(body["pairings"]) == 31 and body["pairing_notice"]
+    assert body["pairings"][0]["popular"] is False and body["pairings"][-1]["popular"] is True
     assert body["pairings"][0]["food"] == "옥돔구이" and body["pairings"][0]["drink"] == "오메기술"
 
 

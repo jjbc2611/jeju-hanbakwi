@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>나의 제주술 네 갈래 — 예시본</title>
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root { --ink:#1f2430; --muted:#6b7280; --sand:#faf7f2; --hanji:#f4eee2; --meok:#1c1a17; --gold:#a8834a; --goldl:#c9a468; --line:#e7e2da;
+    --dongbaek:#a8242c; --yuchae:#d9a521; --memil:#7d7299; --bada:#1f4e6b; --primary:#f26b1d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--sand); color:var(--ink); font-family:Pretendard, "Noto Sans KR", sans-serif; word-break:keep-all; }
+  .wrap { max-width:1120px; margin:0 auto; padding:40px 32px 80px; }
+  .serif { font-family:"Noto Serif KR", serif; }
+  h1 { font-family:"Noto Serif KR", serif; font-size:26px; margin:0 0 6px; color:var(--meok); }
+  .lead { color:var(--muted); font-size:14px; margin:0 0 10px; }
+  .legend { font-size:12px; color:var(--muted); margin:0 0 34px; }
+  .legend span { outline:2px dashed var(--primary); outline-offset:2px; border-radius:6px; padding:0 4px; }
+  section { margin-bottom:56px; }
+  h2 { display:flex; align-items:baseline; gap:12px; font-family:"Noto Serif KR", serif; font-size:21px; margin:0 0 4px; color:var(--meok); }
+  h2 .no { font-family:Georgia, serif; color:var(--gold); font-size:30px; }
+  .why { color:var(--muted); font-size:13px; margin:0 0 14px; line-height:1.7; }
+  .why b { color:var(--meok); }
+  .why s { color:#a3a3a3; }
+  .new { outline:2px dashed var(--primary); outline-offset:4px; border-radius:16px; }
+  .gone { font-size:12px; color:#9a958c; margin-top:10px; }
+  .gone i { font-style:normal; text-decoration:line-through; }
+
+  /* 찾기 바로가기 카드 — 네 갈래가 함께 쓰는 부품 */
+  .find { display:flex; align-items:center; gap:16px; border-radius:18px; padding:16px 18px; background:#fff; border:1px solid rgba(168,131,74,.35); }
+  .find.dark { background:rgba(244,238,226,.06); border-color:rgba(201,164,104,.45); color:var(--hanji); }
+  .find .badge { width:48px; height:48px; flex:none; border-radius:999px; display:flex; align-items:center; justify-content:center; }
+  .find .badge svg { width:22px; height:22px; }
+  .find .body { flex:1; min-width:0; }
+  .find .kicker { font-size:11px; font-weight:700; letter-spacing:.2em; color:var(--gold); }
+  .find.dark .kicker { color:var(--goldl); }
+  .find .gname { font-family:"Noto Serif KR", serif; font-size:17px; font-weight:700; margin-top:2px; }
+  .find .gname small { font-family:Pretendard, sans-serif; font-weight:400; font-size:12px; color:var(--muted); margin-left:6px; }
+  .find.dark .gname small { color:rgba(244,238,226,.6); }
+  .find .prods { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .prod { display:inline-flex; align-items:baseline; gap:4px; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:600; background:var(--hanji); color:var(--meok); }
+  .prod i { font-style:normal; font-weight:400; font-size:11px; color:var(--muted); }
+  .find.dark .prod { background:rgba(244,238,226,.1); color:var(--hanji); }
+  .find.dark .prod i { color:rgba(244,238,226,.6); }
+  .go { flex:none; display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:10px 18px; font-size:14px; font-weight:700; background:var(--meok); color:var(--hanji); text-decoration:none; }
+  .find.dark .go { background:var(--gold); color:var(--meok); }
+  .go svg { width:16px; height:16px; }
+
+  .panel { border-radius:20px; padding:26px 28px; }
+  .panel.dark { background:var(--meok); color:var(--hanji); }
+  .panel.light { background:var(--hanji); border:1px solid rgba(168,131,74,.3); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .tagg { border-radius:999px; background:rgba(168,131,74,.2); color:var(--goldl); padding:3px 10px; font-size:12px; font-weight:600; }
+  .muted { color:var(--muted); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+
+  /* 음식 단추 */
+  .foods { display:grid; grid-template-columns:repeat(7, 1fr); gap:10px; }
+  .food { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px; text-align:center; }
+  .food .ic { width:46px; height:46px; border-radius:999px; display:flex; align-items:center; justify-content:center; background:#e6edf1; color:var(--bada); }
+  .food .ic svg { width:20px; height:20px; }
+  .food.pop .ic { background:#fdeee3; color:var(--primary); }
+  .sub { display:flex; align-items:center; gap:10px; margin:18px 0 10px; font-size:12px; font-weight:700; letter-spacing:.15em; color:var(--gold); }
+  .sub::after { content:""; flex:1; height:1px; background:rgba(168,131,74,.3); }
+  .linkrow { display:flex; align-items:center; gap:10px; border:1px solid rgba(168,131,74,.3); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600; background:#fff; }
+  .linkrow svg { width:16px; height:16px; color:var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>01 나의 제주술 — 네 갈래 예시본 (웹)</h1>
+  <p class="lead">네 갈래 모두 결과 끝에 같은 <b>"찾기 바로가기 카드"</b>를 둡니다 — 갈래 그림 · 이름 · 몇 종 · 실제 술 3가지 · 큰 단추. 어디서 추천받든 같은 모양으로 04 찾기에 닿습니다.</p>
+  <p class="legend"><span>점선</span> = 새로 생기거나 바뀌는 부분 · 줄 그은 글 = 없애는 것</p>
+
+  <!-- I 색으로 찾기 -->
+  <section>
+    <h2><span class="no">I</span>색으로 찾기</h2>
+    <p class="why">구매처 단추를 없애고, 색에 어울리는 술을 <b>두 갈래</b>로 추천합니다(색마다 서로 다른 술 두 가지가 이미 있음). 각 갈래가 찾기 바로가기 카드입니다.</p>
+    <div class="panel dark">
+      <div class="serif" style="font-size:28px;font-weight:700">동백 붉은빛</div>
+      <div style="color:rgba(244,238,226,.8);margin:6px 0 10px" class="serif">겨울 섬을 붉게 물들이는 동백처럼, 깊고 따뜻한 한 잔.</div>
+      <div class="chips"><span class="tagg">#진한</span><span class="tagg">#따뜻한</span></div>
+      <div style="margin-top:18px;font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--goldl)">이 색에 어울리는 술</div>
+      <div class="new" style="margin-top:10px;display:grid;gap:10px" id="colorCards"></div>
+      <div class="gone">없앰 · <i>구매처 단추</i> · <i>"함께 · 오메기술" 이름만 적던 줄</i></div>
+    </div>
+  </section>
+
+  <!-- II 취향으로 찾기 -->
+  <section>
+    <h2><span class="no">II</span>취향으로 찾기</h2>
+    <p class="why">결과에서 <s>빚는 양조장</s> · <s>곁들이기 좋은 곳</s> 상자를 없애고, 그 자리에 <b>눈에 띄는 찾기 바로가기</b>를 크게 둡니다.</p>
+    <div class="panel dark">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--gold)">나에게 가장 잘 맞는 술</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <div>
+          <div class="serif" style="font-size:32px;font-weight:700">오메기술</div>
+          <div style="color:rgba(244,238,226,.7);font-size:13px">맑은 술(약주) · 13~16도</div>
+          <div class="serif" style="margin-top:10px">✓ 달콤한 맛 · ✓ 적당히 마시기 좋은 도수</div>
+        </div>
+        <div style="width:96px;height:96px;border-radius:999px;border:6px solid var(--gold);display:flex;align-items:center;justify-content:center" class="serif"><b style="font-size:26px;color:var(--gold)">100</b></div>
+      </div>
+      <div class="new" style="margin-top:20px" id="tasteCard"></div>
+    </div>
+    <div class="gone">없앰 · <i>빚는 양조장 상자</i> · <i>곁들이기 좋은 곳 상자</i> — "이 술도 어울려요" 두 가지와 다시 고르기는 그대로</div>
+  </section>
+
+  <!-- III 음식으로 찾기 -->
+  <section>
+    <h2><span class="no">III</span>음식으로 찾기</h2>
+    <p class="why">음식 분류(해산물 · 고기 · 떡 · 가벼운 안주)마다 향토 음식 아래에 <b>대중 음식</b>(치킨 · 삼겹살 · 피자 …)을 따로 나눠 넣습니다(예시 짝). 결과의 <s>시장 · 제철 재료</s> 바로가기는 빼고, "술 사러 가기"는 <b>찾기의 그 술 갈래</b>로 이어 보여 줍니다.</p>
+    <div class="panel light">
+      <div class="sub" style="margin-top:0">고기 · 제주 향토 음식</div>
+      <div class="foods" id="localFoods"></div>
+      <div class="new" style="padding:2px 0 6px">
+        <div class="sub">고기 · 대중 음식</div>
+        <div class="foods" id="popFoods"></div>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:10px">해산물: 모둠회 · 조개구이 · 오징어튀김 / 떡 · 가벼운 안주: 피자 · 떡볶이 · 김치전 도 같은 방식</div>
+    </div>
+    <div class="panel light" style="margin-top:14px">
+      <div class="serif" style="font-size:22px;font-weight:700;text-align:center">치킨 <span style="color:var(--gold);font-weight:400">×</span> 제주 수제 맥주</div>
+      <p style="font-size:14px;line-height:1.7;margin:10px 0">바삭한 튀김의 기름기를 시원한 탄산과 감귤 향이 씻어 줍니다.</p>
+      <div class="two">
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">음식 사러 가기</div>
+          <div class="linkrow"><i data-lucide="utensils-crossed"></i>곁들이는 음식점 <span style="margin-left:auto">→</span></div>
+          <div class="gone"><i>시장 · 제철 재료</i></div>
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px">술 사러 가기</div>
+          <div class="new" id="foodCard"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IV 전통주로 찾기 -->
+  <section>
+    <h2><span class="no">IV</span>전통주로 찾기</h2>
+    <p class="why"><s>빚는 양조장 찾아가기</s> 단추와 <s>구매 아이콘</s>을 없애고, 카드 아래를 <b>찾기 바로가기 카드</b>로 채워 도감으로 가는 길을 강조합니다.</p>
+    <div class="panel dark" style="max-width:560px">
+      <span class="tagg">🏅 제주특별자치도 무형문화재</span>
+      <div class="serif" style="font-size:30px;font-weight:700;margin-top:12px">고소리술</div>
+      <div style="color:rgba(244,238,226,.6);font-size:13px">증류식 소주</div>
+      <p class="serif" style="color:rgba(244,238,226,.85);line-height:1.7">오메기술을 고소리(소줏고리의 제주 말)에 넣고 불을 때 한 방울씩 받아 낸 술입니다.</p>
+      <div style="background:rgba(244,238,226,.08);border-radius:12px;padding:10px 14px;font-size:13px"><b style="color:var(--gold);font-size:11px;letter-spacing:.2em;margin-right:8px">역사 한 줄</b>그 오메기술을 고소리에 올려 한 번 더 내려 만든 술.</div>
+      <div class="new" style="margin-top:18px" id="heritageCard"></div>
+      <div class="gone">없앰 · <i>빚는 양조장 찾아가기</i> · <i>구매 아이콘</i></div>
+    </div>
+  </section>
+</div>
+<script>
+  const G = {
+    yakju: ["제주 약주 · 청주","glass-water","bada",6,[["오메기술","13 · 15도"],["오메기 맑은술","16도"],["니모메","11도"]]],
+    soju: ["제주 소주","flame","dongbaek",13,[["고소리술","40도"],["성산포소주","25도"],["메밀이슬","40도"]]],
+    fruit: ["제주 과실주 / 와인","citrus","primary",18,[["만다린약주","12도"],["1950 씨유앳더탑","12도"],["혼디주","12도"]]],
+    makgeolli: ["제주 막걸리","soup","memil",9,[["우도땅콩생막걸리",""],["만덕7 제주생막걸리","7도"],["섭씨5도",""]]],
+    beer: ["제주 맥주","beer","yuchae",2,[["제주 위트 에일","5.3도"],["페일 에일",""]]],
+  };
+  const soft = c => `color-mix(in srgb, var(--${c}) 16%, white)`;
+  const card = (id, dark, kicker) => { const [n, ic, c, k, ps] = G[id];
+    return `<div class="find ${dark ? "dark" : ""}">
+      <span class="badge" style="background:${soft(c)};color:var(--${c})"><i data-lucide="${ic}"></i></span>
+      <div class="body"><div class="kicker">${kicker}</div><div class="gname">${n}<small>${k}종</small></div>
+        <div class="prods">${ps.map(([p, s]) => `<span class="prod">${p}${s ? ` <i>${s}</i>` : ""}</span>`).join("")}</div></div>
+      <a class="go" href="#">찾기에서 보기 <i data-lucide="arrow-right"></i></a></div>`; };
+  document.getElementById("colorCards").innerHTML = card("soju", true, "고소리술과 같은 갈래") + card("yakju", true, "오메기술과 같은 갈래");
+  document.getElementById("tasteCard").innerHTML = card("yakju", true, "찾기에서 이 술 고르기");
+  document.getElementById("foodCard").innerHTML = card("beer", false, "찾기 · 술 사러 가기");
+  document.getElementById("heritageCard").innerHTML = card("soju", true, "도감에서 이 술 만나기");
+  const food = (n, ic, pop) => `<div class="food ${pop ? "pop" : ""}"><span class="ic"><i data-lucide="${ic}"></i></span>${n}</div>`;
+  document.getElementById("localFoods").innerHTML = [["돔베고기","layout-panel-top"],["흑돼지 구이","flame-kindling"],["몸국","soup"],["접짝뼈국","soup"],["꿩메밀칼국수","utensils"],["고기국수","utensils"],["고사리육개장","soup"]].map(([n,i]) => food(n,i)).join("");
+  document.getElementById("popFoods").innerHTML = [["치킨","drumstick"],["삼겹살","flame-kindling"],["족발","layout-panel-top"]].map(([n,i]) => food(n,i,true)).join("");
+  lucide.createIcons();
+</script>
+</body>
+</html>

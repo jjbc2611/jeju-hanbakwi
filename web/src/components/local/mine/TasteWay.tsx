@@ -3,13 +3,11 @@
 // 나의 제주술 · 취향으로 찾기 — 세 가지(도수 · 맛 · 함께할 음식)를 고르면 도감의 제주 술 가운데 잘 맞는 차례로 골라 줍니다.
 // 물음마다 "선택 안 함"을 고를 수 있고, 그 물음은 따지지 않습니다.
 // 견주는 계산은 lib/match.ts(순수 함수), 술의 성격은 서버(drinks[].profile)에서 옵니다.
-// 결과에는 "이 술을 만나는 곳" — 빚는 양조장과 곁들이기 좋은 음식점 — 을 함께 보여 경험하기 · 즐기기로 잇습니다.
+// 결과 끝에는 찾기 바로가기 카드를 크게 둬서, 맞는 술의 갈래를 찾기에서 바로 이어 보게 합니다.
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, Check, RotateCcw } from "lucide-react";
-import { IconBadge, SoolGroupLink } from "@/components/local/LocalParts";
+import { Check, RotateCcw } from "lucide-react";
+import { IconBadge, SoolFindCard } from "@/components/local/LocalParts";
 import { SulIcon } from "@/components/local/SulIcon";
-import { regionOf } from "@/lib/jejuMap";
 import { drinkIcon } from "@/lib/localIcons";
 import { EMPTY_ANSWERS, QUESTIONS, SKIP, hasCriteria, isComplete, matchDrinks, type MatchAnswers, type MatchResult } from "@/lib/match";
 import type { LocalGuide } from "@/lib/types";
@@ -101,8 +99,6 @@ function Result({ guide, results, scored, onReset }: { guide: LocalGuide; result
   const [best, ...rest] = results;
   const d = best.drink;
   const entry = drinkIcon(d.icon);
-  const breweries = guide.breweries.filter((b) => b.drinks.includes(d.name));
-  const tables = guide.restaurants.filter((r) => r.drinks.includes(d.name));
 
   return (
     <div className="space-y-6">
@@ -131,7 +127,6 @@ function Result({ guide, results, scored, onReset }: { guide: LocalGuide; result
             <p className="max-w-xl font-serif leading-relaxed text-hanji/80">
               {d.taste}. {d.story}
             </p>
-            <SoolGroupLink name={d.name} drinks={guide.drinks} groups={guide.sool_groups} dark />
             <p className="flex flex-wrap gap-1.5">
               <span className="text-xs text-hanji/60">곁들일 음식</span>
               {d.pairing.map((food) => (
@@ -148,26 +143,10 @@ function Result({ guide, results, scored, onReset }: { guide: LocalGuide; result
             <p className="max-w-[12rem] text-center text-sm text-hanji/70 [word-break:keep-all]">고른 조건이 없어 도감의 첫 술부터 보여 드려요</p>
           )}
         </div>
+        <div className="relative mt-8">
+          <SoolFindCard name={d.name} kicker="찾기에서 이 술 고르기" drinks={guide.drinks} groups={guide.sool_groups} dark />
+        </div>
       </article>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <MeetBox title="빚는 양조장" href="/dogam/breweries" link="경험하기에서 찾아가기" empty="이 술을 빚는 양조장을 아직 소개하지 않았어요.">
-          {breweries.map((b) => (
-            <li key={b.id} className="flex items-center justify-between gap-2">
-              <span className="font-serif font-bold text-meok">{b.name}</span>
-              <span className="rounded-pill bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold">{regionOf(b.town, b.area)}</span>
-            </li>
-          ))}
-        </MeetBox>
-        <MeetBox title="곁들이기 좋은 곳" href="/dogam/table" link="즐기기에서 더 보기" empty="이 술과 어울리는 곳을 고르고 있어요.">
-          {tables.map((r) => (
-            <li key={r.id} className="flex items-center justify-between gap-2">
-              <span className="font-serif font-bold text-meok">{r.name}</span>
-              <span className="rounded-pill bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold">{r.region}</span>
-            </li>
-          ))}
-        </MeetBox>
-      </div>
 
       {rest.length > 0 && (
         <div className="space-y-3">
@@ -233,18 +212,5 @@ function PercentRing({ percent }: { percent: number }) {
         <span className="text-xs text-hanji/70">% 맞춤</span>
       </span>
     </div>
-  );
-}
-
-function MeetBox({ title, href, link, empty, children }: { title: string; href: string; link: string; empty: string; children: React.ReactNode[] }) {
-  return (
-    <section className="flex flex-col gap-4 rounded-card border border-gold/30 bg-hanji p-5">
-      <h3 className="text-xs font-semibold tracking-[0.3em] text-gold">{title}</h3>
-      {children.length > 0 ? <ul className="space-y-2.5">{children}</ul> : <p className="text-sm text-muted">{empty}</p>}
-      <Link href={href} className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-meok hover:underline">
-        {link}
-        <ArrowRight size={14} aria-hidden="true" />
-      </Link>
-    </section>
   );
 }

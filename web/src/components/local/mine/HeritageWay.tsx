@@ -2,15 +2,12 @@
 
 // 나의 제주술 · 전통주로 찾기 — 제주 향토 전통주(오메기술 · 고소리술)의 이야기와 맛. 술 이름마다 "역사 한 줄"을 붙입니다.
 // 술 설명은 술 도감(guide.drinks) 그대로, 역사 한 줄은 서버(guide.heritage)에서 옵니다. 무형문화재 표시는 도감 글에 적힌 술에만 붙입니다.
-import Link from "next/link";
-import { Award, ArrowRight, ScrollText } from "lucide-react";
-import { BuyButton, SoolGroupLink } from "@/components/local/LocalParts";
-import { DOGAM_PAGES } from "@/lib/brand";
+import { Award, ScrollText } from "lucide-react";
+import { SoolFindCard } from "@/components/local/LocalParts";
 import { drinkIcon } from "@/lib/localIcons";
 import { heritageDrinks } from "@/lib/mine";
 import type { LocalGuide } from "@/lib/types";
 
-const BREWERIES = DOGAM_PAGES.find((p) => p.href === "/dogam/breweries")?.href ?? "/dogam/breweries";
 
 export function HeritageWay({ guide }: { guide: LocalGuide }) {
   const items = heritageDrinks(guide.heritage ?? [], guide.drinks);
@@ -60,16 +57,9 @@ export function HeritageWay({ guide }: { guide: LocalGuide }) {
                   </div>
                 ))}
               </dl>
-              <SoolGroupLink name={drink.name} drinks={guide.drinks} groups={guide.sool_groups} dark={dark} />
-              <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  href={BREWERIES}
-                  className={`inline-flex items-center gap-2 rounded-pill px-5 py-2.5 text-sm font-semibold transition-colors ${dark ? "bg-gold text-meok hover:bg-hanji" : "bg-meok text-hanji hover:bg-gold hover:text-meok"}`}
-                >
-                  빚는 양조장 찾아가기
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-                <BuyButton company={guide.company} name={drink.name} compact dark={dark} />
+              {/* 구매 · 양조장 단추 대신 도감(찾기)으로 잇는 카드 하나를 크게 둡니다 */}
+              <div className="mt-auto pt-2">
+                <SoolFindCard name={drink.name} kicker="도감에서 이 술 만나기" drinks={guide.drinks} groups={guide.sool_groups} dark={dark} />
               </div>
             </li>
           );
