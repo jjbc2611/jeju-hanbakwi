@@ -272,7 +272,11 @@ export type LocalDrink = {
   taste: string;
   pairing: string[];
   profile: DrinkProfile;
+  /** 이 분류로 제주에서 빚는 술. strength 는 확인한 도수만(모르면 ""). */
+  makers: DrinkMaker[];
 };
+/** 제주에서 빚는 술 하나(찾기의 술 카드). brewery 는 Brewery 의 name. image · url 은 없으면 "". */
+export type DrinkMaker = { name: string; brewery: string; strength: string; note: string; image: string; url: string };
 /** 취향 찾기에 쓰는 술의 성격. strength 1 가볍게 · 2 적당히 · 3 진하게. */
 export type DrinkProfile = { strength: number; flavors: string[]; foods: string[] };
 /** 특산품으로 만드는 음식 · 제품, 그리고 그 특산품을 다루는 곳(시장 · 음식점 거리 · 축제 …). */
@@ -328,6 +332,12 @@ export type Brewery = {
   drinks: string[];
   icon: string;
   note: string;
+  /** 공개 자료로 모은 방문 정보. 모르는 칸은 ""(또는 빈 목록) — 화면은 빈 칸을 숨깁니다. */
+  address: string;
+  phone: string;
+  url: string;
+  products: string[];
+  visit: string;
 };
 /** 주제를 낸 양조장 소개. 과제 소개 영상에 나온 것만 담습니다(도수 · 원료는 없음). shop_url 은 확인 전이면 "". */
 export type LocalCompany = {

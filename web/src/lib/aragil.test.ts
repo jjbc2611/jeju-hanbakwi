@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   FLOWER_TONES,
+  flowerSealTone,
   PAIRING_TONES,
   bloomFirst,
   buyLink,
   drinkKinds,
   filterDrinks,
+  kindLabel,
+  photoCredit,
+  soolCards,
+  soolLink,
   historyMark,
   isCurrent,
   isDogamPath,
@@ -154,5 +159,47 @@ describe("historyMark", () => {
   it("연도가 없거나 줄 가운데에 있으면 지금", () => {
     expect(historyMark("전통주와 함께 제주의 농산물을 알립니다.")).toBe("지금");
     expect(historyMark("오래전 2017년에")).toBe("지금");
+  });
+});
+
+describe("술 카드", () => {
+  const maker = (name: string, brewery: string, url = "") => ({ name, brewery, strength: "", note: "소개", image: "", url });
+  const base = { icon: "", strength: "", story: "", taste: "", pairing: [], profile: { strength: 1, flavors: [], foods: [] } };
+  const drinks = [
+    { ...base, id: "a", name: "오메기술", kind: "약주", makers: [maker("오메기술", "제주샘주"), maker("니모메", "제주샘주")] },
+    { ...base, id: "b", name: "제주 막걸리", kind: "탁주", makers: [maker("섭씨5도", "멜")] },
+    { ...base, id: "c", name: "제주 지역 소주", kind: "소주", makers: [] },
+  ];
+  it("분류를 고르지 않으면 모든 술을 분류 차례대로, 고르면 그 분류의 술만", () => {
+    expect(soolCards(drinks, "").map((c) => c.maker.name)).toEqual(["오메기술", "니모메", "섭씨5도"]);
+    expect(soolCards(drinks, "탁주").map((c) => [c.maker.name, c.drink.name])).toEqual([["섭씨5도", "제주 막걸리"]]);
+    expect(soolCards(drinks, "소주")).toEqual([]);
+  });
+  it("갈 곳: 상세 페이지 → 양조장 누리집 → 검색", () => {
+    const breweries = [{ name: "제주샘주", url: "https://jejusaemju.co.kr" }, { name: "멜", url: "" }];
+    expect(soolLink(maker("오메기술", "제주샘주", "https://thesool.com/x"), breweries)).toEqual({ href: "https://thesool.com/x", label: "더술닷컴에서 자세히" });
+    expect(soolLink(maker("애원283", "제주샘주"), breweries)).toEqual({ href: "https://jejusaemju.co.kr", label: "양조장 누리집에서 보기" });
+    expect(soolLink(maker("섭씨5도", "멜"), breweries).href).toBe(`https://search.naver.com/search.naver?query=${encodeURIComponent("멜 섭씨5도")}`);
+  });
+  it("탐라아라길의 술은 우리 사이트의 소개 화면으로", () => {
+    expect(soolLink(maker("동백꽃", "탐라아라길 양조장", "/dogam/aragil"), [])).toEqual({ href: "/dogam/aragil", label: "탐라아라길 소개에서 보기" });
+  });
+  it("메뉴 이름은 갈래의 술 이름, 기타는 그대로", () => {
+    expect(kindLabel(drinks, "탁주")).toBe("제주 막걸리");
+    expect(kindLabel(drinks, "기타")).toBe("기타");
+    expect(kindLabel(drinks, "없는 분류")).toBe("없는 분류");
+  });
+  it("더술닷컴 사진에만 출처를 붙임", () => {
+    expect(photoCredit("https://thesool.com/common/imageView.do?targetId=PR1")).toBe("더술닷컴");
+    expect(photoCredit("")).toBe("");
+  });
+});
+
+describe("flowerSealTone", () => {
+  it("술 이름의 꽃으로 꽃술 색을 고름 — 동백 · 유채 · 메밀", () => {
+    expect(flowerSealTone("동백꽃")).toBe(FLOWER_TONES[0]);
+    expect(flowerSealTone("유채꽃")).toBe(FLOWER_TONES[1]);
+    expect(flowerSealTone("메밀꽃")?.night).toBe(true);
+    expect(flowerSealTone("흑돈주")).toBeNull();
   });
 });

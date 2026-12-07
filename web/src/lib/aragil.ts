@@ -1,5 +1,5 @@
 // 제주 술 · 특산품 도감(탐라아라길) 화면들의 계산. 화면 없이 테스트할 수 있게 순수 함수로 뺐습니다.
-import type { LocalCompany, LocalDrink, LocalProduct, LocalShop } from "./types";
+import type { Brewery, DrinkMaker, LocalCompany, LocalDrink, LocalProduct, LocalShop } from "./types";
 
 /**
  * 술 한 가지의 색. bg 는 도장 · 띠 바탕, text 는 그 위 글자, accent 는 카드 위에 쓰는 글자 · 무늬 색입니다.
@@ -24,6 +24,12 @@ export const PAIRING_TONES: Tone[] = [
 ];
 
 /** n 번째 색. 술이 색보다 많아지면 처음 색부터 다시 씁니다(화면이 깨지지 않게). */
+/** 꽃술 이름에 든 꽃(동백 · 유채 · 메밀)으로 FLOWER_TONES 의 색을 고릅니다. 다른 술이면 null. */
+export function flowerSealTone(name: string): Tone | null {
+  const index = ["동백", "유채", "메밀"].findIndex((flower) => name.includes(flower));
+  return index < 0 ? null : FLOWER_TONES[index];
+}
+
 export function toneAt(tones: Tone[], index: number): Tone {
   return tones[index % tones.length];
 }
@@ -95,6 +101,41 @@ export function drinkKinds(drinks: Pick<LocalDrink, "kind">[]): string[] {
 /** 분류로 거르기. 빈 글자("")면 전부. */
 export function filterDrinks<T extends Pick<LocalDrink, "kind">>(drinks: T[], kind: string): T[] {
   return kind ? drinks.filter((drink) => drink.kind === kind) : drinks;
+}
+
+/** 찾기의 술 카드 한 장: 술(maker)과 그 술이 속한 분류(drink). */
+export type SoolCard = { maker: DrinkMaker; drink: LocalDrink };
+
+/** 분류(kind)에 맞는 술 카드들. kind 가 ""이면 모든 분류의 술을 분류 차례대로. */
+export function soolCards(drinks: LocalDrink[], kind: string): SoolCard[] {
+  return filterDrinks(drinks, kind).flatMap((drink) => (drink.makers ?? []).map((maker) => ({ maker, drink })));
+}
+
+/** 사진이 없을 때 쓰는 "이미지 준비 중" 그림. */
+/** 술 메뉴의 이름 — 주종(kind)이 아니라 그 갈래의 술 이름(오메기술 · 감귤 술 …). "기타"는 그대로 "기타"라 부릅니다. */
+export function kindLabel(drinks: LocalDrink[], kind: string): string {
+  if (kind === "기타") return kind;
+  return drinks.find((d) => d.kind === kind)?.name ?? kind;
+}
+
+/** 술 사진의 출처. 더술닷컴 사진은 공공누리 제1유형(출처표시)이라 사진마다 출처를 밝힙니다. 출처가 없으면 "". */
+export function photoCredit(image: string): string {
+  return image.includes("thesool.com") ? "더술닷컴" : "";
+}
+
+/**
+ * 술 카드를 눌렀을 때 갈 곳. 상세 페이지(더술닷컴 등)가 있으면 그곳, 없으면 양조장 누리집,
+ * 그것도 없으면 "양조장 술이름" 검색으로 잇습니다.
+ */
+export function soolLink(maker: DrinkMaker, breweries: Pick<Brewery, "name" | "url">[]): { href: string; label: string } {
+  // "/" 로 시작하면 우리 사이트 안의 화면(탐라아라길 소개)입니다
+  if (maker.url.startsWith("/")) return { href: maker.url, label: "탐라아라길 소개에서 보기" };
+  if (maker.url) {
+    return { href: maker.url, label: maker.url.includes("thesool.com") ? "더술닷컴에서 자세히" : "자세히 보기" };
+  }
+  const site = breweries.find((b) => b.name === maker.brewery)?.url;
+  if (site) return { href: site, label: "양조장 누리집에서 보기" };
+  return { href: `https://search.naver.com/search.naver?query=${encodeURIComponent(`${maker.brewery} ${maker.name}`)}`, label: "검색해서 보기" };
 }
 
 // ---------- 도감 홈페이지 ----------

@@ -12,6 +12,7 @@ const drink = (id: string, strength: number, flavors: string[], foods: string[])
   taste: "",
   pairing: [],
   profile: { strength, flavors, foods },
+  makers: [],
 });
 
 const DRINKS = [
@@ -52,6 +53,11 @@ describe("matchDrinks", () => {
 
   it("점수가 같으면 받은 차례 그대로", () => {
     expect(matchDrinks(DRINKS, EMPTY_ANSWERS).map((r) => r.drink.id)).toEqual(["막걸리", "고소리술", "감귤 와인"]);
+  });
+
+  it("맛이 정해지지 않은 분류(꽃술 · 기타)는 견주지 않음", () => {
+    const withOther = [...DRINKS, drink("기타", 2, [], [])];
+    expect(matchDrinks(withOther, { strength: 2, flavor: null, food: null }).map((r) => r.drink.id)).not.toContain("기타");
   });
 
   it("받은 목록은 바꾸지 않음", () => {

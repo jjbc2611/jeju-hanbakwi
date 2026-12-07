@@ -1,5 +1,7 @@
 """기업 주제 샘플 기능 — 해안 한 바퀴(coast), 외국인용 소개(global), 술 · 특산품(local)."""
 
+import re
+
 from services import topics
 from services.topics import (bearing, coast_kind, coast_section, coast_tour, global_guide, load_data, local_guide,
                              shops_for)
@@ -195,6 +197,30 @@ def test_local_data_is_consistent():
     assert all(drink["icon"] for drink in data["drinks"]) and all(b["icon"] for b in data["breweries"])
 
 
+def test_local_makers_and_brewery_details():
+    """찾기의 "제주에서 빚는 술"은 경험하기에 있는 양조장(또는 탐라아라길)을 가리키고, 양조장의 방문 정보는 모양이 맞아야 합니다."""
+    data = load_data("topic_local.json")
+    brewery_names = {b["name"] for b in data["breweries"]} | {data["company"]["name"]}
+    makers = [m for drink in data["drinks"] for m in drink["makers"]]
+    assert len(makers) >= 35                                            # 공공데이터 · 더술닷컴에서 모은 술
+    assert all(m["name"] and m["brewery"] in brewery_names for m in makers)
+    assert all(m["strength"] == "" or m["strength"].endswith("도") for m in makers)
+    assert all(m["note"] for m in makers) and all(m["url"] in ("", "/dogam/aragil") or m["url"].startswith("https://") for m in makers)
+    assert sum(1 for m in makers if m["url"].startswith("https://thesool.com/")) >= 15   # 더술닷컴 상세 페이지가 있는 술
+    assert len(data["breweries"]) >= 20
+    for b in data["breweries"]:
+        assert b["phone"] == "" or re.fullmatch(r"0\d{2,3}-\d{3,4}-\d{4}", b["phone"]), b["name"]
+        assert not b["phone"].startswith("010"), b["name"]               # 개인 휴대전화는 적지 않음
+        assert b["url"] == "" or b["url"].startswith("https://"), b["name"]
+        assert b["address"] == "" or b["address"].startswith(b["area"]), b["name"]   # 주소의 시와 목록의 시가 같음
+    # 탐라아라길의 술 7가지(꽃술 3 · 푸드페어링 4)가 모두 있고, 회사가 확인하지 않은 도수는 적지 않음
+    ours = [m for m in makers if m["brewery"] == data["company"]["name"]]
+    assert sorted(m["name"] for m in ours) == sorted(i for g in data["company"]["lineup"] for i in g["items"])
+    assert all(m["strength"] == "" for m in ours)
+    saemju = next(b for b in data["breweries"] if b["id"] == "jeju-saemju")
+    assert saemju["address"] and saemju["phone"] and "오메기술" in saemju["products"]
+
+
 # 화면의 그림 지도가 나누는 지역(읍 · 면과 두 시내). 우도는 본섬 밖의 작은 섬으로 따로 그립니다.
 MAP_REGIONS = {"한경", "한림", "애월", "제주 시내", "조천", "구좌", "우도",
                "성산", "표선", "남원", "서귀포 시내", "안덕", "대정"}
@@ -243,8 +269,9 @@ def test_local_address_sends_pairings(client, monkeypatch):
 
 
 def test_local_drink_profiles_cover_every_choice():
-    """취향 찾기: 술마다 성격이 있고, 화면의 어느 답을 골라도 맞는 술이 하나는 있어야 합니다."""
-    profiles = [drink["profile"] for drink in load_data("topic_local.json")["drinks"]]
+    """취향 찾기: 술마다 성격이 있고, 화면의 어느 답을 골라도 맞는 술이 하나는 있어야 합니다.
+    맛이 정해지지 않은 분류(꽃술 · 기타)는 화면이 취향 찾기에서 뺍니다."""
+    profiles = [drink["profile"] for drink in load_data("topic_local.json")["drinks"] if drink["profile"]["flavors"]]
     assert all(p["strength"] in (1, 2, 3) and p["flavors"] and p["foods"] for p in profiles)
     assert {p["strength"] for p in profiles} == {1, 2, 3}
     assert {f for p in profiles for f in p["flavors"]} == {"달콤", "새콤", "깔끔", "구수"}
@@ -311,7 +338,7 @@ def test_local_address(client, monkeypatch):
     body = client.get("/topics/local").json()
     assert body["month"] == 12
     assert next(p for p in body["products"] if p["name"] == "방어")["in_season"] is True
-    assert len(body["drinks"]) == 6 and len(body["breweries"]) == 6
+    assert len(body["drinks"]) == 8 and len(body["breweries"]) == 20
     assert body["company"]["where"] == "제주시 구좌읍" and body["company"]["shop_url"] == ""   # 공식 구매처는 확인 전
     assert len(body["flowers"]) == 9 and len(body["shops"]) == 6
     assert len(body["restaurants"]) == 8 and body["drinks"][0]["profile"]["strength"] in (1, 2, 3)

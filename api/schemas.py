@@ -402,6 +402,16 @@ class DrinkProfile(BaseModel):
     foods: list[str] = []              # 고기 · 해산물 · 가벼운 안주
 
 
+class DrinkMaker(BaseModel):
+    """제주에서 빚는 술 하나(찾기 화면의 카드). 모르는 칸은 빈 글입니다."""
+    name: str
+    brewery: str        # breweries 의 name
+    strength: str = ""  # 확인한 도수만
+    note: str = ""      # 짧은 소개(우리 말로 줄여 씀)
+    image: str = ""     # 사진 경로. 없으면 화면이 "이미지 준비 중" 그림을 씁니다
+    url: str = ""       # 상세 페이지(더술닷컴 등). 없으면 화면이 양조장 누리집 · 검색으로 잇습니다
+
+
 class LocalDrink(BaseModel):
     id: str
     name: str
@@ -412,6 +422,7 @@ class LocalDrink(BaseModel):
     taste: str
     pairing: list[str]
     profile: DrinkProfile = DrinkProfile()
+    makers: list["DrinkMaker"] = []   # 이 분류로 제주에서 빚는 술(찾기 카드의 "제주에서 빚는 술")
 
 
 class ProductUse(BaseModel):
@@ -465,6 +476,12 @@ class Brewery(BaseModel):
     drinks: list[str]
     icon: str       # 양조장의 특징을 보여 줄 그림 이름(지도 위 표시)
     note: str
+    # 공개 자료로 모은 방문 정보. 모르는 칸은 빈 글(화면은 빈 칸을 숨기고 "가기 전에 확인" 안내를 보여 줍니다)
+    address: str = ""
+    phone: str = ""
+    url: str = ""
+    products: list[str] = []    # 대표 술 이름
+    visit: str = ""             # 방문 · 체험 안내(확인된 것만)
 
 
 class LocalShop(BaseModel):

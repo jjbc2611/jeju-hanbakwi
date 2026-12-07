@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterCoast, osmLink, quizResult, seasonText, stepIndex } from "./topics";
+import { addressMapLink, filterCoast, osmLink, quizResult, seasonText, stepIndex, telLink } from "./topics";
 import type { CoastSpot } from "./types";
 
 const spot = (id: number, section: CoastSpot["section"], kind: string) => ({ id, section, kind }) as CoastSpot;
@@ -65,6 +65,16 @@ describe("seasonText", () => {
     expect(seasonText([9])).toBe("9월");
     expect(seasonText([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).toBe("연중");
     expect(seasonText([])).toBe("");
+  });
+});
+
+describe("양조장 방문 정보 링크", () => {
+  it("주소는 네이버 지도 검색으로, 전화는 숫자만 남긴 tel: 로", () => {
+    expect(addressMapLink("제주시 애월읍 애원로 283")).toBe(
+      "https://map.naver.com/p/search/%EC%A0%9C%EC%A3%BC%EC%8B%9C%20%EC%95%A0%EC%9B%94%EC%9D%8D%20%EC%95%A0%EC%9B%90%EB%A1%9C%20283",
+    );
+    expect(telLink("064-799-4225")).toBe("tel:0647994225");
+    expect(telLink("0507-1416-5046")).toBe("tel:050714165046");
   });
 });
 
