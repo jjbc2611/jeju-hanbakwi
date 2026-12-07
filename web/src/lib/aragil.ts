@@ -1,5 +1,5 @@
 // 제주 술 · 특산품 도감(탐라아라길) 화면들의 계산. 화면 없이 테스트할 수 있게 순수 함수로 뺐습니다.
-import type { Brewery, DrinkMaker, LocalCompany, LocalDrink, LocalProduct, LocalShop } from "./types";
+import type { Brewery, DrinkMaker, LocalCompany, LocalDrink, LocalProduct, LocalShop, SoolGroup } from "./types";
 
 /**
  * 술 한 가지의 색. bg 는 도장 · 띠 바탕, text 는 그 위 글자, accent 는 카드 위에 쓰는 글자 · 무늬 색입니다.
@@ -106,16 +106,31 @@ export function filterDrinks<T extends Pick<LocalDrink, "kind">>(drinks: T[], ki
 /** 찾기의 술 카드 한 장: 술(maker)과 그 술이 속한 분류(drink). */
 export type SoolCard = { maker: DrinkMaker; drink: LocalDrink };
 
-/** 분류(kind)에 맞는 술 카드들. kind 가 ""이면 모든 분류의 술을 분류 차례대로. */
-export function soolCards(drinks: LocalDrink[], kind: string): SoolCard[] {
-  return filterDrinks(drinks, kind).flatMap((drink) => (drink.makers ?? []).map((maker) => ({ maker, drink })));
+/**
+ * 찾기 화면의 술 카드들. group 분류(막걸리 · 소주 …)의 술만, group 이 ""이면 모든 술을 서버가 준 차례대로.
+ * first 에 양조장 이름(탐라아라길)을 주면 그 양조장의 술을 맨 앞으로 올립니다. 나머지 차례는 그대로입니다.
+ */
+export function soolCards(drinks: LocalDrink[], group: string, first = ""): SoolCard[] {
+  const cards = drinks
+    .flatMap((drink) => (drink.makers ?? []).map((maker) => ({ maker, drink })))
+    .filter((card) => !group || card.maker.type === group);
+  if (!first) return cards;
+  return [...cards.filter((c) => c.maker.brewery === first), ...cards.filter((c) => c.maker.brewery !== first)];
 }
 
-/** 사진이 없을 때 쓰는 "이미지 준비 중" 그림. */
-/** 술 메뉴의 이름 — 주종(kind)이 아니라 그 갈래의 술 이름(오메기술 · 감귤 술 …). "기타"는 그대로 "기타"라 부릅니다. */
-export function kindLabel(drinks: LocalDrink[], kind: string): string {
-  if (kind === "기타") return kind;
-  return drinks.find((d) => d.kind === kind)?.name ?? kind;
+/** 분류 가운데 술이 하나라도 있는 것만(서버가 준 차례대로). 빈 분류는 메뉴에 두지 않습니다. */
+export function filledGroups(groups: SoolGroup[], drinks: LocalDrink[]): SoolGroup[] {
+  return groups.filter((g) => soolCards(drinks, g.id).length > 0);
+}
+
+/** 한 쪽에 보여 줄 카드 수. 넓은 화면에서 4장씩 3줄입니다. */
+export const SOOL_PAGE_SIZE = 12;
+
+/** 목록을 쪽으로 나눈 것 가운데 page 쪽(1부터). 쪽 번호가 넘치면 처음 · 끝 쪽으로 맞춥니다. */
+export function pageOf<T>(items: T[], page: number, size = SOOL_PAGE_SIZE): { items: T[]; page: number; pages: number } {
+  const pages = Math.max(1, Math.ceil(items.length / size));
+  const now = Math.min(Math.max(1, page), pages);
+  return { items: items.slice((now - 1) * size, now * size), page: now, pages };
 }
 
 /** 술 사진의 출처. 더술닷컴 사진은 공공누리 제1유형(출처표시)이라 사진마다 출처를 밝힙니다. 출처가 없으면 "". */

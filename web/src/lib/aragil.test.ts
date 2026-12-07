@@ -7,8 +7,9 @@ import {
   buyLink,
   drinkKinds,
   filterDrinks,
-  kindLabel,
   photoCredit,
+  filledGroups,
+  pageOf,
   soolCards,
   soolLink,
   historyMark,
@@ -163,17 +164,23 @@ describe("historyMark", () => {
 });
 
 describe("술 카드", () => {
-  const maker = (name: string, brewery: string, url = "") => ({ name, brewery, strength: "", note: "소개", image: "", url });
+  const maker = (name: string, brewery: string, url = "", type = "makgeolli") =>
+    ({ name, brewery, strength: "", note: "소개", image: "", url, type });
   const base = { icon: "", strength: "", story: "", taste: "", pairing: [], profile: { strength: 1, flavors: [], foods: [] } };
   const drinks = [
-    { ...base, id: "a", name: "오메기술", kind: "약주", makers: [maker("오메기술", "제주샘주"), maker("니모메", "제주샘주")] },
+    { ...base, id: "a", name: "오메기술", kind: "약주", makers: [maker("오메기술", "제주샘주", "", "yakju"), maker("니모메", "제주샘주", "", "yakju")] },
     { ...base, id: "b", name: "제주 막걸리", kind: "탁주", makers: [maker("섭씨5도", "멜")] },
     { ...base, id: "c", name: "제주 지역 소주", kind: "소주", makers: [] },
   ];
-  it("분류를 고르지 않으면 모든 술을 분류 차례대로, 고르면 그 분류의 술만", () => {
+  it("분류를 고르지 않으면 모든 술을, 고르면 그 분류 술만", () => {
     expect(soolCards(drinks, "").map((c) => c.maker.name)).toEqual(["오메기술", "니모메", "섭씨5도"]);
-    expect(soolCards(drinks, "탁주").map((c) => [c.maker.name, c.drink.name])).toEqual([["섭씨5도", "제주 막걸리"]]);
-    expect(soolCards(drinks, "소주")).toEqual([]);
+    expect(soolCards(drinks, "yakju").map((c) => [c.maker.name, c.drink.name])).toEqual([["오메기술", "오메기술"], ["니모메", "오메기술"]]);
+    expect(soolCards(drinks, "beer")).toEqual([]);
+  });
+
+  it("술이 없는 분류는 메뉴에서 뺌", () => {
+    const groups = ["makgeolli", "beer", "yakju"].map((id) => ({ id, name: id, icon: "", note: "" }));
+    expect(filledGroups(groups, drinks).map((g) => g.id)).toEqual(["makgeolli", "yakju"]);
   });
   it("갈 곳: 상세 페이지 → 양조장 누리집 → 검색", () => {
     const breweries = [{ name: "제주샘주", url: "https://jejusaemju.co.kr" }, { name: "멜", url: "" }];
@@ -183,11 +190,6 @@ describe("술 카드", () => {
   });
   it("탐라아라길의 술은 우리 사이트의 소개 화면으로", () => {
     expect(soolLink(maker("동백꽃", "탐라아라길 양조장", "/dogam/aragil"), [])).toEqual({ href: "/dogam/aragil", label: "탐라아라길 소개에서 보기" });
-  });
-  it("메뉴 이름은 갈래의 술 이름, 기타는 그대로", () => {
-    expect(kindLabel(drinks, "탁주")).toBe("제주 막걸리");
-    expect(kindLabel(drinks, "기타")).toBe("기타");
-    expect(kindLabel(drinks, "없는 분류")).toBe("없는 분류");
   });
   it("더술닷컴 사진에만 출처를 붙임", () => {
     expect(photoCredit("https://thesool.com/common/imageView.do?targetId=PR1")).toBe("더술닷컴");
@@ -201,5 +203,29 @@ describe("flowerSealTone", () => {
     expect(flowerSealTone("유채꽃")).toBe(FLOWER_TONES[1]);
     expect(flowerSealTone("메밀꽃")?.night).toBe(true);
     expect(flowerSealTone("흑돈주")).toBeNull();
+  });
+});
+
+describe("soolCards 의 맨 앞 양조장 · pageOf", () => {
+  const maker = (name: string, brewery: string) => ({ name, brewery, strength: "", note: "", image: "", url: "", type: "etc" });
+  const drinks = [
+    { id: "a", name: "꽃술", kind: "꽃술", icon: "", strength: "", story: "", taste: "", pairing: [], profile: { strength: 2, flavors: [], foods: [] },
+      makers: [maker("가", "제주샘주"), maker("동백꽃", "탐라아라길 양조장")] },
+    { id: "b", name: "기타", kind: "기타", icon: "", strength: "", story: "", taste: "", pairing: [], profile: { strength: 2, flavors: [], foods: [] },
+      makers: [maker("나", "토향"), maker("흑돈주", "탐라아라길 양조장")] },
+  ];
+
+  it("탐라아라길 술을 맨 앞으로, 나머지는 받은 차례대로", () => {
+    expect(soolCards(drinks, "", "탐라아라길 양조장").map((c) => c.maker.name)).toEqual(["동백꽃", "흑돈주", "가", "나"]);
+    expect(soolCards(drinks, "etc", "탐라아라길 양조장").map((c) => c.maker.name)).toEqual(["동백꽃", "흑돈주", "가", "나"]);
+    expect(soolCards(drinks, "").map((c) => c.maker.name)).toEqual(["가", "동백꽃", "나", "흑돈주"]);
+  });
+
+  it("쪽으로 나누고, 넘치는 쪽 번호는 끝 쪽으로", () => {
+    const items = Array.from({ length: 30 }, (_, i) => i);
+    expect(pageOf(items, 1)).toEqual({ items: items.slice(0, 12), page: 1, pages: 3 });
+    expect(pageOf(items, 3).items).toEqual(items.slice(24));
+    expect(pageOf(items, 9).page).toBe(3);
+    expect(pageOf([], 1)).toEqual({ items: [], page: 1, pages: 1 });
   });
 });

@@ -410,6 +410,15 @@ class DrinkMaker(BaseModel):
     note: str = ""      # 짧은 소개(우리 말로 줄여 씀)
     image: str = ""     # 사진 경로. 없으면 화면이 "이미지 준비 중" 그림을 씁니다
     url: str = ""       # 상세 페이지(더술닷컴 등). 없으면 화면이 양조장 누리집 · 검색으로 잇습니다
+    type: str = ""      # 찾기 메뉴의 분류(sool_groups 의 id). 종류를 확인 못 하면 etc
+
+
+class SoolGroup(BaseModel):
+    """찾기 화면의 분류 하나."""
+    id: str
+    name: str
+    icon: str       # 화면이 고를 그림 이름. 모르는 이름이면 화면이 기본 그림을 씁니다
+    note: str = ""
 
 
 class LocalDrink(BaseModel):
@@ -625,6 +634,7 @@ class LocalGuide(BaseModel):
     company: LocalCompany
     flowers: list[LocalFlower]
     drinks: list[LocalDrink]
+    sool_groups: list[SoolGroup] = []
     products: list[LocalProduct]   # 제철인 것이 앞에 옵니다
     shops: list[LocalShop]
     breweries: list[Brewery]

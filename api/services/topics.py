@@ -241,7 +241,7 @@ def local_lists(repo) -> dict[str, list[dict]]:
 def local_guide(month: int, repo=None) -> dict:
     """month 월 기준의 도감. 제철인 특산품이 앞에 옵니다(같으면 적어 둔 차례).
     안내 글(notice)과 양조장 소개(company)는 늘 파일에서 — 한 벌뿐인 글이라 표로 만들지 않았습니다.
-    짝 맞추기(pairings) · 나의 제주술(colors · heritage)도 아직 예시 자료라 파일에서만 읽습니다(확정되면 DB 표로 옮깁니다)."""
+    짝 맞추기(pairings) · 나의 제주술(colors · heritage) · 찾기 메뉴의 분류(sool_groups)도 파일에서만 읽습니다(확정되면 DB 표로 옮깁니다)."""
     data = load_data("topic_local.json")
     lists = local_lists(repo)
     products = [{**product, "in_season": month in product["months"], "shops": shops_for(product["kind"], lists["shops"])}
@@ -250,7 +250,7 @@ def local_guide(month: int, repo=None) -> dict:
     # 꽃은 줄 세우지 않습니다(피는 차례대로 적어 둔 순서 그대로). 그 달에 피는지만 알려 줍니다.
     flowers = [{**flower, "in_bloom": month in flower["months"]} for flower in lists["flowers"]]
     return {"month": month, "notice": data["notice"], "company": data["company"], "flowers": flowers,
-            "drinks": lists["drinks"], "products": products, "shops": lists["shops"], "breweries": lists["breweries"],
+            "drinks": lists["drinks"], "sool_groups": data.get("sool_groups", []), "products": products, "shops": lists["shops"], "breweries": lists["breweries"],
             "restaurants": lists["restaurants"],
             "pairing_notice": data.get("pairing_notice", ""), "pairings": data.get("pairings", []),
             "mine_notice": data.get("mine_notice", ""), "colors": data.get("colors", []), "heritage": data.get("heritage", []),

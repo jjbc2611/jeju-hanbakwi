@@ -197,6 +197,32 @@ def test_local_data_is_consistent():
     assert all(drink["icon"] for drink in data["drinks"]) and all(b["icon"] for b in data["breweries"])
 
 
+def test_local_drink_groups_hold_only_their_own():
+    """오메기술 · 고소리술 칸에는 그 술만 둡니다. 다른 약주 · 증류식 소주는 '제주 맑은 술' · '제주 소주'에 둡니다."""
+    groups = {d["id"]: d for d in load_data("topic_local.json")["drinks"]}
+    assert all("오메기" in m["name"] for m in groups["omegi"]["makers"])
+    assert all(m["name"] == "고소리술" for m in groups["gosori"]["makers"])
+    assert {"니모메", "맑은바당"} <= {m["name"] for m in groups["yakju"]["makers"]}
+    assert {"성산포소주", "한라산 21"} <= {m["name"] for m in groups["soju"]["makers"]}
+    assert len({d["kind"] for d in groups.values()}) == len(groups)   # 화면은 kind 로 분류를 고르므로 겹치면 안 됩니다
+
+
+def test_local_sool_groups_one_menu():
+    """찾기 메뉴: 누구나 아는 술 갈래 여섯(제주 막걸리 … 제주 기타). 술마다 분류 하나가 있고, 없는 분류를 가리키지 않습니다."""
+    data = load_data("topic_local.json")
+    groups = data["sool_groups"]
+    makers = [m for d in data["drinks"] for m in d["makers"]]
+    ids = [g["id"] for g in groups]
+    assert ids == ["makgeolli", "yakju", "beer", "soju", "fruit", "etc"]
+    assert all(g["name"].startswith("제주 ") and g["icon"] for g in groups)
+    assert all(m["type"] in ids for m in makers)
+    assert all(any(m["type"] == i for m in makers) for i in ids)       # 빈 분류는 두지 않습니다
+    assert next(m for m in makers if m["name"] == "고소리술")["type"] == "soju"
+    assert next(m for m in makers if m["name"] == "오메기술")["type"] == "yakju"
+    # 회사에 확인하지 않은 탐라아라길 술의 종류는 적지 않습니다
+    assert all(m["type"] == "etc" for m in makers if m["brewery"] == data["company"]["name"])
+
+
 def test_local_makers_and_brewery_details():
     """찾기의 "제주에서 빚는 술"은 경험하기에 있는 양조장(또는 탐라아라길)을 가리키고, 양조장의 방문 정보는 모양이 맞아야 합니다."""
     data = load_data("topic_local.json")
@@ -338,7 +364,8 @@ def test_local_address(client, monkeypatch):
     body = client.get("/topics/local").json()
     assert body["month"] == 12
     assert next(p for p in body["products"] if p["name"] == "방어")["in_season"] is True
-    assert len(body["drinks"]) == 8 and len(body["breweries"]) == 20
+    assert len(body["drinks"]) == 9 and len(body["breweries"]) == 20
+    assert len(body["sool_groups"]) == 6
     assert body["company"]["where"] == "제주시 구좌읍" and body["company"]["shop_url"] == ""   # 공식 구매처는 확인 전
     assert len(body["flowers"]) == 9 and len(body["shops"]) == 6
     assert len(body["restaurants"]) == 8 and body["drinks"][0]["profile"]["strength"] in (1, 2, 3)

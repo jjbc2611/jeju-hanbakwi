@@ -17,6 +17,7 @@ import {
   Fish,
   FishSymbol,
   Flame,
+  GlassWater,
   Ham,
   IceCreamBowl,
   Shrimp,
@@ -70,6 +71,7 @@ const DRINK_ICONS: Record<string, IconEntry> = {
   berry: { icon: Cherry, label: "제주 열매", tone: TONE.dongbaek },
   flower: { icon: JejuFlower, label: "제주 꽃", tone: TONE.dongbaek },
   sparkle: { icon: Sparkles, label: "그 밖의 술", tone: TONE.bada },
+  glass: { icon: GlassWater, label: "맑은 술잔", tone: TONE.bada },
 };
 const DRINK_DEFAULT: IconEntry = { icon: Wine, label: "술잔", tone: TONE.gold };
 
