@@ -333,6 +333,7 @@ void main() {
       await tester.pumpAndSettle();
       await scrollTo(tester, find.text('대략의 위치 보기'));
       expect(find.text('서귀포시 · 표선 · 표선면 성읍리'), findsOneWidget);
+      expect(find.text('주소 · 연락처는 아직 모으지 못했어요.'), findsOneWidget); // 방문 정보가 없는 곳
 
       await scrollTo(tester, find.text('술 종류로 보기'));
       expect(find.text('전체'), findsOneWidget);
@@ -340,6 +341,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('제주샘주'), findsWidgets); // 오메기술을 빚는 곳은 남고
       expect(find.text('성읍 양조장'), findsNothing); // 고소리술만 빚는 곳은 빠짐
+
+      // 방문 정보가 있는 양조장 — 대표 술 · 주소 · 전화 · 누리집 · 방문 안내
+      await scrollTo(tester, find.text('제주샘주').last);
+      await tester.tap(find.text('제주샘주').last);
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('대략의 위치 보기'));
+      expect(find.text('대표 술'), findsOneWidget);
+      expect(find.text('제주시 애월읍 예시로 1'), findsOneWidget);
+      expect(find.text('064-000-0000'), findsOneWidget);
+      expect(find.text('example.com'), findsOneWidget);
+      expect(find.text('예약하면 둘러볼 수 있어요'), findsOneWidget);
+
     });
 
     testWidgets('06 즐기기: 오프라인(축제 · 프로모션) · 온라인, 술 단추로 고르면 맞지 않는 프로모션은 흐려진다', (tester) async {

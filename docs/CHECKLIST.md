@@ -874,7 +874,7 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 회사 자료 약속 | 탐라아라길 술 7종은 회사에 확인하지 않은 도수 · 원료를 적지 않음(도수 빈칸, 짧은 소개만) |
 | 자동 검사 | ✅ 서버 `pytest` 228건. 웹 `npm run lint` · `npx tsc --noEmit` · `npm test` 229건 · `npm run build` |
 | 로컬 화면 — 웹 | ✅ 1280 폭: 전체 58 · 분류 8개 바로가기, 꽃술 3 · 기타 15 카드, 사진 · 출처 표시, 끊긴 사진은 "이미지 준비 중", 탐라아라길 카드 링크 `/dogam/aragil`(같은 창), 꽃술 아이콘 확대 캡처 |
-| ⏳ 앱 | 사용자 요청("웹에 일단 반영")으로 웹만 먼저 합침. Flutter 앱의 찾기 · 경험하기는 다음 작업 |
+| 앱 맞춤 | ✅ 찾기는 아래 "찾기 — 대중이 찾기 쉬운 술 메뉴" 의 앱 줄 참고. 경험하기: `breweries_screen.dart` 상세 카드에 대표 술 · 주소(네이버 지도) · 전화(`tel:`) · 누리집 · 방문 안내 · 확인 안내 문구(웹과 같음), `dogam.dart` 의 `addressMapLink` · `telLink` · `siteLabel`. `flutter test` 240건(링크 함수 1건 · 05 화면 방문 정보 검사 더함), `flutter analyze` 새 오류 · 경고 없음. 에뮬레이터(배포 서버)에서 제주술익는집 · 제주샘주 상세 확인 — 이름표가 붙어 보여 칸 44 → 52(`docs/pairing/sool-data/42-app-brewery-visit.png` · `43-app-brewery-site.png`). ⏳ 주소 · 전화 · 누리집을 눌러 바깥 앱이 열리는 것은 눌러 보지 않음 |
 | ⏳ 확인 못 한 것 | 수제 맥주 · 지역 소주의 술 이름 · 도수는 공개 자료와 견주지 못함. 더술닷컴 큰 사진(PR00001255 · 1393 · 1394, 7~13MB)은 그대로 걸어 둠 — 느릴 수 있음. 배포 DB 에 008 을 실행해야 배포 화면에 새 자료가 나옴 |
 | 배포 주소 | ✅ PR #9 를 `main` 에 합침(`0257724`) → Vercel 웹 · 서버 배포 성공, `/dogam/drinks` 200. ⏳ 배포 DB 에 008 을 아직 실행하지 않아 배포 서버 `/topics/local` 은 옛 6갈래 · 술 카드 0종이고, 배포 찾기 화면은 "전체 0 · 이 분류의 술이 아직 없어요"로 보임(화면은 죽지 않음). 사용자가 Supabase SQL Editor 에서 008 을 실행하면 새 자료가 나옴 |
 | 008 실행 · 배포 자료 | ✅ 사용자 요청으로 Supabase 대시보드(myjeju2) SQL Editor 에서 008 을 실행(파일 그대로 — SHA-256 앞 16자 `4cc6f9c78b07c020` 로 견줘 봄) → "Success". 확인 질의: local_drinks 8 · local_breweries 20(주소 있는 곳 17) · makers 58. 배포 서버 `/topics/local` 도 8갈래 · 술 58종 · 양조장 20곳, 음식점에 "감귤 와인" 없음. 배포 `/dogam/drinks` 1280 폭에서 전체 58 · 분류 8개 바로가기 · 사진 카드 확인(`docs/pairing/sool-data/14-deployed-drinks.jpg`) |

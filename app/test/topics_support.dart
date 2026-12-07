@@ -229,7 +229,8 @@ Map<String, dynamic> localJson({int month = 11}) => {
     },
   ],
   'breweries': [
-    {'id': 'saemju', 'name': '제주샘주', 'area': '제주시', 'town': '애월읍', 'lat': 33.433, 'lng': 126, 'drinks': ['오메기술', '고소리술'], 'icon': 'amphora', 'note': '마을 양조장'},
+    {'id': 'saemju', 'name': '제주샘주', 'area': '제주시', 'town': '애월읍', 'lat': 33.433, 'lng': 126, 'drinks': ['오메기술', '고소리술'], 'icon': 'amphora', 'note': '마을 양조장',
+     'address': '제주시 애월읍 예시로 1', 'phone': '064-000-0000', 'url': 'https://www.example.com/', 'products': ['오메기술', '고소리술'], 'visit': '예약하면 둘러볼 수 있어요'},
     {'id': 'seongeup', 'name': '성읍 양조장', 'area': '서귀포시', 'town': '표선면 성읍리', 'lat': 33.39, 'lng': 126.8, 'drinks': ['고소리술'], 'icon': 'still', 'note': '민속마을 양조장'},
   ],
   'restaurants': [

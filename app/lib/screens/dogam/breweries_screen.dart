@@ -302,6 +302,9 @@ class _Detail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final b = brewery;
+    // 주소 · 전화 · 누리집 가운데 하나라도 있으면 방문 정보 칸을 보입니다(웹과 같음)
+    final known = b.address.isNotEmpty || b.phone.isNotEmpty || b.url.isNotEmpty;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -331,7 +334,44 @@ class _Detail extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(brewery.note, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
-          const SizedBox(height: 6),
+          if (b.products.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text('대표 술', style: serifStyle(fontSize: 14, fontWeight: FontWeight.w600, color: DogamColors.gold)),
+                for (final p in b.products)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      border: Border.all(color: DogamColors.goldFaint),
+                    ),
+                    child: Text(p, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: DogamColors.meok)),
+                  ),
+              ],
+            ),
+          ],
+          if (known) ...[
+            const SizedBox(height: 14),
+            const Divider(height: 1, color: DogamColors.goldLine),
+            const SizedBox(height: 10),
+            if (b.address.isNotEmpty)
+              _InfoRow(icon: Icons.place_outlined, label: '주소', text: b.address, onTap: () => openOutside(addressMapLink(b.address))),
+            if (b.phone.isNotEmpty)
+              _InfoRow(icon: Icons.phone_outlined, label: '전화', text: b.phone, onTap: () => openOutside(telLink(b.phone))),
+            if (b.url.isNotEmpty)
+              _InfoRow(icon: Icons.language, label: '누리집', text: siteLabel(b.url), onTap: () => openOutside(b.url)),
+            if (b.visit.isNotEmpty) _InfoRow(icon: Icons.directions_walk, label: '방문', text: b.visit),
+          ],
+          const SizedBox(height: 10),
+          Text(
+            known ? '주소 · 연락처는 공개 자료를 모은 것이라 바뀔 수 있어요. 가기 전에 꼭 전화나 지도로 확인하세요.' : '주소 · 연락처는 아직 모으지 못했어요.',
+            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+          ),
           TextButton.icon(
             style: TextButton.styleFrom(foregroundColor: AppColors.secondary, padding: EdgeInsets.zero),
             onPressed: () => openOutside(osmLink(brewery.lat, brewery.lng)),
@@ -341,5 +381,35 @@ class _Detail extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// 상세 카드의 한 줄 — 그림 · 이름표 · 내용. 누를 수 있으면(지도 · 전화 · 누리집) 밑줄 없이 진한 색으로.
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.icon, required this.label, required this.text, this.onTap});
+  final IconData icon;
+  final String label;
+  final String text;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, size: 15, color: DogamColors.gold)),
+          const SizedBox(width: 8),
+          SizedBox(width: 52, child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.muted))),
+          Expanded(
+            child: Text(text,
+                style: TextStyle(fontSize: 13, color: DogamColors.meok, fontWeight: onTap == null ? FontWeight.w400 : FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+    if (onTap == null) return row;
+    return Semantics(link: true, child: InkWell(onTap: onTap, child: row));
   }
 }

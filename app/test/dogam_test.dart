@@ -24,6 +24,13 @@ LocalDrink drink(String name, int strength, List<String> flavors, List<String> f
     );
 
 void main() {
+  test('양조장 방문 링크: 주소는 네이버 지도, 전화는 숫자만, 누리집은 짧게', () {
+    expect(addressMapLink('제주시 애월읍 1'), 'https://map.naver.com/p/search/${Uri.encodeComponent('제주시 애월읍 1')}');
+    expect(telLink('064-799 4225'), 'tel:0647994225');
+    expect(siteLabel('https://www.jejusaemju.co.kr/'), 'jejusaemju.co.kr');
+    expect(siteLabel('https://sool.example/a'), 'sool.example/a');
+  });
+
   final guide = LocalGuide.fromJson(localJson());
 
   group('탐라아라길 계산', () {

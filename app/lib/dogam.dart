@@ -107,6 +107,15 @@ String marketDays(String days) => days == '매일' ? '매일 열림' : '$days �
 /// 대략의 위치를 여는 지도 주소(OpenStreetMap).
 String osmLink(double lat, double lng) => 'https://www.openstreetmap.org/?mlat=$lat&mlon=$lng#map=14/$lat/$lng';
 
+/// 주소로 찾는 네이버 지도 주소(웹 `addressMapLink` 와 같음).
+String addressMapLink(String address) => 'https://map.naver.com/p/search/${Uri.encodeComponent(address)}';
+
+/// 전화 걸기 주소. 하이픈 · 빈칸을 뺀 숫자(와 +)만 남깁니다.
+String telLink(String phone) => 'tel:${phone.replaceAll(RegExp(r'[^0-9+]'), '')}';
+
+/// 누리집 주소를 짧게 보입니다 — https://(www.) 와 끝의 / 를 뺍니다.
+String siteLabel(String url) => url.replaceFirst(RegExp(r'^https://(www\.)?'), '').replaceFirst(RegExp(r'/$'), '');
+
 // ---------- 술 도감 ----------
 
 /// 술의 분류(kind) — 처음 나온 차례대로, 겹치지 않게. 술을 더하면 분류 단추도 저절로 늘어납니다.
