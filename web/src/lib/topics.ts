@@ -46,3 +46,13 @@ export function seasonText(months: number[]): string {
 export function osmLink(lat: number, lng: number): string {
   return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=14/${lat}/${lng}`;
 }
+
+/** 주소로 네이버 지도를 찾는 주소. 양조장의 주소(공개 정보)만 넣습니다. */
+export function addressMapLink(address: string): string {
+  return `https://map.naver.com/p/search/${encodeURIComponent(address)}`;
+}
+
+/** 전화 걸기 주소. 하이픈 · 빈칸을 뺀 숫자만 남깁니다. */
+export function telLink(phone: string): string {
+  return `tel:${phone.replace(/[^0-9+]/g, "")}`;
+}

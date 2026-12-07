@@ -15,6 +15,12 @@ export function kindWord(kind: string): string {
   return inner ? inner[1] : kind;
 }
 
+/** 꼬리표의 종류 낱말. 이름에 이미 그 말이 있으면("제주 증류주" · "증류주") 겹치지 않게 빈 글. */
+export function kindHint(name: string, kind: string): string {
+  const word = kindWord(kind);
+  return shortDrinkName(name).includes(word) ? "" : word;
+}
+
 /** 이 양조장이 그 술을 빚는지. 술을 고르지 않았으면(빈 이름) 모두 보입니다. */
 export function makesDrink(brewery: { drinks: string[] }, drink: string): boolean {
   return !drink || brewery.drinks.includes(drink);

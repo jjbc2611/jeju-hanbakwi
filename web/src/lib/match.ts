@@ -87,6 +87,8 @@ export function scoreDrink(drink: LocalDrink, answers: MatchAnswers): MatchResul
 /** 잘 맞는 차례로. 점수가 같으면 도감에 적힌 차례 그대로입니다. */
 export function matchDrinks(drinks: LocalDrink[], answers: MatchAnswers): MatchResult[] {
   return drinks
+    // 맛이 아직 정해지지 않은 분류(꽃술 · 기타)는 견줄 수 없어 뺍니다
+    .filter((drink) => drink.profile.flavors.length > 0)
     .map((drink, index) => ({ result: scoreDrink(drink, answers), index }))
     .sort((a, b) => b.result.score - a.result.score || a.index - b.index)
     .map(({ result }) => result);

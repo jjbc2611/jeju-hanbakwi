@@ -5,16 +5,17 @@
 // 지도 밑 "술 종류로 보기" 단추로 고르면, 그 술을 빚지 않는 양조장은 지도에서 흐려지고 목록에서 빠집니다.
 // 표시나 목록을 누르면 그 양조장이 짧게 펼쳐지며 지도에 그 지역이 금빛으로 칠해집니다.
 // 아래 목록은 제주시 · 서귀포시로 나누고, 양조장마다 오른쪽에 빚는 술을 짧은 꼬리표(그림 · 이름 · 종류)로 적습니다.
-import { useMemo, useState } from "react";
-import { MapPin } from "lucide-react";
+// 펼친 칸에는 공개 자료로 모은 주소 · 전화 · 누리집 · 방문 안내 · 대표 술을 적고, 모르는 칸은 숨깁니다.
+import { useMemo, useState, type ReactNode } from "react";
+import { Footprints, Globe, MapPin, Phone } from "lucide-react";
 import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
 import { ChapterHead, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
-import { drinkFilters, kindWord, makesDrink, shortDrinkName } from "@/lib/breweryDrinks";
+import { drinkFilters, kindHint, makesDrink, shortDrinkName } from "@/lib/breweryDrinks";
 import { regionOf } from "@/lib/jejuMap";
 import { drinkIcon } from "@/lib/localIcons";
-import { osmLink } from "@/lib/topics";
+import { addressMapLink, osmLink, telLink } from "@/lib/topics";
 import type { Brewery, LocalDrink, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
 
@@ -201,32 +202,96 @@ function DrinkTag({ name, drink, lit }: { name: string; drink?: LocalDrink; lit:
         <Icon size={14} strokeWidth={2} aria-hidden="true" />
       </span>
       <span className="font-bold text-meok">{shortDrinkName(name)}</span>
-      {drink && <span className="text-xs text-muted">{kindWord(drink.kind)}</span>}
+      {drink && kindHint(name, drink.kind) && <span className="text-xs text-muted">{kindHint(name, drink.kind)}</span>}
     </span>
   );
 }
 
 function Detail({ brewery }: { brewery: Brewery }) {
+  const known = brewery.address || brewery.phone || brewery.url;
   return (
-    <div aria-live="polite" className="flex flex-col gap-4 rounded-card border border-gold/40 bg-hanji p-5 sm:flex-row sm:items-center">
-      <BreweryBadge size="lg" />
-      <div className="flex-1 space-y-1">
-        <p className="text-xs text-muted">
-          {brewery.area} · {regionOf(brewery.town, brewery.area)} · {brewery.town}
-        </p>
-        <h2 className="font-serif text-xl font-bold text-meok">{brewery.name}</h2>
-        <p className="text-sm text-muted">{brewery.note}</p>
+    <div aria-live="polite" className="space-y-4 rounded-card border border-gold/40 bg-hanji p-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <BreweryBadge size="lg" />
+        <div className="flex-1 space-y-1">
+          <p className="text-xs text-muted">
+            {brewery.area} · {regionOf(brewery.town, brewery.area)} · {brewery.town}
+          </p>
+          <h2 className="font-serif text-xl font-bold text-meok">{brewery.name}</h2>
+          <p className="text-sm text-muted">{brewery.note}</p>
+        </div>
       </div>
-      <a
-        href={osmLink(brewery.lat, brewery.lng)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 self-start text-sm font-semibold text-secondary hover:underline sm:self-center"
-      >
-        <MapPin size={14} aria-hidden="true" />
-        대략의 위치 보기
-        <span className="sr-only">(새 창)</span>
-      </a>
+
+      {brewery.products.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 font-serif text-sm font-semibold text-gold">대표 술</span>
+          {brewery.products.map((p) => (
+            <span key={p} className="rounded-pill bg-white px-2.5 py-0.5 text-xs font-semibold text-meok ring-1 ring-gold/30">
+              {p}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <dl className="grid gap-2 border-t border-gold/30 pt-4 text-sm sm:grid-cols-2">
+        {brewery.address && (
+          <InfoRow icon={<MapPin size={15} />} label="주소">
+            <a href={addressMapLink(brewery.address)} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              {brewery.address}
+              <span className="sr-only">(지도 새 창)</span>
+            </a>
+          </InfoRow>
+        )}
+        {brewery.phone && (
+          <InfoRow icon={<Phone size={15} />} label="전화">
+            <a href={telLink(brewery.phone)} className="hover:underline">
+              {brewery.phone}
+            </a>
+          </InfoRow>
+        )}
+        {brewery.url && (
+          <InfoRow icon={<Globe size={15} />} label="누리집">
+            <a href={brewery.url} target="_blank" rel="noopener noreferrer" className="break-all hover:underline">
+              {brewery.url.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")}
+              <span className="sr-only">(새 창)</span>
+            </a>
+          </InfoRow>
+        )}
+        {brewery.visit && (
+          <InfoRow icon={<Footprints size={15} />} label="방문">
+            {brewery.visit}
+          </InfoRow>
+        )}
+      </dl>
+
+      <p className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <span>
+          {known ? "주소 · 연락처는 공개 자료를 모은 것이라 바뀔 수 있어요. 가기 전에 꼭 전화나 지도로 확인하세요." : "주소 · 연락처는 아직 모으지 못했어요."}
+        </span>
+        <a
+          href={osmLink(brewery.lat, brewery.lng)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 font-semibold text-secondary hover:underline"
+        >
+          <MapPin size={13} aria-hidden="true" />
+          대략의 위치 보기
+          <span className="sr-only">(새 창)</span>
+        </a>
+      </p>
+    </div>
+  );
+}
+
+/** 방문 정보 한 줄 — 금빛 그림 · 이름(명조) · 내용. */
+function InfoRow({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <div className="flex gap-2">
+      <dt className="flex w-16 shrink-0 items-center gap-1.5 font-serif font-semibold text-gold">
+        <span aria-hidden="true">{icon}</span>
+        {label}
+      </dt>
+      <dd className="min-w-0 text-meok">{children}</dd>
     </div>
   );
 }

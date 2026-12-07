@@ -35,32 +35,79 @@
       "kind": "맑은 술(약주)",
       "icon": "amphora",
       "strength": "13~16도 안팎 (만드는 곳마다 다름)",
-      "story": "쌀이 귀하던 제주에서 차조(오메기)로 떡을 빚어 담가 온 술입니다. 제주특별자치도 무형문화재로 지정되어 있습니다.",
+      "story": "쌀이 귀하던 제주에서 차조(오메기)로 떡을 빚어 담가 온 술입니다. 제주특별자치도 무형문화재로 지정되어 있습니다. 쌀 · 메밀로 빚은 제주의 맑은 술도 함께 모았습니다.",
       "taste": "은은한 단맛에 새콤한 끝맛",
       "pairing": ["옥돔구이", "빙떡"],
-      "profile": {"strength": 2, "flavors": ["달콤", "새콤"], "foods": ["해산물", "가벼운 안주"]}
+      "profile": {"strength": 2, "flavors": ["달콤", "새콤"], "foods": ["해산물", "가벼운 안주"]},
+      "makers": [
+        {"name": "오메기술", "brewery": "제주샘주", "strength": "13 · 15도", "note": "오메기떡으로 빚은 제주 전통 약주. 찻잎 향과 새콤한 맛이 함께 납니다.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000292", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000292"},
+        {"name": "오메기 맑은술", "brewery": "제주술익는집", "strength": "16도", "note": "좁쌀과 햅쌀로 첨가물 없이 빚은 진하고 부드러운 약주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000328", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000328"},
+        {"name": "니모메", "brewery": "제주샘주", "strength": "11도", "note": "제주 쌀에 감귤 진피를 넣어 은은한 귤 향이 나는 약주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000323", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000323"},
+        {"name": "맑은바당", "brewery": "술도가제주바당", "strength": "15도", "note": "쌀과 밀누룩으로 빚은 종달리 바닷가 마을의 약주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000293", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000293"},
+        {"name": "제주메밀 맑은술", "brewery": "제주곶밭", "strength": "16도", "note": "볶은 메밀을 넣어 고소한 향을 더한 맑은술.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00001393", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00001393"},
+        {"name": "만다린약주", "brewery": "제주곶밭", "strength": "12도", "note": "감귤 농축액 · 진피 · 귤꽃을 넣어 향을 낸 약주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00001198", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00001198"},
+        {"name": "꽃길", "brewery": "별꽃", "strength": "", "note": "막걸리 · 약주 · 소주 세 갈래로 빚는 별꽃의 약주.", "image": "", "url": ""}
+      ]
     },
     {
       "id": "gosori",
       "name": "고소리술",
       "kind": "증류식 소주",
       "icon": "still",
-      "strength": "40도 안팎",
-      "story": "오메기술을 고소리(소줏고리의 제주 말)에 넣고 불을 때 한 방울씩 받아 낸 술입니다. 제주특별자치도 무형문화재로 지정되어 있습니다.",
+      "strength": "25~45도 (술마다 다름)",
+      "story": "오메기술을 고소리(소줏고리의 제주 말)에 넣고 불을 때 한 방울씩 받아 낸 술입니다. 제주특별자치도 무형문화재로 지정되어 있습니다. 제주의 쌀 · 보리 · 메밀로 내린 소주도 함께 모았습니다.",
       "taste": "곡물 향이 진하고 뒤가 깔끔함",
       "pairing": ["흑돼지 구이", "돔베고기"],
-      "profile": {"strength": 3, "flavors": ["구수", "깔끔"], "foods": ["고기"]}
+      "profile": {"strength": 3, "flavors": ["구수", "깔끔"], "foods": ["고기"]},
+      "makers": [
+        {"name": "고소리술", "brewery": "제주술익는집", "strength": "40도", "note": "고소리술 기능보유자의 집안이 옛 방식 그대로 내리는 고소리술.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000560", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000560"},
+        {"name": "고소리술", "brewery": "제주샘주", "strength": "29 · 40도", "note": "쌀과 차조로 빚어 내린 제주 증류식 소주. 고소한 견과 향이 납니다.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000573", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000573"},
+        {"name": "성산포소주", "brewery": "술도가제주바당", "strength": "25도", "note": "쌀로 빚어 내린 증류식 소주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00001296", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00001296"},
+        {"name": "메밀이슬", "brewery": "술도가제주바당", "strength": "40도", "note": "제주산 메밀로 내린 증류주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000522", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000522"},
+        {"name": "제주낭만", "brewery": "술도가제주바당", "strength": "40도", "note": "쌀에 백도라지를 더해 내린 증류주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000519", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000519"},
+        {"name": "세우리", "brewery": "제주샘주", "strength": "45도", "note": "산양삼 · 하수오 · 구기자를 넣은 황금빛 증류주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000553", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000553"},
+        {"name": "산듸", "brewery": "같이의가치", "strength": "", "note": "표선면에서 빚는 증류식 소주.", "image": "", "url": ""},
+        {"name": "술오름", "brewery": "술오름", "strength": "", "note": "제주 보리로 내리는 애월의 소주.", "image": "", "url": ""},
+        {"name": "숲길", "brewery": "별꽃", "strength": "", "note": "막걸리 · 약주 · 소주 세 갈래로 빚는 별꽃의 소주.", "image": "", "url": ""}
+      ]
     },
     {
       "id": "citrus-wine",
-      "name": "감귤 와인",
-      "kind": "과실주",
+      "name": "감귤 술",
+      "kind": "과실주 · 증류주",
       "icon": "citrus",
-      "strength": "12도 안팎",
-      "story": "감귤즙을 발효해 만드는 술입니다. 감귤 농가가 모여 만든 양조장에서 시작했습니다.",
+      "strength": "7~12도 (증류주는 25~50도)",
+      "story": "감귤즙을 발효한 과실주와, 그 술을 다시 내린 감귤 증류주입니다. 감귤 농가가 모여 만든 양조장에서 시작했습니다.",
       "taste": "감귤 향과 산뜻한 신맛",
       "pairing": ["회", "샐러드"],
-      "profile": {"strength": 2, "flavors": ["새콤", "달콤"], "foods": ["해산물", "가벼운 안주"]}
+      "profile": {"strength": 2, "flavors": ["새콤", "달콤"], "foods": ["해산물", "가벼운 안주"]},
+      "makers": [
+        {"name": "1950 씨유앳더탑", "brewery": "제주양조장", "strength": "12도", "note": "제주산 감귤로 빚은 과실주. 레몬 · 천혜향 맛도 있습니다.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00001394", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00001394"},
+        {"name": "자청비", "brewery": "제주양조장", "strength": "", "note": "'1950 씨유앳더탑'의 또 다른 맛. 공공데이터에 이름이 올라 있어요.", "image": "", "url": ""},
+        {"name": "혼디주", "brewery": "시트러스", "strength": "12도", "note": "감귤 농가가 모여 만든 감귤 발효주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000414", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000414"},
+        {"name": "마셔블랑", "brewery": "시트러스", "strength": "12도", "note": "감귤 과즙을 발효한 화이트 와인 같은 과실주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000389", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000389"},
+        {"name": "마셔블랑 스프링", "brewery": "시트러스", "strength": "9도", "note": "한라봉 과즙과 감귤꽃꿀을 더한 봄 한정 과실주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00001273", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00001273"},
+        {"name": "귤로만", "brewery": "제주와이너리", "strength": "7 · 8.5 · 10도", "note": "제주 감귤 원액으로 빚은 가벼운 감귤주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000637", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000637"},
+        {"name": "신례명주", "brewery": "시트러스", "strength": "50도", "note": "감귤 발효주를 두 번 내려 오크통에 익힌 술.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000533", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000533"},
+        {"name": "제주 감귤주", "brewery": "시트러스", "strength": "50도", "note": "제주 감귤로 내린 높은 도수의 증류주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00001055", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00001055"},
+        {"name": "미상25", "brewery": "시트러스", "strength": "25도", "note": "감귤 증류 원액으로 만든 25도 증류주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00001404", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00001404"}
+      ]
+    },
+    {
+      "id": "flower",
+      "name": "꽃술",
+      "kind": "꽃술",
+      "icon": "flower",
+      "strength": "술마다 다름",
+      "story": "제주에 피는 꽃을 담은 술입니다. 탐라아라길 양조장이 동백꽃 · 유채꽃 · 메밀꽃으로 꽃술 세 가지를 빚습니다.",
+      "taste": "꽃마다 다른 향",
+      "pairing": [],
+      "profile": {"strength": 2, "flavors": [], "foods": []},
+      "makers": [
+        {"name": "동백꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "겨울 제주를 붉게 물들이는 동백꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil"},
+        {"name": "유채꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "봄 제주의 노란 유채꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil"},
+        {"name": "메밀꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "제주 메밀밭의 하얀 메밀꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil"}
+      ]
     },
     {
       "id": "makgeolli",
@@ -71,7 +118,20 @@
       "story": "제주 사람들이 가장 흔하게 마시는 술입니다. 좁쌀이나 땅콩을 넣은 막걸리도 있습니다.",
       "taste": "부드럽고 살짝 달큰함",
       "pairing": ["해물파전", "몸국"],
-      "profile": {"strength": 1, "flavors": ["달콤", "구수"], "foods": ["해산물", "고기"]}
+      "profile": {"strength": 1, "flavors": ["달콤", "구수"], "foods": ["해산물", "고기"]},
+      "makers": [
+        {"name": "우도땅콩생막걸리", "brewery": "낙화곡주", "strength": "", "note": "우도 땅콩을 넣어 고소한 생막걸리.", "image": "", "url": ""},
+        {"name": "만덕7 제주생막걸리", "brewery": "만덕양조", "strength": "7도", "note": "제주 시내 건입동에서 빚는 생막걸리.", "image": "", "url": ""},
+        {"name": "섭씨5도", "brewery": "멜", "strength": "", "note": "조천읍 신촌에서 빚는 막걸리.", "image": "", "url": ""},
+        {"name": "이시보막걸리 오리지널", "brewery": "이시보", "strength": "12도", "note": "대정읍 이시보 양조장의 기본 막걸리.", "image": "", "url": ""},
+        {"name": "정글인제주", "brewery": "이시보", "strength": "9도", "note": "이시보 양조장이 빚는 개성 있는 막걸리.", "image": "", "url": ""},
+        {"name": "하마하마 오메기", "brewery": "하마하마", "strength": "", "note": "오메기떡의 맛을 살린 곽지 바닷가의 막걸리.", "image": "", "url": ""},
+        {"name": "하마하마 너티", "brewery": "하마하마", "strength": "", "note": "고소한 맛을 낸 하마하마의 막걸리.", "image": "", "url": ""},
+        {"name": "한바당", "brewery": "술도가제주바당", "strength": "12 · 15도", "note": "종달리 바닷가 마을에서 빚는 막걸리.", "image": "", "url": ""},
+        {"name": "천혜향탁주", "brewery": "제주곶밭", "strength": "8도", "note": "천혜향으로 상큼함을 더한 탁주.", "image": "", "url": ""},
+        {"name": "패치배치 만다린", "brewery": "제주곶밭", "strength": "8도", "note": "감귤 · 당유자 껍질과 귤꽃을 넣은 도수 높은 탁주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000929", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000929"},
+        {"name": "눈길", "brewery": "별꽃", "strength": "", "note": "막걸리 · 약주 · 소주 세 갈래로 빚는 별꽃의 막걸리.", "image": "", "url": ""}
+      ]
     },
     {
       "id": "craft-beer",
@@ -82,7 +142,11 @@
       "story": "제주에 양조장을 둔 수제 맥주입니다. 감귤 껍질을 넣은 밀맥주가 널리 알려져 있습니다.",
       "taste": "가볍고 감귤 향이 남",
       "pairing": ["흑돼지 튀김", "피자"],
-      "profile": {"strength": 1, "flavors": ["새콤", "깔끔"], "foods": ["고기", "가벼운 안주"]}
+      "profile": {"strength": 1, "flavors": ["새콤", "깔끔"], "foods": ["고기", "가벼운 안주"]},
+      "makers": [
+        {"name": "제주 위트 에일", "brewery": "제주맥주 양조장", "strength": "5.3도", "note": "감귤 껍질을 넣어 상큼한 향을 낸 밀맥주.", "image": "", "url": ""},
+        {"name": "페일 에일", "brewery": "맥파이 브루어리", "strength": "", "note": "맥파이 브루어리의 기본 에일.", "image": "", "url": ""}
+      ]
     },
     {
       "id": "soju",
@@ -93,7 +157,39 @@
       "story": "제주의 화산 암반수로 만드는 지역 소주입니다. 제주 식당 어디서나 볼 수 있습니다.",
       "taste": "깔끔하고 뒤가 짧음",
       "pairing": ["회", "고기국수"],
-      "profile": {"strength": 2, "flavors": ["깔끔"], "foods": ["해산물", "고기"]}
+      "profile": {"strength": 2, "flavors": ["깔끔"], "foods": ["해산물", "고기"]},
+      "makers": [
+        {"name": "한라산 21", "brewery": "한라산소주", "strength": "21도", "note": "제주 화산암반수로 만드는 제주의 대표 소주.", "image": "", "url": ""},
+        {"name": "한라산 17", "brewery": "한라산소주", "strength": "17도", "note": "도수를 낮춘 순한 한라산 소주.", "image": "", "url": ""}
+      ]
+    },
+    {
+      "id": "etc",
+      "name": "그 밖의 제주 술",
+      "kind": "기타",
+      "icon": "sparkle",
+      "strength": "술마다 다름",
+      "story": "한 갈래로 묶기 어렵거나, 아직 종류를 확인하지 못한 제주 술을 모았습니다. 알게 되는 대로 제자리를 찾아 줍니다.",
+      "taste": "술마다 다름",
+      "pairing": ["양조장에 물어보기"],
+      "profile": {"strength": 2, "flavors": [], "foods": []},
+      "makers": [
+        {"name": "흑돈주", "brewery": "탐라아라길 양조장", "strength": "", "note": "탐라아라길이 제주 음식과 함께 마시도록 빚은 푸드페어링 술.", "image": "", "url": "/dogam/aragil"},
+        {"name": "어우야", "brewery": "탐라아라길 양조장", "strength": "", "note": "탐라아라길이 제주 음식과 함께 마시도록 빚은 푸드페어링 술.", "image": "", "url": "/dogam/aragil"},
+        {"name": "주작", "brewery": "탐라아라길 양조장", "strength": "", "note": "탐라아라길이 제주 음식과 함께 마시도록 빚은 푸드페어링 술.", "image": "", "url": "/dogam/aragil"},
+        {"name": "바다유", "brewery": "탐라아라길 양조장", "strength": "", "note": "탐라아라길이 제주 음식과 함께 마시도록 빚은 푸드페어링 술.", "image": "", "url": "/dogam/aragil"},
+        {"name": "녹고의 눈물", "brewery": "토향", "strength": "16도", "note": "제주 섬오가피로 빚은 술.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000612", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000612"},
+        {"name": "백년초주", "brewery": "토향", "strength": "", "note": "제주 백년초 열매로 담근 술.", "image": "", "url": ""},
+        {"name": "한라댕유자25", "brewery": "토향", "strength": "", "note": "제주 댕유자로 향을 낸 술.", "image": "", "url": ""},
+        {"name": "제주리몬첼로", "brewery": "제주곶밭", "strength": "22도", "note": "레몬 향을 담은 제주곶밭의 리큐르.", "image": "", "url": ""},
+        {"name": "베리제주", "brewery": "제주곶밭", "strength": "22도", "note": "베리 향을 담은 제주곶밭의 리큐르.", "image": "", "url": ""},
+        {"name": "무릉리도원", "brewery": "제주곶밭", "strength": "22도", "note": "제주곶밭이 빚은 과일 리큐르.", "image": "", "url": ""},
+        {"name": "키위술", "brewery": "술도가제주바당", "strength": "40도", "note": "그린 · 골드 키위를 발효해 내린 증류주.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00000520", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00000520"},
+        {"name": "바띠", "brewery": "제주샘주", "strength": "21도", "note": "더술닷컴에 증류주로 올라 있지만 재료가 알려지지 않은 21도 술.", "image": "https://thesool.com/common/imageView.do?targetNm=PRODUCT&targetId=PR00001255", "url": "https://thesool.com/front/find/M000000082/view.do?productId=PR00001255"},
+        {"name": "애원283", "brewery": "제주샘주", "strength": "", "note": "제주샘주가 빚는 술. 종류는 아직 확인하지 못했어요.", "image": "", "url": ""},
+        {"name": "탐모라 시그니처", "brewery": "암퀘스트", "strength": "38도", "note": "탐모라는 프리미엄 · 진 · 시그니처로 나뉘어 한 갈래로 묶기 어려워요.", "image": "", "url": ""},
+        {"name": "밤너머35", "brewery": "술오름", "strength": "", "note": "술오름 양조장의 술. 종류는 아직 확인하지 못했어요.", "image": "", "url": ""}
+      ]
     }
   ],
   "products": [
@@ -265,22 +361,36 @@
     {"id": "daejeong", "name": "대정오일시장", "area": "서귀포시", "town": "대정읍 하모리", "lat": 33.218, "lng": 126.251, "days": "1 · 6일", "kinds": ["수산물", "채소", "곡물"], "note": "모슬포항 가까이에 서는 오일장. 방어와 자리돔 철에 붐빕니다."}
   ],
   "breweries": [
-    {"id": "jeju-saemju", "name": "제주샘주", "area": "제주시", "town": "애월읍", "lat": 33.433, "lng": 126.357, "drinks": ["오메기술", "고소리술"], "icon": "amphora", "note": "오메기술과 고소리술을 함께 빚는 양조장."},
-    {"id": "sul-ikneun-jip", "name": "제주술익는집", "area": "서귀포시", "town": "표선면 성읍리", "lat": 33.387, "lng": 126.8, "drinks": ["고소리술", "오메기술"], "icon": "still", "note": "성읍민속마을 가까이에서 대를 이어 고소리술을 내립니다."},
-    {"id": "citrus", "name": "시트러스", "area": "서귀포시", "town": "남원읍 신례리", "lat": 33.283, "lng": 126.632, "drinks": ["감귤 와인"], "icon": "citrus", "note": "감귤 농가가 모여 감귤로 술을 만듭니다."},
-    {"id": "hallasan-soju", "name": "한라산소주", "area": "제주시", "town": "한림읍", "lat": 33.405, "lng": 126.258, "drinks": ["제주 지역 소주"], "icon": "mountain", "note": "제주를 대표하는 지역 소주 공장."},
-    {"id": "jeju-beer", "name": "제주맥주 양조장", "area": "제주시", "town": "한림읍 금능", "lat": 33.389, "lng": 126.235, "drinks": ["제주 수제 맥주"], "icon": "wheat", "note": "감귤 껍질을 넣은 밀맥주로 알려진 양조장."},
-    {"id": "magpie", "name": "맥파이 브루어리", "area": "제주시", "town": "회천동", "lat": 33.49, "lng": 126.62, "drinks": ["제주 수제 맥주"], "icon": "bird", "note": "감귤 창고를 고쳐 만든 수제 맥주 양조장."}
+    {"id": "jeju-saemju", "name": "제주샘주", "area": "제주시", "town": "애월읍 상가리", "lat": 33.433, "lng": 126.357, "drinks": ["오메기술", "고소리술", "그 밖의 제주 술"], "icon": "amphora", "note": "오메기술과 고소리술을 함께 빚고, 감귤 진피를 넣은 약주 니모메도 만듭니다.", "address": "제주시 애월읍 애원로 283", "phone": "064-799-4225", "url": "https://jejusaemju.co.kr", "products": ["오메기술", "고소리술", "니모메", "세우리", "바띠", "애원283"], "visit": "더술닷컴 '찾아가는 양조장' · 시음 · 술 빚기 체험(예약)"},
+    {"id": "sul-ikneun-jip", "name": "제주술익는집", "area": "서귀포시", "town": "표선면 성읍리", "lat": 33.395, "lng": 126.79, "drinks": ["오메기술", "고소리술"], "icon": "still", "note": "성읍민속마을 가까이에서 대를 이어 고소리술을 내립니다. '제주고소리술익는집'으로도 불립니다.", "address": "서귀포시 표선면 중산간동로 4726", "phone": "0507-1416-5046", "url": "", "products": ["고소리술", "오메기 맑은술"], "visit": "더술닷컴 '찾아가는 양조장' · 시음 · 체험(예약)"},
+    {"id": "citrus", "name": "시트러스", "area": "서귀포시", "town": "남원읍 신례리", "lat": 33.283, "lng": 126.632, "drinks": ["감귤 술"], "icon": "citrus", "note": "감귤 농가가 모여 감귤로 발효주와 증류주를 만듭니다.", "address": "서귀포시 남원읍 신례천로 46", "phone": "064-767-9800", "url": "https://www.ehondiju.com/", "products": ["혼디주", "신례명주", "제주 감귤주", "미상25", "마셔블랑"], "visit": ""},
+    {"id": "jeju-yangjo", "name": "제주양조장", "area": "제주시", "town": "조천읍", "lat": 33.468, "lng": 126.668, "drinks": ["감귤 술"], "icon": "citrus", "note": "감귤 · 레몬 · 천혜향으로 빚은 '1950 씨유앳더탑'을 만듭니다.", "address": "제주시 조천읍 남조로 2064", "phone": "0507-1398-1950", "url": "", "products": ["1950 씨유앳더탑", "자청비"], "visit": ""},
+    {"id": "mel", "name": "멜", "area": "제주시", "town": "조천읍 신촌리", "lat": 33.538, "lng": 126.618, "drinks": ["제주 막걸리"], "icon": "bowl", "note": "조천읍 신촌에서 막걸리 '섭씨5도'를 빚습니다.", "address": "제주시 조천읍 신촌9길 26", "phone": "", "url": "", "products": ["섭씨5도"], "visit": ""},
+    {"id": "jeju-badang", "name": "술도가제주바당", "area": "제주시", "town": "구좌읍 종달리", "lat": 33.495, "lng": 126.88, "drinks": ["오메기술", "고소리술", "제주 막걸리", "그 밖의 제주 술"], "icon": "amphora", "note": "종달리 바닷가 마을에서 막걸리부터 약주 · 소주까지 빚습니다.", "address": "제주시 구좌읍 종달로5길 27", "phone": "", "url": "", "products": ["한바당", "맑은바당", "성산포소주", "메밀이슬", "제주낭만", "kiwi술"], "visit": "술 빚기 체험 · 시음 안내가 있어요"},
+    {"id": "sul-oreum", "name": "술오름", "area": "제주시", "town": "애월읍 용흥리", "lat": 33.44, "lng": 126.396, "drinks": ["고소리술", "그 밖의 제주 술"], "icon": "still", "note": "제주 보리로 소주를 내리는 애월의 양조장입니다.", "address": "제주시 애월읍 용흥2길 35", "phone": "", "url": "", "products": ["술오름", "제주보리", "밤너머35"], "visit": ""},
+    {"id": "jeju-winery", "name": "제주와이너리", "area": "제주시", "town": "애월읍 용흥리", "lat": 33.428, "lng": 126.41, "drinks": ["감귤 술"], "icon": "citrus", "note": "제주 감귤로 과실주 '귤로만'을 빚습니다.", "address": "제주시 애월읍 용흥7길 23", "phone": "064-799-5500", "url": "", "products": ["귤로만"], "visit": ""},
+    {"id": "hamahama", "name": "하마하마", "area": "제주시", "town": "애월읍 곽지리", "lat": 33.45, "lng": 126.305, "drinks": ["제주 막걸리"], "icon": "bowl", "note": "곽지 바닷가 가까이에서 오메기 · 너티 막걸리를 빚습니다.", "address": "제주시 애월읍 곽지1길 26-9", "phone": "", "url": "", "products": ["하마하마 오메기", "하마하마 너티"], "visit": ""},
+    {"id": "byeolkkot", "name": "별꽃", "area": "제주시", "town": "한림읍 금악리", "lat": 33.356, "lng": 126.305, "drinks": ["오메기술", "고소리술", "제주 막걸리"], "icon": "amphora", "note": "막걸리 '눈길' · 약주 '꽃길' · 소주 '숲길', 세 갈래 술을 빚습니다.", "address": "제주시 한림읍 광산로 491-1", "phone": "", "url": "", "products": ["눈길", "꽃길", "숲길"], "visit": ""},
+    {"id": "tohyang", "name": "토향", "area": "제주시", "town": "한경면", "lat": 33.326, "lng": 126.247, "drinks": ["그 밖의 제주 술"], "icon": "berry", "note": "백년초 · 유자 · 오가피처럼 제주 열매로 술을 담급니다.", "address": "제주시 한경면 연명로 372", "phone": "0507-1424-2521", "url": "", "products": ["녹고의 눈물", "백년초주", "한라댕유자25"], "visit": ""},
+    {"id": "nakhwagokju", "name": "낙화곡주", "area": "제주시", "town": "우도면", "lat": 33.508, "lng": 126.955, "drinks": ["제주 막걸리"], "icon": "bowl", "note": "우도 땅콩을 넣은 막걸리를 섬 안에서 빚습니다.", "address": "제주시 우도면 우도비양길 10", "phone": "0507-1328-8335", "url": "", "products": ["우도땅콩생막걸리", "낙화곡주"], "visit": "주조장 견학 안내가 있어요"},
+    {"id": "mandeok", "name": "만덕양조", "area": "제주시", "town": "건입동", "lat": 33.513, "lng": 126.537, "drinks": ["제주 막걸리"], "icon": "bowl", "note": "제주 시내 건입동에서 생막걸리 '만덕7'을 빚습니다.", "address": "제주시 연무정동길 22-1", "phone": "", "url": "", "products": ["만덕7 제주생막걸리"], "visit": ""},
+    {"id": "isibo", "name": "이시보", "area": "서귀포시", "town": "대정읍", "lat": 33.272, "lng": 126.215, "drinks": ["제주 막걸리"], "icon": "bowl", "note": "대정읍에서 바질 · 오메기처럼 개성 있는 막걸리를 빚습니다.", "address": "서귀포시 대정읍 도원남로158번길 36", "phone": "", "url": "https://instagram.com/isibo_brewery", "products": ["이시보막걸리 오리지널", "정글인제주", "이시보바질첨벙"], "visit": ""},
+    {"id": "amquest", "name": "암퀘스트", "area": "서귀포시", "town": "남원읍 의귀리", "lat": 33.33, "lng": 126.712, "drinks": ["그 밖의 제주 술"], "icon": "still", "note": "증류주 '탐모라'를 만드는 남원의 양조장입니다.", "address": "서귀포시 남원읍 서의로 234", "phone": "064-764-6781", "url": "", "products": ["탐모라"], "visit": ""},
+    {"id": "gachi", "name": "같이의가치", "area": "서귀포시", "town": "표선면", "lat": 33.37, "lng": 126.755, "drinks": ["고소리술"], "icon": "still", "note": "증류식 소주 '산듸'를 빚습니다.", "address": "서귀포시 표선면 번영로 2300-29", "phone": "", "url": "", "products": ["산듸"], "visit": ""},
+    {"id": "gottbatt", "name": "제주곶밭", "area": "서귀포시", "town": "상예동", "lat": 33.252, "lng": 126.385, "drinks": ["오메기술", "제주 막걸리", "그 밖의 제주 술"], "icon": "berry", "note": "제주 열매로 리큐르를 담그고, 메밀 약주 · 천혜향 탁주도 빚습니다.", "address": "서귀포시 일주서로 1262", "phone": "064-739-1254", "url": "https://www.jejugottbatt.com/", "products": ["제주리몬첼로", "베리제주", "무릉리도원", "제주메밀 맑은술", "천혜향탁주"], "visit": "양조 체험 · 방문 공간(화 · 수 쉼)"},
+    {"id": "hallasan-soju", "name": "한라산소주", "area": "제주시", "town": "한림읍", "lat": 33.405, "lng": 126.258, "drinks": ["제주 지역 소주"], "icon": "mountain", "note": "제주를 대표하는 지역 소주 공장.", "address": "", "phone": "", "url": "", "products": [], "visit": ""},
+    {"id": "jeju-beer", "name": "제주맥주 양조장", "area": "제주시", "town": "한림읍 금능", "lat": 33.389, "lng": 126.235, "drinks": ["제주 수제 맥주"], "icon": "wheat", "note": "감귤 껍질을 넣은 밀맥주로 알려진 양조장.", "address": "", "phone": "", "url": "", "products": [], "visit": ""},
+    {"id": "magpie", "name": "맥파이 브루어리", "area": "제주시", "town": "회천동", "lat": 33.485, "lng": 126.59, "drinks": ["제주 수제 맥주"], "icon": "bird", "note": "감귤 창고를 고쳐 만든 수제 맥주 양조장.", "address": "", "phone": "", "url": "", "products": [], "visit": ""}
   ],
   "restaurants": [
     {"id": "blackpork-street", "name": "제주시 흑돼지 거리", "kind": "음식점 거리", "area": "제주시", "region": "제주 시내", "town": "일도2동", "lat": 33.513, "lng": 126.531, "dishes": ["흑돼지 구이", "멜젓"], "drinks": ["고소리술", "제주 지역 소주"], "note": "두툼한 흑돼지를 숯불에 굽는 집이 한 골목에 모였습니다. 기름진 고기에는 깔끔한 증류주가 어울립니다."},
     {"id": "noodle-street", "name": "국수문화거리", "kind": "음식점 거리", "area": "제주시", "region": "제주 시내", "town": "일도2동 · 삼성혈 근처", "lat": 33.506, "lng": 126.528, "dishes": ["고기국수", "돔베고기"], "drinks": ["제주 막걸리", "제주 지역 소주"], "note": "돼지 뼈 국물의 고기국수와 돔베고기를 내는 집이 이어집니다."},
-    {"id": "dongmun-night", "name": "동문재래시장 야시장", "kind": "시장", "area": "제주시", "region": "제주 시내", "town": "이도1동", "lat": 33.512, "lng": 126.527, "dishes": ["흑돼지 꼬치", "전복 김밥", "귤 디저트"], "drinks": ["제주 수제 맥주", "감귤 와인"], "note": "저녁이면 먹거리 매대가 열립니다. 이것저것 맛보며 가벼운 술을 곁들이기 좋습니다."},
-    {"id": "dodu", "name": "도두동 횟집 거리", "kind": "음식점 거리", "area": "제주시", "region": "제주 시내", "town": "도두동", "lat": 33.508, "lng": 126.467, "dishes": ["한치 물회", "모둠 회"], "drinks": ["감귤 와인", "제주 지역 소주"], "note": "공항 가까운 포구. 여름 한치 물회에는 산뜻한 감귤 와인을 곁들여 보세요."},
+    {"id": "dongmun-night", "name": "동문재래시장 야시장", "kind": "시장", "area": "제주시", "region": "제주 시내", "town": "이도1동", "lat": 33.512, "lng": 126.527, "dishes": ["흑돼지 꼬치", "전복 김밥", "귤 디저트"], "drinks": ["제주 수제 맥주", "감귤 술"], "note": "저녁이면 먹거리 매대가 열립니다. 이것저것 맛보며 가벼운 술을 곁들이기 좋습니다."},
+    {"id": "dodu", "name": "도두동 횟집 거리", "kind": "음식점 거리", "area": "제주시", "region": "제주 시내", "town": "도두동", "lat": 33.508, "lng": 126.467, "dishes": ["한치 물회", "모둠 회"], "drinks": ["감귤 술", "제주 지역 소주"], "note": "공항 가까운 포구. 여름 한치 물회에는 산뜻한 감귤 와인을 곁들여 보세요."},
     {"id": "seongeup", "name": "성읍민속마을 향토 음식점", "kind": "마을 식당", "area": "서귀포시", "region": "표선", "town": "표선면 성읍리", "lat": 33.388, "lng": 126.799, "dishes": ["빙떡", "돔베고기", "몸국"], "drinks": ["오메기술", "고소리술"], "note": "고소리술을 대를 이어 내리는 마을. 옛 제주 음식과 마을의 술을 함께 맛봅니다."},
     {"id": "olle-market", "name": "서귀포매일올레시장", "kind": "시장", "area": "서귀포시", "region": "서귀포 시내", "town": "서귀동", "lat": 33.25, "lng": 126.564, "dishes": ["갈치구이", "오메기떡", "흑돼지 꼬치"], "drinks": ["오메기술", "제주 막걸리"], "note": "먹거리 골목이 길게 이어집니다. 달큰한 오메기술과 오메기떡은 같은 차조에서 나왔습니다."},
     {"id": "bomok", "name": "보목포구 자리물회 식당가", "kind": "음식점 거리", "area": "서귀포시", "region": "서귀포 시내", "town": "보목동", "lat": 33.245, "lng": 126.6, "dishes": ["자리물회", "자리구이"], "drinks": ["제주 막걸리", "제주 지역 소주"], "note": "초여름 자리돔 철에 찾아가세요. 시원한 물회에 막걸리 한 사발."},
-    {"id": "moseulpo", "name": "모슬포항 방어 식당가", "kind": "음식점 거리", "area": "서귀포시", "region": "대정", "town": "대정읍 하모리", "lat": 33.216, "lng": 126.251, "dishes": ["방어회", "방어 머리구이"], "drinks": ["고소리술", "감귤 와인"], "note": "겨울 방어철에 북적이는 서쪽 항구. 기름진 방어에는 독한 고소리술 한 모금."}
+    {"id": "moseulpo", "name": "모슬포항 방어 식당가", "kind": "음식점 거리", "area": "서귀포시", "region": "대정", "town": "대정읍 하모리", "lat": 33.216, "lng": 126.251, "dishes": ["방어회", "방어 머리구이"], "drinks": ["고소리술", "감귤 술"], "note": "겨울 방어철에 북적이는 서쪽 항구. 기름진 방어에는 독한 고소리술 한 모금."}
   ],
   "pairing_notice": "짝 맞추기의 조합은 화면을 보여 주려고 지은 예시입니다(공식 추천이 아닙니다). 음식과 술의 조합을 담은 공공데이터가 없어 직접 지었고, 그림도 직접 그렸습니다.",
   "pairings": [
@@ -301,20 +411,20 @@
     {"id": "gosari-gosori", "food": "고사리육개장", "food_group": "고기", "drink": "고소리술", "motif": "soup", "months": [4, 5], "season": "봄", "tags": ["구수", "깔끔"], "reason": "돼지고기와 고사리를 찢어 메밀가루로 걸쭉하게 끓인 제주식 육개장에 증류주의 깔끔함이 대비를 이룹니다.", "dummy": true},
     {"id": "gogiguksu-makgeolli", "food": "고기국수", "food_group": "고기", "drink": "제주 막걸리", "motif": "noodle", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "season": "사철", "tags": ["구수", "달콤"], "reason": "돼지 뼈 국물에 두툼한 수육을 얹은 국수에는 부드럽고 달큰한 막걸리가 편하게 어울립니다.", "dummy": true},
     {"id": "haemulpajeon-makgeolli", "food": "해물파전", "food_group": "해산물", "drink": "제주 막걸리", "motif": "pancake", "months": [6, 7, 8], "season": "장마철", "tags": ["기름진", "달콤"], "reason": "비 오는 날의 짝. 기름에 지진 전의 고소함을 막걸리의 탄산과 단맛이 씻어 줍니다.", "dummy": true},
-    {"id": "hanchimulhoe-citrus", "food": "한치물회", "food_group": "해산물", "drink": "감귤 와인", "motif": "squid", "months": [6, 7, 8], "season": "여름", "tags": ["시원", "새콤", "달콤"], "reason": "쫄깃한 여름 한치와 새콤한 물회 국물에 감귤 와인의 상큼한 향이 더해져 한여름 바다 맛이 납니다.", "dummy": true},
-    {"id": "godeungeohoe-citrus", "food": "고등어회", "food_group": "해산물", "drink": "감귤 와인", "motif": "sashimi", "months": [10, 11, 12], "season": "가을 · 겨울", "tags": ["기름진", "새콤"], "reason": "제주에서만 흔히 먹는 고등어회의 진한 기름기를 감귤의 산미가 가볍게 정리합니다.", "dummy": true},
+    {"id": "hanchimulhoe-citrus", "food": "한치물회", "food_group": "해산물", "drink": "감귤 술", "motif": "squid", "months": [6, 7, 8], "season": "여름", "tags": ["시원", "새콤", "달콤"], "reason": "쫄깃한 여름 한치와 새콤한 물회 국물에 감귤 와인의 상큼한 향이 더해져 한여름 바다 맛이 납니다.", "dummy": true},
+    {"id": "godeungeohoe-citrus", "food": "고등어회", "food_group": "해산물", "drink": "감귤 술", "motif": "sashimi", "months": [10, 11, 12], "season": "가을 · 겨울", "tags": ["기름진", "새콤"], "reason": "제주에서만 흔히 먹는 고등어회의 진한 기름기를 감귤의 산미가 가볍게 정리합니다.", "dummy": true},
     {"id": "boomal-beer", "food": "보말칼국수", "food_group": "해산물", "drink": "제주 수제 맥주", "motif": "noodle", "months": [3, 4, 5, 6, 7, 8, 9], "season": "봄 · 여름", "tags": ["구수", "깔끔", "시원"], "reason": "바다 고둥(보말)의 진한 초록 국물에 시원한 수제 맥주가 가볍게 곁들여집니다. 해안 걷기 뒤의 한 끼.", "dummy": true}
   ],
   "mine_notice": "나의 제주술의 색 · 술 짝은 화면을 보여 주려고 지은 예시입니다(공식 추천이 아닙니다). 사진은 분위기를 보여 주는 용도이며, 제주에서 찍은 것이 아닐 수 있습니다.",
   "colors": [
     {"id": "camellia", "no": "01", "name": "동백 붉은빛", "en": "Camellia Red", "hex": "#A3202C", "place": "위미 동백군락", "line": "눈 속에서도 지지 않는 꽃처럼, 속을 천천히 데우는 한 잔", "notes": ["묵직함", "구수", "긴 여운"], "drinks": ["고소리술", "오메기술"], "food": ["흑돼지 수육", "방어회"], "months": [11, 12, 1, 2, 3], "credit": {"author": "국립생태원", "license": "공공누리 제1유형"}},
-    {"id": "citrus", "no": "02", "name": "감귤 귤빛", "en": "Mandarin", "hex": "#E07A2C", "place": "서귀포 귤밭", "line": "햇볕을 머금은 귤밭처럼, 새콤달콤 환한 한 잔", "notes": ["새콤", "달콤", "산뜻"], "drinks": ["감귤 와인", "제주 수제 맥주"], "food": ["한라봉 디저트", "숙성 치즈", "귤 정과"], "months": [10, 11, 12, 1], "credit": {"author": "Kingfantastic", "license": "퍼블릭 도메인"}},
-    {"id": "canola", "no": "03", "name": "유채 노란빛", "en": "Canola Yellow", "hex": "#D9B92C", "place": "녹산로 · 산방산", "line": "봄 들판처럼 달큰하고 부드러운 한 사발", "notes": ["달콤", "구수", "부드러움"], "drinks": ["제주 막걸리", "감귤 와인"], "food": ["빙떡", "해물파전"], "months": [3, 4, 5], "credit": {"author": "Nas2", "license": "CC0"}},
+    {"id": "citrus", "no": "02", "name": "감귤 귤빛", "en": "Mandarin", "hex": "#E07A2C", "place": "서귀포 귤밭", "line": "햇볕을 머금은 귤밭처럼, 새콤달콤 환한 한 잔", "notes": ["새콤", "달콤", "산뜻"], "drinks": ["감귤 술", "제주 수제 맥주"], "food": ["한라봉 디저트", "숙성 치즈", "귤 정과"], "months": [10, 11, 12, 1], "credit": {"author": "Kingfantastic", "license": "퍼블릭 도메인"}},
+    {"id": "canola", "no": "03", "name": "유채 노란빛", "en": "Canola Yellow", "hex": "#D9B92C", "place": "녹산로 · 산방산", "line": "봄 들판처럼 달큰하고 부드러운 한 사발", "notes": ["달콤", "구수", "부드러움"], "drinks": ["제주 막걸리", "감귤 술"], "food": ["빙떡", "해물파전"], "months": [3, 4, 5], "credit": {"author": "Nas2", "license": "CC0"}},
     {"id": "gosari", "no": "04", "name": "고사리 순빛", "en": "Bracken Olive", "hex": "#7E6436", "place": "한라산 들녘", "line": "비 온 뒤 꺾은 고사리처럼, 구수하고 곧은 한 잔", "notes": ["구수", "깔끔", "쌉쌀"], "drinks": ["고소리술", "제주 막걸리"], "food": ["고사리 육개장", "고사리 전"], "months": [4, 5], "credit": {"author": "Fumikas Sagisavas", "license": "CC0"}},
     {"id": "oreum", "no": "05", "name": "오름 풀빛", "en": "Oreum Grass", "hex": "#5E8C46", "place": "새별오름 · 용눈이오름", "line": "풀 내음 나는 오름길 끝, 구수한 막걸리 한 사발", "notes": ["구수", "달콤", "편안함"], "drinks": ["제주 막걸리", "오메기술"], "food": ["메밀묵", "빙떡"], "months": [5, 6, 7, 8, 9], "credit": {"author": "제주영상문화산업진흥원", "license": "공공누리 제1유형"}},
     {"id": "jade", "no": "06", "name": "바다 옥빛", "en": "Jade Sea", "hex": "#2F8F9A", "place": "협재 · 금능 바다", "line": "얕은 바다처럼 시원하고 맑은 거품", "notes": ["청량", "새콤", "깔끔"], "drinks": ["제주 수제 맥주", "제주 지역 소주"], "food": ["한치 물회", "자리돔 강회"], "months": [6, 7, 8, 9], "credit": {"author": "lumoplank", "license": "CC0"}},
-    {"id": "hydrangea", "no": "07", "name": "수국 보랏빛", "en": "Hydrangea Violet", "hex": "#5B57A0", "place": "종달리 수국길", "line": "초여름 수국처럼 향긋하고 여린 한 잔", "notes": ["향긋", "달콤", "여림"], "drinks": ["감귤 와인", "오메기술"], "food": ["문어숙회", "과일 화채"], "months": [6, 7], "credit": {"author": "Bea.miau", "license": "CC0"}},
-    {"id": "cherry", "no": "08", "name": "왕벚 분홍빛", "en": "Cherry Pink", "hex": "#C97895", "place": "전농로 벚꽃길", "line": "흩날리는 꽃잎처럼 달콤하고 산뜻한 한 잔", "notes": ["달콤", "산뜻", "꽃향"], "drinks": ["오메기술", "감귤 와인"], "food": ["화전", "쑥떡"], "months": [3, 4], "credit": {"author": "국가유산청", "license": "공공누리 제1유형"}}
+    {"id": "hydrangea", "no": "07", "name": "수국 보랏빛", "en": "Hydrangea Violet", "hex": "#5B57A0", "place": "종달리 수국길", "line": "초여름 수국처럼 향긋하고 여린 한 잔", "notes": ["향긋", "달콤", "여림"], "drinks": ["감귤 술", "오메기술"], "food": ["문어숙회", "과일 화채"], "months": [6, 7], "credit": {"author": "Bea.miau", "license": "CC0"}},
+    {"id": "cherry", "no": "08", "name": "왕벚 분홍빛", "en": "Cherry Pink", "hex": "#C97895", "place": "전농로 벚꽃길", "line": "흩날리는 꽃잎처럼 달콤하고 산뜻한 한 잔", "notes": ["달콤", "산뜻", "꽃향"], "drinks": ["오메기술", "감귤 술"], "food": ["화전", "쑥떡"], "months": [3, 4], "credit": {"author": "국가유산청", "license": "공공누리 제1유형"}}
   ],
   "heritage": [
     {"drink": "오메기술", "history": "쌀이 귀한 섬에서 차조로 빚어 온 술."},
@@ -330,15 +440,15 @@
     "promotions": [
       {"id": "promo-oldtown", "name": "원도심 전통주 바 (예시)", "kind": "술집", "region": "제주 시내", "area": "제주시", "town": "제주시 원도심", "lat": 33.513, "lng": 126.522, "offer": "제주 전통주 석 잔 맛보기 세트 10% 할인", "period": "12월 한 달 (예시)", "drinks": ["오메기술", "고소리술"], "dummy": true, "image": "/enjoy/bottles.jpg", "credit": {"author": "Walnussbäumchen", "license": "CC0"}},
       {"id": "promo-market", "name": "시장 안 제주술 가게 (예시)", "kind": "가게", "region": "서귀포 시내", "area": "서귀포시", "town": "서귀포 시내 시장", "lat": 33.249, "lng": 126.565, "offer": "오메기술 · 막걸리 두 병 사면 오메기떡 한 팩", "period": "주말 (예시)", "drinks": ["오메기술", "제주 막걸리"], "dummy": true, "image": "/enjoy/market.jpg", "credit": {"author": "Abasaa", "license": "퍼블릭 도메인"}},
-      {"id": "promo-aewol", "name": "애월 바닷가 펍 (예시)", "kind": "술집", "region": "애월", "area": "제주시", "town": "애월읍 해안", "lat": 33.463, "lng": 126.31, "offer": "감귤 와인 한 잔 주문 시 귤 디저트", "period": "해 질 녘 (예시)", "drinks": ["감귤 와인", "제주 수제 맥주"], "dummy": true, "image": "/enjoy/festival.jpg", "credit": {"author": "jinho kim", "license": "CC0"}},
+      {"id": "promo-aewol", "name": "애월 바닷가 펍 (예시)", "kind": "술집", "region": "애월", "area": "제주시", "town": "애월읍 해안", "lat": 33.463, "lng": 126.31, "offer": "감귤 와인 한 잔 주문 시 귤 디저트", "period": "해 질 녘 (예시)", "drinks": ["감귤 술", "제주 수제 맥주"], "dummy": true, "image": "/enjoy/festival.jpg", "credit": {"author": "jinho kim", "license": "CC0"}},
       {"id": "promo-seongsan", "name": "성산 향토 주막 (예시)", "kind": "식당", "region": "성산", "area": "서귀포시", "town": "성산읍", "lat": 33.437, "lng": 126.913, "offer": "고소리술 한 잔 + 돔베고기 작은 접시 세트", "period": "겨울 (예시)", "drinks": ["고소리술"], "dummy": true, "image": "/enjoy/gosori-still.jpg", "credit": {"author": "국립중앙박물관", "license": "공공누리 제1유형"}},
       {"id": "promo-daejeong", "name": "모슬포 포구 횟집 (예시)", "kind": "식당", "region": "대정", "area": "서귀포시", "town": "대정읍 하모리", "lat": 33.217, "lng": 126.252, "offer": "방어회 주문 시 제주 막걸리 한 병", "period": "방어 철 11 ~ 2월 (예시)", "drinks": ["제주 막걸리", "고소리술"], "dummy": true, "image": "/enjoy/onggi.jpg", "credit": {"author": "14GTR", "license": "CC0"}}
     ],
     "online": [
       {"id": "thesool", "name": "더술닷컴", "kind": "전통주 안내 포털", "url": "https://thesool.com", "note": "농림축산식품부 · 한국농수산식품유통공사가 운영하는 우리술 안내 사이트. 술마다 만드는 곳과 사는 곳을 찾아볼 수 있습니다.", "drinks": [], "dummy": false},
       {"id": "online-jeju-mall", "name": "제주 술 온라인 상점 (예시)", "kind": "온라인 상점", "url": "", "note": "제주 양조장의 술을 모아 파는 상점 예시. 성인 인증 뒤 주문할 수 있습니다.", "drinks": ["오메기술", "고소리술", "제주 막걸리"], "dummy": true},
-      {"id": "online-brewery-store", "name": "양조장 직영 스토어 (예시)", "kind": "양조장 직영", "url": "", "note": "양조장이 직접 파는 온라인 가게 예시. 갓 빚은 술을 날짜 맞춰 보내 줍니다.", "drinks": ["오메기술", "감귤 와인"], "dummy": true},
-      {"id": "online-gift", "name": "제주 특산품 선물 몰 (예시)", "kind": "선물 몰", "url": "", "note": "제주 술과 특산품을 묶은 선물 세트 예시.", "drinks": ["감귤 와인", "제주 수제 맥주"], "dummy": true}
+      {"id": "online-brewery-store", "name": "양조장 직영 스토어 (예시)", "kind": "양조장 직영", "url": "", "note": "양조장이 직접 파는 온라인 가게 예시. 갓 빚은 술을 날짜 맞춰 보내 줍니다.", "drinks": ["오메기술", "감귤 술"], "dummy": true},
+      {"id": "online-gift", "name": "제주 특산품 선물 몰 (예시)", "kind": "선물 몰", "url": "", "note": "제주 술과 특산품을 묶은 선물 세트 예시.", "drinks": ["감귤 술", "제주 수제 맥주"], "dummy": true}
     ]
   }
 }
