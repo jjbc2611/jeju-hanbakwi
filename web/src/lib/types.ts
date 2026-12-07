@@ -276,7 +276,18 @@ export type LocalDrink = {
   makers: DrinkMaker[];
 };
 /** 제주에서 빚는 술 하나(찾기의 술 카드). brewery 는 Brewery 의 name. image · url 은 없으면 "". */
-export type DrinkMaker = { name: string; brewery: string; strength: string; note: string; image: string; url: string };
+export type DrinkMaker = {
+  name: string;
+  brewery: string;
+  strength: string;
+  note: string;
+  image: string;
+  url: string;
+  /** 찾기 메뉴의 분류(sool_groups 의 id). 종류를 확인 못 하면 "etc" */
+  type: string;
+};
+/** 찾기 화면의 분류 하나. icon 은 그림 이름(모르면 기본 그림). */
+export type SoolGroup = { id: string; name: string; icon: string; note: string };
 /** 취향 찾기에 쓰는 술의 성격. strength 1 가볍게 · 2 적당히 · 3 진하게. */
 export type DrinkProfile = { strength: number; flavors: string[]; foods: string[] };
 /** 특산품으로 만드는 음식 · 제품, 그리고 그 특산품을 다루는 곳(시장 · 음식점 거리 · 축제 …). */
@@ -359,6 +370,7 @@ export type LocalGuide = {
   company: LocalCompany;
   flowers: LocalFlower[];
   drinks: LocalDrink[];
+  sool_groups: SoolGroup[];
   products: LocalProduct[];
   shops: LocalShop[];
   breweries: Brewery[];
