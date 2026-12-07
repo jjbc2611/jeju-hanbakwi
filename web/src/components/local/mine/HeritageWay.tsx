@@ -4,7 +4,7 @@
 // 술 설명은 술 도감(guide.drinks) 그대로, 역사 한 줄은 서버(guide.heritage)에서 옵니다. 무형문화재 표시는 도감 글에 적힌 술에만 붙입니다.
 import Link from "next/link";
 import { Award, ArrowRight, ScrollText } from "lucide-react";
-import { BuyButton } from "@/components/local/LocalParts";
+import { BuyButton, SoolGroupLink } from "@/components/local/LocalParts";
 import { DOGAM_PAGES } from "@/lib/brand";
 import { drinkIcon } from "@/lib/localIcons";
 import { heritageDrinks } from "@/lib/mine";
@@ -60,6 +60,7 @@ export function HeritageWay({ guide }: { guide: LocalGuide }) {
                   </div>
                 ))}
               </dl>
+              <SoolGroupLink name={drink.name} drinks={guide.drinks} groups={guide.sool_groups} dark={dark} />
               <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href={BREWERIES}

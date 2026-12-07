@@ -267,6 +267,7 @@ export type LocalDrink = {
   name: string;
   kind: string;
   icon: string;
+  sool_group?: string; // 찾기 메뉴의 갈래(sool_groups 의 id) — 다른 메뉴가 찾기와 잇는 분류 표
   strength: string;
   story: string;
   taste: string;

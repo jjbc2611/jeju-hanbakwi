@@ -19,7 +19,7 @@ import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
 import { CamelliaGyul, Choga, Dolhareubang, JejuLandscape, Onggi } from "@/components/local/JejuScenes";
 import { AgeNote, BuyButton, FlowerSeal, IconBadge, LocalNotice, PairingSeal } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
-import { FLOWER_TONES, PAIRING_TONES, bloomFirst, drinkKinds, sealChar, toneAt } from "@/lib/aragil";
+import { FLOWER_TONES, PAIRING_TONES, bloomFirst, filledGroups, sealChar, soolCards, soolGroupHref, toneAt } from "@/lib/aragil";
 import { DOGAM, DOGAM_PAGES } from "@/lib/brand";
 import { drinkIcon, productIcon } from "@/lib/localIcons";
 import { randomWay } from "@/lib/mine";
@@ -232,23 +232,25 @@ function ThisMonth({ guide }: { guide: LocalGuide }) {
   );
 }
 
-// 04 — 제주 술 도감. 술마다 아기자기한 그림 카드로, 누르면 도감으로 들어갑니다.
+// 04 — 제주 술 도감. 찾기 메뉴와 같은 갈래(제주 막걸리 · 소주 …)를 그림 카드로, 누르면 찾기가 그 갈래를 고른 채로 열립니다.
 function Drinks({ guide }: { guide: LocalGuide }) {
+  const groups = filledGroups(guide.sool_groups, guide.drinks);
+  const total = soolCards(guide.drinks, "").length;
   return (
     <section className="space-y-8">
-      <SectionHead page={DRINKS} title="제주 술 도감" line={`섬의 곡식과 열매가 술이 되기까지 · ${drinkKinds(guide.drinks).length}갈래`} />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {guide.drinks.map((d) => {
-          const entry = drinkIcon(d.icon);
+      <SectionHead page={DRINKS} title="제주 술 도감" line={`섬의 곡식과 열매가 술이 되기까지 · ${groups.length}갈래 ${total}종`} />
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {groups.map((g) => {
+          const entry = drinkIcon(g.icon);
           return (
-            <li key={d.id}>
+            <li key={g.id}>
               <Link
-                href={DRINKS.href}
+                href={soolGroupHref(g.id)}
                 className="flex h-full flex-col items-center gap-3 rounded-card border border-gold/30 bg-surface px-3 py-6 text-center transition-transform hover:-translate-y-1"
               >
                 <IconBadge icon={entry.icon} tone={entry.tone} label={entry.label} size="lg" />
-                <span className="font-serif font-bold text-meok">{d.name}</span>
-                <span className={`rounded-pill px-2 py-0.5 text-[11px] font-semibold ${entry.tone.soft} ${entry.tone.ink}`}>{d.kind}</span>
+                <span className="font-serif font-bold text-meok [word-break:keep-all]">{g.name}</span>
+                <span className="text-xs text-muted">{soolCards(guide.drinks, g.id).length}종</span>
               </Link>
             </li>
           );

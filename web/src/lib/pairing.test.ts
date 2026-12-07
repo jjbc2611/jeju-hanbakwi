@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buyLinks, drinkCounts, groupPairings, keepPicked, pickVariety, sameDrinkFoods } from "./pairing";
+import { buyLinks, drinkCounts, drinkGroupId, groupPairings, keepPicked, keepPickedInGroup, pairingGroups, pickVariety, sameDrinkFoods } from "./pairing";
 import type { LocalPairing } from "./types";
 
 const pair = (id: string, food: string, food_group: string, drink: string): LocalPairing => ({
@@ -70,5 +70,35 @@ describe("buyLinks", () => {
     const all = [...links.food, ...links.drink];
     expect(all.every((l) => l.href.startsWith("/dogam/"))).toBe(true);
     expect(links.drink.map((l) => l.label)).toEqual(["빚는 양조장", "술 도감에서 보기"]);
+  });
+});
+
+describe("술로 거르기 — 찾기 갈래", () => {
+  const table = [
+    { name: "오메기술", sool_group: "yakju" },
+    { name: "고소리술", sool_group: "soju" },
+  ];
+  const groups = [
+    { id: "makgeolli", name: "제주 막걸리", icon: "bowl" },
+    { id: "yakju", name: "제주 약주 · 청주", icon: "glass" },
+    { id: "soju", name: "제주 소주", icon: "still" },
+  ];
+
+  it("술 이름을 분류 표로 갈래 id 로 — 모르면 빈 글", () => {
+    expect(drinkGroupId("오메기술", table)).toBe("yakju");
+    expect(drinkGroupId("모르는 술", table)).toBe("");
+  });
+
+  it("단추는 짝이 있는 갈래만, 메뉴 차례대로 짝 수와 함께", () => {
+    expect(pairingGroups(PAIRS, table, groups).map((g) => [g.name, g.count])).toEqual([
+      ["제주 약주 · 청주", 2],
+      ["제주 소주", 2],
+    ]);
+  });
+
+  it("갈래를 고르면 고른 음식이 그 갈래 짝이 아닐 때 그 갈래의 첫 짝으로", () => {
+    expect(keepPickedInGroup(PAIRS, "a", "soju", table)).toBe("b");
+    expect(keepPickedInGroup(PAIRS, "b", "soju", table)).toBe("b");
+    expect(keepPickedInGroup(PAIRS, "a", "", table)).toBe("a");
   });
 });

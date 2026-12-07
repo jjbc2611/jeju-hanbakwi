@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drinkFilters, kindHint, kindWord, makesDrink, shortDrinkName } from "./breweryDrinks";
+import { breweryGroups, drinkFilters, groupFilters, kindHint, kindWord, makesDrink, makesGroup, shortDrinkName } from "./breweryDrinks";
 
 const drinks = [
   { name: "오메기술", icon: "amphora" },
@@ -49,5 +49,37 @@ describe("kindHint", () => {
     expect(kindHint("제주 과일 리큐르", "리큐르")).toBe("");
     expect(kindHint("고소리술", "증류식 소주")).toBe("증류주");
     expect(kindHint("제주 막걸리", "탁주")).toBe("탁주");
+  });
+});
+
+describe("양조장 · 찾기 갈래", () => {
+  const groups = [{ id: "makgeolli" }, { id: "yakju" }, { id: "soju" }, { id: "flower" }];
+  const sool = [
+    { makers: [{ brewery: "제주샘주", type: "yakju" }, { brewery: "제주술익는집", type: "yakju" }] },
+    { makers: [{ brewery: "제주샘주", type: "soju" }, { brewery: "제주샘주", type: "soju" }, { brewery: "탐라아라길", type: "flower" }] },
+    { makers: [{ brewery: "멜", type: "makgeolli" }] },
+  ];
+  const places = [{ name: "제주샘주" }, { name: "제주술익는집" }, { name: "멜" }];
+
+  it("양조장이 빚는 술을 갈래별로 센다(메뉴 차례대로)", () => {
+    expect(breweryGroups("제주샘주", sool, groups)).toEqual([
+      { id: "yakju", count: 1 },
+      { id: "soju", count: 2 },
+    ]);
+    expect(breweryGroups("없는 곳", sool, groups)).toEqual([]);
+  });
+
+  it("갈래를 고르지 않으면 모두, 고르면 그 갈래를 빚는 곳만", () => {
+    expect(makesGroup("멜", sool, "")).toBe(true);
+    expect(makesGroup("멜", sool, "makgeolli")).toBe(true);
+    expect(makesGroup("멜", sool, "soju")).toBe(false);
+  });
+
+  it("단추는 지도에 있는 양조장이 빚는 갈래만 — 탐라아라길 꽃술은 빠진다", () => {
+    expect(groupFilters(places, sool, groups).map((f) => [f.group.id, f.count])).toEqual([
+      ["makgeolli", 1],
+      ["yakju", 2],
+      ["soju", 1],
+    ]);
   });
 });

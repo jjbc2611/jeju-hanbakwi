@@ -2,11 +2,16 @@
 // 술의 성격(profile)은 서버가 주고(GET /topics/local 의 drinks[].profile), 견주는 계산만 여기서 합니다.
 import type { LocalDrink } from "./types";
 
-export type MatchAnswers = { strength: number | null; flavor: string | null; food: string | null };
+/** "선택 안 함" — 답은 했지만 그 물음은 따지지 않습니다(null 은 아직 안 고름). */
+export const SKIP = "skip";
+
+export type MatchAnswers = { strength: number | typeof SKIP | null; flavor: string | null; food: string | null };
 
 export const EMPTY_ANSWERS: MatchAnswers = { strength: null, flavor: null, food: null };
 
-/** 물음과 고를 거리. value 는 서버의 profile 값과 같은 말입니다(food 의 "" 는 "술만 즐겨요"). */
+/** 물음과 고를 거리. value 는 서버의 profile 값과 같은 말입니다(food 의 "" 는 "술만 즐겨요"). 물음마다 맨 끝은 "선택 안 함"(SKIP). */
+const SKIP_OPTION = { value: SKIP, label: "선택 안 함", hint: "상관없어요" } as const;
+
 export const QUESTIONS = [
   {
     key: "strength",
@@ -15,6 +20,7 @@ export const QUESTIONS = [
       { value: 1, label: "가볍게", hint: "맥주 · 막걸리처럼 순하게" },
       { value: 2, label: "적당히", hint: "와인 · 약주 정도로" },
       { value: 3, label: "진하게", hint: "증류주처럼 한 모금 깊게" },
+      SKIP_OPTION,
     ],
   },
   {
@@ -25,6 +31,7 @@ export const QUESTIONS = [
       { value: "새콤", label: "새콤 · 과일 향", hint: "감귤처럼 산뜻하게" },
       { value: "깔끔", label: "깔끔하게", hint: "뒤가 짧고 개운하게" },
       { value: "구수", label: "구수하게", hint: "곡물 향이 진하게" },
+      SKIP_OPTION,
     ],
   },
   {
@@ -35,6 +42,7 @@ export const QUESTIONS = [
       { value: "해산물", label: "해산물", hint: "회 · 물회 · 생선구이" },
       { value: "가벼운 안주", label: "가벼운 안주", hint: "떡 · 전 · 과일" },
       { value: "", label: "술만 즐겨요", hint: "한 잔 그대로" },
+      SKIP_OPTION,
     ],
   },
 ] as const;
@@ -44,7 +52,7 @@ export type MatchResult = { drink: LocalDrink; score: number; percent: number; r
 // 점수표: 도수가 꼭 맞으면 4점(한 칸 어긋나면 1.5점), 맛이 맞으면 3점, 음식이 맞으면 3점. 가장 높은 점수는 10점입니다.
 const STRENGTH_WORDS = ["", "가볍게", "적당히", "진하게"];
 
-/** 세 물음에 모두 답했는지. */
+/** 세 물음에 모두 답했는지("선택 안 함"도 답입니다). */
 export function isComplete(answers: MatchAnswers): boolean {
   return answers.strength !== null && answers.flavor !== null && answers.food !== null;
 }
@@ -55,7 +63,8 @@ export function scoreDrink(drink: LocalDrink, answers: MatchAnswers): MatchResul
   const reasons: string[] = [];
   let score = 0;
   let max = 0;
-  if (answers.strength !== null) {
+  // "선택 안 함"(SKIP)은 그 물음을 점수에도 셈에도 넣지 않습니다
+  if (typeof answers.strength === "number") {
     max += 4;
     const gap = Math.abs(p.strength - answers.strength);
     if (gap === 0) {
@@ -65,7 +74,7 @@ export function scoreDrink(drink: LocalDrink, answers: MatchAnswers): MatchResul
       score += 1.5;
     }
   }
-  if (answers.flavor !== null) {
+  if (answers.flavor !== null && answers.flavor !== SKIP) {
     max += 3;
     if (p.flavors.includes(answers.flavor)) {
       score += 3;
@@ -73,7 +82,7 @@ export function scoreDrink(drink: LocalDrink, answers: MatchAnswers): MatchResul
     }
   }
   // "술만 즐겨요"("")는 음식을 따지지 않으므로 점수에도 셈에도 넣지 않습니다
-  if (answers.food) {
+  if (answers.food && answers.food !== SKIP) {
     max += 3;
     if (p.foods.includes(answers.food)) {
       score += 3;
@@ -82,6 +91,11 @@ export function scoreDrink(drink: LocalDrink, answers: MatchAnswers): MatchResul
   }
   const percent = max === 0 ? 0 : Math.round((score / max) * 100);
   return { drink, score, percent, reasons };
+}
+
+/** 따질 조건이 하나라도 있는지. 모두 "선택 안 함"(또는 술만 즐겨요)이면 맞춤 정도를 보이지 않습니다. */
+export function hasCriteria(answers: MatchAnswers): boolean {
+  return typeof answers.strength === "number" || (answers.flavor !== null && answers.flavor !== SKIP) || (!!answers.food && answers.food !== SKIP);
 }
 
 /** 잘 맞는 차례로. 점수가 같으면 도감에 적힌 차례 그대로입니다. */

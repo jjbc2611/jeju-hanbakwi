@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { ColorRing } from "@/components/local/mine/ColorRing";
-import { BuyButton } from "@/components/local/LocalParts";
+import { BuyButton, SoolGroupLink } from "@/components/local/LocalParts";
 import { SEASONS, colorIdsInSeason, colorPhoto, colorsInMonth, drinksOfColor, seasonOfMonth } from "@/lib/mine";
 import type { LocalGuide } from "@/lib/types";
 
@@ -80,6 +80,7 @@ export function ColorWay({ guide }: { guide: LocalGuide }) {
               </p>
               <p className="text-sm leading-relaxed text-hanji/70">{best.taste}</p>
               {drinks.length > 1 && <p className="text-xs text-hanji/60">함께 · {drinks.slice(1).map((d) => d.name).join(" · ")}</p>}
+              <SoolGroupLink name={best.name} drinks={guide.drinks} groups={guide.sool_groups} dark />
             </div>
           )}
           <p className="text-xs text-hanji/60">곁들임 · {picked.food.join(" · ")}</p>
