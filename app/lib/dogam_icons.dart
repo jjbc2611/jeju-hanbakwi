@@ -53,6 +53,9 @@ final _drinkIcons = <String, IconEntry>{
   'wheat': IconEntry('wheat', '밀 이삭', _yuchae),
   'mountain': IconEntry('mountain', '한라산', _bada),
   'bird': IconEntry('bird', '까치', _meok),
+  'glass': IconEntry('glass-water', '맑은 술잔', _bada),
+  'flower': IconEntry('jeju-flower', '제주 꽃', _dongbaek),
+  'sparkle': IconEntry('sparkles', '그 밖의 술', _bada),
 };
 final _drinkDefault = IconEntry('wine', '술잔', _gold);
 

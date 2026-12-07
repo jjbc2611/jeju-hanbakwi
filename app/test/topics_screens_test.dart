@@ -301,16 +301,25 @@ void main() {
       expect(find.text('3월의 꽃'), findsOneWidget);
     });
 
-    testWidgets('04 찾기: 분류 단추로 거른다', (tester) async {
+    testWidgets('04 찾기: 술 카드(탐라아라길 맨 앞) · 빈 분류는 메뉴에 없음 · 분류 단추로 거른다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
       await openPage(tester, '04  찾기');
 
-      expect(find.text('오메기술'), findsOneWidget);
-      expect(find.text('고소리술'), findsOneWidget);
-      await tester.tap(find.text('증류주').first);
+      expect(find.text('제주 맥주'), findsNothing); // 술이 없는 분류는 단추를 만들지 않음
+      expect(find.text('3종 가운데 1–3번째', findRichText: true), findsOneWidget);
+      await scrollTo(tester, find.text('동백꽃'));
+      // 탐라아라길 술(동백꽃)이 오메기술보다 앞(왼쪽 위)에
+      expect(tester.getTopLeft(find.text('동백꽃')).dx, lessThan(tester.getTopLeft(find.text('오메기술')).dx));
+      expect(find.text('탐라아라길 소개에서 보기'), findsOneWidget);
+      expect(find.text('검색해서 보기'), findsWidgets); // 상세 주소 · 누리집이 없으면 검색으로
+
+      await scrollTo(tester, find.text('제주 소주').first);
+      await tester.tap(find.text('제주 소주').first);
       await tester.pumpAndSettle();
+      expect(find.text('내려 받은 맑은 술'), findsOneWidget); // 고른 분류의 소개
       expect(find.text('오메기술'), findsNothing);
+      await scrollTo(tester, find.text('고소리술'));
       expect(find.text('고소리술'), findsOneWidget);
     });
 

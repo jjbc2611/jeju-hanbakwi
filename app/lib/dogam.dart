@@ -158,3 +158,80 @@ List<DrinkFilter> drinkFilters(List<Brewery> breweries, List<LocalDrink> drinks)
         if (breweries.any((b) => b.drinks.contains(d.name)))
           DrinkFilter(d.name, shortDrinkName(d.name), d.icon, breweries.where((b) => b.drinks.contains(d.name)).length),
     ];
+
+// ── 찾기의 술 카드(웹의 lib/aragil.ts 의 soolCards · pageOf · soolLink 와 같은 규칙) ──
+
+/// 찾기의 술 카드 한 장: 술(maker)과 그 술이 속한 갈래(drink).
+class SoolCard {
+  const SoolCard(this.maker, this.drink);
+  final DrinkMaker maker;
+  final LocalDrink drink;
+}
+
+/// 찾기의 술 카드들. [group] 분류(제주 막걸리 · 소주 …)의 술만, 빈 글자면 모든 술을 서버가 준 차례대로.
+/// [first] 에 양조장 이름(탐라아라길)을 주면 그 양조장의 술을 맨 앞으로 올립니다. 나머지 차례는 그대로입니다.
+List<SoolCard> soolCards(List<LocalDrink> drinks, String group, {String first = ''}) {
+  final cards = [
+    for (final d in drinks)
+      for (final m in d.makers)
+        if (group.isEmpty || m.type == group) SoolCard(m, d),
+  ];
+  if (first.isEmpty) return cards;
+  return [...cards.where((c) => c.maker.brewery == first), ...cards.where((c) => c.maker.brewery != first)];
+}
+
+/// 분류 가운데 술이 하나라도 있는 것만(서버가 준 차례대로). 빈 분류는 메뉴에 두지 않습니다.
+List<SoolGroup> filledGroups(List<SoolGroup> groups, List<LocalDrink> drinks) =>
+    [for (final g in groups) if (soolCards(drinks, g.id).isNotEmpty) g];
+
+/// 한 쪽에 보여 줄 카드 수. 두 줄 그리드로 6줄입니다(웹과 같은 12장).
+const soolPageSize = 12;
+
+/// 목록을 쪽으로 나눈 것 가운데 한 쪽. [page] 는 1부터입니다.
+class SoolPage<T> {
+  const SoolPage(this.items, this.page, this.pages);
+  final List<T> items;
+  final int page;
+  final int pages;
+}
+
+/// [page] 쪽(1부터). 쪽 번호가 넘치면 처음 · 끝 쪽으로 맞춥니다.
+SoolPage<T> pageOf<T>(List<T> items, int page, {int size = soolPageSize}) {
+  final pages = items.isEmpty ? 1 : (items.length + size - 1) ~/ size;
+  final now = page.clamp(1, pages);
+  final start = (now - 1) * size;
+  return SoolPage(items.sublist(start.clamp(0, items.length), (start + size).clamp(0, items.length)), now, pages);
+}
+
+/// 꽃술 도장의 색 — 술 이름에 든 꽃(동백 · 유채 · 메밀)으로 고릅니다. 꽃이 없으면 null.
+Tone? flowerSealTone(String name) {
+  const flowers = ['동백', '유채', '메밀'];
+  for (var i = 0; i < flowers.length; i++) {
+    if (name.contains(flowers[i])) return flowerTones[i];
+  }
+  return null;
+}
+
+/// 술 사진의 출처. 더술닷컴 사진은 공공누리 제1유형(출처표시)이라 사진마다 출처를 밝힙니다. 출처가 없으면 "".
+String photoCredit(String image) => image.contains('thesool.com') ? '더술닷컴' : '';
+
+/// 술 카드를 눌렀을 때 갈 곳. [inside] 면 도감 안 화면(탐라아라길 소개)입니다.
+class SoolLink {
+  const SoolLink(this.href, this.label);
+  final String href;
+  final String label;
+  bool get inside => href.startsWith('/');
+}
+
+/// 상세 페이지(더술닷컴 등)가 있으면 그곳, 없으면 양조장 누리집, 그것도 없으면 "양조장 술이름" 검색으로 잇습니다.
+SoolLink soolLink(DrinkMaker maker, List<Brewery> breweries) {
+  if (maker.url.startsWith('/')) return SoolLink(maker.url, '탐라아라길 소개에서 보기');
+  if (maker.url.isNotEmpty) {
+    return SoolLink(maker.url, maker.url.contains('thesool.com') ? '더술닷컴에서 자세히' : '자세히 보기');
+  }
+  for (final b in breweries) {
+    if (b.name == maker.brewery && b.url.isNotEmpty) return SoolLink(b.url, '양조장 누리집에서 보기');
+  }
+  final query = Uri.encodeQueryComponent('${maker.brewery} ${maker.name}');
+  return SoolLink('https://search.naver.com/search.naver?query=$query', '검색해서 보기');
+}

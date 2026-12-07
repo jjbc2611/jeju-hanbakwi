@@ -169,6 +169,10 @@ Map<String, dynamic> localJson({int month = 11}) => {
       'taste': '은은한 단맛',
       'pairing': ['옥돔구이', '빙떡'],
       'profile': {'strength': 2, 'flavors': ['달콤', '새콤'], 'foods': ['해산물', '가벼운 안주']},
+      'makers': [
+        {'name': '오메기술', 'brewery': '제주샘주', 'strength': '13도', 'note': '오메기떡으로 빚은 약주', 'image': '', 'url': '', 'type': 'yakju'},
+        {'name': '동백꽃', 'brewery': '탐라아라길 양조장', 'note': '동백꽃을 담은 꽃술', 'url': '/dogam/aragil', 'type': 'flower'},
+      ],
     },
     {
       'id': 'gosori',
@@ -180,7 +184,16 @@ Map<String, dynamic> localJson({int month = 11}) => {
       'taste': '깔끔하고 구수함',
       'pairing': ['돔베고기'],
       'profile': {'strength': 3, 'flavors': ['깔끔', '구수'], 'foods': ['고기']},
+      'makers': [
+        {'name': '고소리술', 'brewery': '성읍 양조장', 'strength': '40도', 'note': '옛 방식으로 내린 술', 'type': 'soju'},
+      ],
     },
+  ],
+  'sool_groups': [
+    {'id': 'yakju', 'name': '제주 약주 · 청주', 'icon': 'glass', 'note': '맑게 걸러 낸 술'},
+    {'id': 'beer', 'name': '제주 맥주', 'icon': 'beer', 'note': '술이 없는 분류'},
+    {'id': 'soju', 'name': '제주 소주', 'icon': 'still', 'note': '내려 받은 맑은 술'},
+    {'id': 'flower', 'name': '제주 꽃술', 'icon': 'flower', 'note': '꽃을 담은 술'},
   ],
   'products': [
     {

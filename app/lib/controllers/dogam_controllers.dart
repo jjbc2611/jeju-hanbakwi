@@ -88,18 +88,40 @@ class SeasonController extends LocalController {
   }
 }
 
-/// 04 찾기: 술 분류. "" 이면 전체.
+/// 04 찾기: 고른 분류("" 이면 전체)와 쪽. 탐라아라길 술을 맨 앞에 두고 12장씩 쪽으로 나눕니다.
 class DrinksController extends LocalController {
   DrinksController({required super.api});
 
-  String kind = '';
+  String group = '';
+  int page = 1;
 
-  List<String> get kinds => drinkKinds(data?.drinks ?? const []);
-  List<LocalDrink> get shown => filterDrinks(data?.drinks ?? const [], kind);
-  int countOf(String k) => filterDrinks(data?.drinks ?? const [], k).length;
+  List<LocalDrink> get _drinks => data?.drinks ?? const [];
+  // 술 카드가 하나도 없는 분류는 단추를 만들지 않습니다
+  List<SoolGroup> get groups => filledGroups(data?.soolGroups ?? const [], _drinks);
+  SoolGroup? get chosen => _groupOf(group);
+  List<SoolCard> get cards => soolCards(_drinks, group, first: data?.company.name ?? '');
+  SoolPage<SoolCard> get shown => pageOf(cards, page);
+  int countOf(String id) => soolCards(_drinks, id).length;
 
-  void setKind(String value) {
-    kind = value;
+  /// 카드 위 분류 알약에 쓸 분류(없는 id 면 null).
+  SoolGroup? groupOf(String id) => _groupOf(id);
+
+  SoolGroup? _groupOf(String id) {
+    for (final g in data?.soolGroups ?? const <SoolGroup>[]) {
+      if (g.id == id) return g;
+    }
+    return null;
+  }
+
+  /// 분류를 고르면 1쪽부터 봅니다.
+  void pick(String id) {
+    group = id;
+    page = 1;
+    notifyListeners();
+  }
+
+  void turn(int to) {
+    page = pageOf(cards, to).page;
     notifyListeners();
   }
 }
