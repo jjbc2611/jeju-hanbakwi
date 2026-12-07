@@ -13,6 +13,7 @@ import {
   Cookie,
   CookingPot,
   Cylinder,
+  Drumstick,
   EggFried,
   Fish,
   FishSymbol,
@@ -26,6 +27,7 @@ import {
   Mountain,
   Nut,
   PartyPopper,
+  Pizza,
   ShoppingBasket,
   Sparkles,
   Soup,
@@ -126,6 +128,8 @@ const FOOD_MOTIFS: Record<string, { icon: LucideIcon; label: string }> = {
   pancake: { icon: EggFried, label: "전" },
   roll: { icon: Cylinder, label: "말이떡" },
   "rice-cake": { icon: Cookie, label: "떡" },
+  chicken: { icon: Drumstick, label: "치킨" },
+  pizza: { icon: Pizza, label: "피자" },
 };
 const FOOD_TONES: Record<string, IconTone> = { 해산물: TONE.bada, 고기: TONE.meok, "가벼운 안주": TONE.memil };
 

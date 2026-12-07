@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buyLinks, drinkCounts, drinkGroupId, groupPairings, keepPicked, keepPickedInGroup, pairingGroups, pickVariety, sameDrinkFoods } from "./pairing";
+import { buyLinks, drinkCounts, drinkGroupId, groupPairings, keepPicked, keepPickedInGroup, pairingGroups, pickVariety, sameDrinkFoods, splitPopular } from "./pairing";
 import type { LocalPairing } from "./types";
 
 const pair = (id: string, food: string, food_group: string, drink: string): LocalPairing => ({
@@ -66,10 +66,19 @@ describe("sameDrinkFoods", () => {
 
 describe("buyLinks", () => {
   it("도감 안 화면으로만 잇는다(바깥 사이트 없음)", () => {
-    const links = buyLinks({ table: "/dogam/table", season: "/dogam/season", breweries: "/dogam/breweries", drinks: "/dogam/drinks" });
-    const all = [...links.food, ...links.drink];
-    expect(all.every((l) => l.href.startsWith("/dogam/"))).toBe(true);
-    expect(links.drink.map((l) => l.label)).toEqual(["빚는 양조장", "술 도감에서 보기"]);
+    const links = buyLinks({ table: "/dogam/table" });
+    expect(links.food.every((l) => l.href.startsWith("/dogam/"))).toBe(true);
+    // 시장 · 제철 재료는 빼고 곁들이는 음식점만 — 술은 찾기 카드로 잇습니다
+    expect(links.food.map((l) => l.label)).toEqual(["곁들이는 음식점"]);
+  });
+});
+
+describe("splitPopular", () => {
+  it("한 무리를 향토 음식과 대중 음식으로 나누고 차례는 그대로", () => {
+    const items = [PAIRS[0], { ...PAIRS[1], id: "x", food: "치킨", popular: true }, PAIRS[3], { ...PAIRS[1], id: "y", food: "피자", popular: true }];
+    const r = splitPopular(items);
+    expect(r.local.map((p) => p.food)).toEqual(["옥돔구이", "방어회"]);
+    expect(r.popular.map((p) => p.food)).toEqual(["치킨", "피자"]);
   });
 });
 

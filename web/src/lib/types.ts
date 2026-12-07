@@ -426,4 +426,6 @@ export type LocalPairing = {
   tags: string[];
   reason: string;
   dummy: boolean;
+  /** 치킨 · 피자 같은 대중 음식 — 무리마다 향토 음식 아래에 따로 보여 줍니다(없으면 향토 음식). */
+  popular?: boolean;
 };

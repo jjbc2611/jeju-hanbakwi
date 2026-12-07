@@ -128,6 +128,30 @@ export function soolGroupHref(id: string): string {
   return id ? `/dogam/drinks?group=${encodeURIComponent(id)}` : "/dogam/drinks";
 }
 
+/** 갈래마다 한 술만(앞의 것) — 한 화면에서 서로 다른 갈래의 술을 고루 추천할 때 씁니다. 분류 표에 없는 술은 뺍니다. */
+export function onePerGroup<T extends Pick<LocalDrink, "sool_group">>(drinks: T[], n = 2): T[] {
+  const out: T[] = [];
+  for (const d of drinks) {
+    if (out.length >= n) break;
+    if (d.sool_group && !out.some((o) => o.sool_group === d.sool_group)) out.push(d);
+  }
+  return out;
+}
+
+/**
+ * 찾기 바로가기 카드에 보일 것 — 그 갈래의 술 수와 앞의 몇 가지(같은 이름은 한 번만).
+ * 다른 메뉴가 "이 갈래에 이런 술이 있어요"를 짧게 보여 주고 찾기로 잇는 데 씁니다.
+ */
+export function groupPreview(drinks: LocalDrink[], group: string, n = 3): { count: number; picks: { name: string; strength: string }[] } {
+  const cards = soolCards(drinks, group);
+  const picks: { name: string; strength: string }[] = [];
+  for (const { maker } of cards) {
+    if (picks.length >= n) break;
+    if (!picks.some((p) => p.name === maker.name)) picks.push({ name: maker.name, strength: maker.strength });
+  }
+  return { count: cards.length, picks };
+}
+
 /** 술 이름(오메기술 · 제주 소주 …)이 드는 찾기 갈래 — 서버의 분류 표(drinks[].sool_group). 모르는 이름이면 undefined. */
 export function groupOfDrink(name: string, drinks: Pick<LocalDrink, "name" | "sool_group">[], groups: SoolGroup[]): SoolGroup | undefined {
   const id = drinks.find((d) => d.name === name)?.sool_group;

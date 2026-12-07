@@ -5,7 +5,8 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { ColorRing } from "@/components/local/mine/ColorRing";
-import { BuyButton, SoolGroupLink } from "@/components/local/LocalParts";
+import { SoolFindCard } from "@/components/local/LocalParts";
+import { onePerGroup } from "@/lib/aragil";
 import { SEASONS, colorIdsInSeason, colorPhoto, colorsInMonth, drinksOfColor, seasonOfMonth } from "@/lib/mine";
 import type { LocalGuide } from "@/lib/types";
 
@@ -19,6 +20,8 @@ export function ColorWay({ guide }: { guide: LocalGuide }) {
   const picked = colors.find((c) => c.id === pickId) ?? colors[0];
   const drinks = drinksOfColor(picked, guide.drinks);
   const best = drinks[0];
+  // 한 술만이 아니라 서로 다른 갈래의 술을 고루 — 갈래마다 찾기 바로가기 카드 하나씩
+  const picks = onePerGroup(drinks);
   const focusIds = colorIdsInSeason(colors, season);
   const nowSeason = seasonOfMonth(guide.month);
 
@@ -72,21 +75,15 @@ export function ColorWay({ guide }: { guide: LocalGuide }) {
               </li>
             ))}
           </ul>
-          {best && (
-            <div className="space-y-2 border-t border-hanji/15 pt-4">
-              <p className="text-[11px] font-semibold tracking-[0.3em] text-gold-light">으뜸의 한 잔</p>
-              <p className="font-serif text-2xl font-bold">
-                {best.name} <span className="text-sm font-normal text-hanji/60">{best.kind}</span>
-              </p>
-              <p className="text-sm leading-relaxed text-hanji/70">{best.taste}</p>
-              {drinks.length > 1 && <p className="text-xs text-hanji/60">함께 · {drinks.slice(1).map((d) => d.name).join(" · ")}</p>}
-              <SoolGroupLink name={best.name} drinks={guide.drinks} groups={guide.sool_groups} dark />
+          {picks.length > 0 && (
+            <div className="space-y-3 border-t border-hanji/15 pt-4">
+              <p className="text-[11px] font-semibold tracking-[0.3em] text-gold-light">이 색에 어울리는 술</p>
+              {picks.map((d) => (
+                <SoolFindCard key={d.id} name={d.name} kicker={`${d.name} · 같은 갈래`} drinks={guide.drinks} groups={guide.sool_groups} dark />
+              ))}
             </div>
           )}
           <p className="text-xs text-hanji/60">곁들임 · {picked.food.join(" · ")}</p>
-          <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
-            <BuyButton company={guide.company} name={best?.name} dark />
-          </div>
           <p className="text-[10px] text-hanji/45">
             사진 · {picked.credit.author} ({picked.credit.license})
           </p>
