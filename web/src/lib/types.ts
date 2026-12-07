@@ -426,6 +426,8 @@ export type LocalPairing = {
   tags: string[];
   reason: string;
   dummy: boolean;
-  /** 치킨 · 피자 같은 대중 음식 — 무리마다 향토 음식 아래에 따로 보여 줍니다(없으면 향토 음식). */
+  /** 닭강정 · 초밥 같은 대중 음식 — 무리마다 향토 음식 아래에 따로 보여 줍니다(없으면 향토 음식). */
   popular?: boolean;
+  /** 짝의 출처(예: 더술닷컴 「니모메」 어울리는 음식). 비면 지은 예시. */
+  source?: string;
 };

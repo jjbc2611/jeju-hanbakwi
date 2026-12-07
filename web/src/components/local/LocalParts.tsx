@@ -29,7 +29,7 @@ export function DrinkTagLink({ name, drinks, groups }: { name: string; drinks: L
 }
 
 /**
- * 찾기 바로가기 카드 — 갈래 그림 · 이름 · 몇 종 · 그 갈래의 술 세 가지 · "찾기에서 보기" 단추.
+ * 찾기 바로가기 카드 — 갈래 그림 · 이름 · 몇 종 · 그 갈래의 술 두 가지 · "찾기에서 보기" 단추. 한 줄로 작게 둡니다.
  * 나의 제주술 네 갈래(색 · 취향 · 음식 · 전통주) 모두 결과 끝에 이 카드를 둬서, 어디서 추천받든 같은 모양으로 찾기에 닿습니다.
  * 술 이름(name)을 분류 표로 갈래에 잇고, 표에 없거나 술이 없는 갈래면 그리지 않습니다.
  */
@@ -48,30 +48,30 @@ export function SoolFindCard({
 }) {
   const group = groupOfDrink(name, drinks, groups);
   if (!group) return null;
-  const { count, picks } = groupPreview(drinks, group.id);
+  const { count, picks } = groupPreview(drinks, group.id, 2);
   if (count === 0) return null;
   const { icon: Icon, tone } = drinkIcon(group.icon);
   return (
     <div
-      className={`flex flex-col gap-4 rounded-card border p-4 sm:flex-row sm:items-center ${
+      className={`flex flex-col gap-3 rounded-xl border px-3.5 py-3 sm:flex-row sm:items-center ${
         dark ? "border-gold/45 bg-hanji/5 text-hanji" : "border-gold/35 bg-surface text-meok"
       }`}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-4">
-        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${dark ? "bg-hanji" : tone.soft} ${tone.ink}`}>
-          <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${dark ? "bg-hanji" : tone.soft} ${tone.ink}`}>
+          <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className={`text-[11px] font-bold tracking-[0.2em] ${dark ? "text-gold-light" : "text-gold"}`}>{kicker}</p>
-          <p className="mt-0.5 font-serif text-lg font-bold">
+          <p className={`text-[10px] font-bold tracking-[0.2em] ${dark ? "text-gold-light" : "text-gold"}`}>{kicker}</p>
+          <p className="font-serif text-base font-bold leading-snug">
             {group.name}
             <span className={`ml-1.5 font-sans text-xs font-normal ${dark ? "text-hanji/60" : "text-muted"}`}>{count}종</span>
           </p>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
+          <ul className="mt-1 flex flex-wrap gap-1">
             {picks.map((p) => (
               <li
                 key={p.name}
-                className={`rounded-pill px-2.5 py-0.5 text-xs font-semibold ${dark ? "bg-hanji/10 text-hanji" : "bg-hanji text-meok"}`}
+                className={`rounded-pill px-2 py-px text-[11px] font-semibold ${dark ? "bg-hanji/10 text-hanji" : "bg-hanji text-meok"}`}
               >
                 {p.name}
                 {p.strength && <span className={`ml-1 font-normal ${dark ? "text-hanji/60" : "text-muted"}`}>{p.strength}</span>}
@@ -82,12 +82,12 @@ export function SoolFindCard({
       </div>
       <Link
         href={soolGroupHref(group.id)}
-        className={`inline-flex shrink-0 items-center justify-center gap-1.5 self-start rounded-pill px-5 py-2.5 text-sm font-bold transition-colors sm:self-center ${
+        className={`inline-flex shrink-0 items-center justify-center gap-1 self-start rounded-pill px-4 py-2 text-xs font-bold transition-colors sm:self-center ${
           dark ? "bg-gold text-meok hover:bg-hanji" : "bg-meok text-hanji hover:bg-gold hover:text-meok"
         }`}
       >
         찾기에서 보기
-        <ArrowRight size={16} aria-hidden="true" />
+        <ArrowRight size={14} aria-hidden="true" />
       </Link>
     </div>
   );

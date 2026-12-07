@@ -216,6 +216,7 @@ function Detail({ guide, pairings, picked }: { guide: LocalGuide; pairings: Loca
         </p>
       </div>
       <p className="text-sm leading-relaxed text-ink">{picked.reason}</p>
+      {picked.source && <p className="-mt-2 text-[11px] text-muted">출처 · {picked.source}</p>}
       <ul className="flex flex-wrap gap-1.5" aria-label="맛 꼬리표">
         {picked.tags.map((t) => (
           <li key={t} className="rounded-pill bg-bada/10 px-2.5 py-0.5 text-xs text-bada">
