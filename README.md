@@ -221,6 +221,7 @@ cd app; flutter analyze; flutter test
 | [스토어에 앱 올리기](docs/store-release.md) | 구글 플레이 · 앱 스토어 등록 비용 · 조건 · 순서 |
 | [배포 안내](docs/deploy.md) | Supabase + Vercel 무료 등급에 올리는 순서 |
 | [운영과 수정](docs/operations.md) | "이걸 바꾸려면 어디를", 사고 대응 |
+| [인수인계](docs/HANDOFF.md) | 지금 상태 · 최근 작업 · 남은 일 · 일하는 방식 한 장 |
 | [체크리스트](docs/CHECKLIST.md) | 무엇을 확인했고 무엇이 남았는지 |
 | [기업 주제 샘플](docs/topics.md) | 술과 특산품 주제를 데이터로 풀어 본 것 |
 | [사진 출처](docs/photo-credits.md) | 사진의 저작자와 라이선스 |
