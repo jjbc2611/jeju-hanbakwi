@@ -225,6 +225,20 @@ def test_local_sool_groups_one_menu():
     assert all(t == ("flower" if name.endswith("꽃") else "etc") for name, t in ours.items())
 
 
+def test_local_drinks_point_to_one_sool_group():
+    """분류 표: 술 아홉 갈래마다 찾기 갈래 하나(sool_group). 다른 메뉴는 이 표로 찾기와 이어집니다."""
+    data = load_data("topic_local.json")
+    ids = {g["id"] for g in data["sool_groups"]}
+    table = {d["name"]: d["sool_group"] for d in data["drinks"]}
+    assert all(g in ids for g in table.values())
+    assert table["오메기술"] == "yakju" and table["고소리술"] == "soju"
+    assert table["감귤 술"] == "fruit" and table["꽃술"] == "flower" and table["그 밖의 제주 술"] == "etc"
+    # 다른 메뉴가 쓰는 술 이름은 모두 분류 표에 있습니다(없으면 찾기와 잇지 못함)
+    used = {n for b in data["breweries"] for n in b["drinks"]} | {n for r in data["restaurants"] for n in r["drinks"]}
+    used |= {p["drink"] for p in data["pairings"]} | {n for c in data["colors"] for n in c["drinks"]} | {h["drink"] for h in data["heritage"]}
+    assert used <= set(table)
+
+
 def test_local_makers_and_brewery_details():
     """찾기의 "제주에서 빚는 술"은 경험하기에 있는 양조장(또는 탐라아라길)을 가리키고, 양조장의 방문 정보는 모양이 맞아야 합니다."""
     data = load_data("topic_local.json")

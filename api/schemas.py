@@ -426,6 +426,7 @@ class LocalDrink(BaseModel):
     name: str
     kind: str
     icon: str       # 화면이 고를 그림 이름. 모르는 이름이면 화면이 기본 그림을 씁니다
+    sool_group: str = ""  # 찾기 메뉴의 갈래(sool_groups 의 id) — 다른 메뉴가 이 술을 찾기와 잇는 분류 표
     strength: str
     story: str
     taste: str
