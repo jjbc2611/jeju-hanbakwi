@@ -45,3 +45,23 @@ export function drinkFilters(
     }))
     .filter((f) => f.count > 0);
 }
+
+type MakerLike = { makers?: { brewery: string; type: string }[] };
+
+/** 양조장이 빚는 술을 찾기 갈래별로 센 것 — 술 카드(makers) 가운데 이 양조장 것만, 갈래는 메뉴 차례대로. */
+export function breweryGroups(brewery: string, drinks: MakerLike[], groups: { id: string }[]): { id: string; count: number }[] {
+  const makers = drinks.flatMap((d) => d.makers ?? []).filter((m) => m.brewery === brewery);
+  return groups.map((g) => ({ id: g.id, count: makers.filter((m) => m.type === g.id).length })).filter((g) => g.count > 0);
+}
+
+/** 이 양조장이 그 갈래의 술을 빚는지. 갈래를 고르지 않았으면(빈 id) 모두 보입니다. */
+export function makesGroup(brewery: string, drinks: MakerLike[], group: string): boolean {
+  return !group || drinks.some((d) => (d.makers ?? []).some((m) => m.brewery === brewery && m.type === group));
+}
+
+/** "술 종류로 보기" 단추 — 찾기와 같은 갈래, 한 곳이라도 빚는 갈래만, 빚는 양조장 수와 함께. */
+export function groupFilters<G extends { id: string }>(breweries: { name: string }[], drinks: MakerLike[], groups: G[]): { group: G; count: number }[] {
+  return groups
+    .map((group) => ({ group, count: breweries.filter((b) => makesGroup(b.name, drinks, group.id)).length }))
+    .filter((f) => f.count > 0);
+}

@@ -5,10 +5,10 @@
 // food 를 주면 그 음식을 내는 곳에 "이 음식이 있어요" 표시를 붙이고 앞에 세웁니다.
 import { useMemo, useState } from "react";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
-import { IconBadge } from "@/components/local/LocalParts";
+import { DrinkTagLink, IconBadge } from "@/components/local/LocalParts";
 import { drinkIcon, placeIcon } from "@/lib/localIcons";
 import { placesForFood } from "@/lib/mine";
-import type { LocalGuide, LocalRestaurant } from "@/lib/types";
+import type { LocalDrink, LocalGuide, LocalRestaurant, SoolGroup } from "@/lib/types";
 
 const CITIES = ["제주시", "서귀포시"] as const;
 
@@ -78,7 +78,16 @@ export function TablePlaces({ guide, drink: outerDrink, onDrink, food }: { guide
               </h2>
               <ul className="grid gap-4 md:grid-cols-2">
                 {list.map((r) => (
-                  <PlaceCard key={r.id} place={r} here={r.id === picked} faded={!fits(r)} hasFood={!!food && r.dishes.includes(food)} onPick={() => pick(r.id)} />
+                  <PlaceCard
+                    key={r.id}
+                    place={r}
+                    here={r.id === picked}
+                    faded={!fits(r)}
+                    hasFood={!!food && r.dishes.includes(food)}
+                    onPick={() => pick(r.id)}
+                    drinks={guide.drinks}
+                    groups={guide.sool_groups}
+                  />
                 ))}
               </ul>
             </section>
@@ -90,18 +99,31 @@ export function TablePlaces({ guide, drink: outerDrink, onDrink, food }: { guide
 }
 
 // 음식점 카드: 위에 종류 · 지역, 가운데 이름과 이야기, 아래에 대표 음식(금빛)과 어울리는 술(먹색) 꼬리표.
-function PlaceCard({ place, here, faded, hasFood, onPick }: { place: LocalRestaurant; here: boolean; faded: boolean; hasFood: boolean; onPick: () => void }) {
+function PlaceCard({
+  place,
+  here,
+  faded,
+  hasFood,
+  onPick,
+  drinks,
+  groups,
+}: {
+  place: LocalRestaurant;
+  here: boolean;
+  faded: boolean;
+  hasFood: boolean;
+  onPick: () => void;
+  drinks: LocalDrink[];
+  groups: SoolGroup[];
+}) {
   const kind = placeIcon(place.kind);
   return (
-    <li className={`transition-opacity ${faded ? "opacity-40" : ""}`}>
-      <button
-        type="button"
-        aria-pressed={here}
-        onClick={onPick}
-        className={`flex h-full w-full flex-col gap-4 rounded-card border bg-surface p-5 text-left transition-shadow ${
-          here ? "border-meok shadow-md ring-2 ring-gold/50" : "border-gold/30 hover:border-gold"
-        }`}
-      >
+    <li
+      className={`flex flex-col rounded-card border bg-surface transition ${faded ? "opacity-40" : ""} ${
+        here ? "border-meok shadow-md ring-2 ring-gold/50" : "border-gold/30 hover:border-gold"
+      }`}
+    >
+      <button type="button" aria-pressed={here} onClick={onPick} className="flex flex-1 flex-col gap-4 rounded-card p-5 pb-2 text-left">
         <span className="flex items-center gap-3">
           <IconBadge icon={kind.icon} tone={kind.tone} label={kind.label} size="sm" />
           <span className="text-xs font-semibold tracking-widest text-gold">{place.kind}</span>
@@ -122,16 +144,14 @@ function PlaceCard({ place, here, faded, hasFood, onPick }: { place: LocalRestau
               </span>
             ))}
           </span>
-          <span className="flex flex-wrap items-center gap-1.5">
-            <span className="w-16 shrink-0 text-[11px] font-semibold text-muted">어울리는 술</span>
-            {place.drinks.map((name) => (
-              <span key={name} className="rounded-pill bg-meok px-2.5 py-0.5 text-xs font-semibold text-gold">
-                {name}
-              </span>
-            ))}
-          </span>
         </span>
       </button>
+      <p className="flex flex-wrap items-center gap-1.5 px-5 pb-5">
+        <span className="w-16 shrink-0 text-[11px] font-semibold text-muted">어울리는 술</span>
+        {place.drinks.map((name) => (
+          <DrinkTagLink key={name} name={name} drinks={drinks} groups={groups} />
+        ))}
+      </p>
     </li>
   );
 }

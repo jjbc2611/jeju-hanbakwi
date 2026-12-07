@@ -7,6 +7,7 @@
 // 사진은 더술닷컴(공공누리 제1유형, 출처표시)에서 가져와 사진마다 출처를 적고, 없는 술은 "이미지 준비 중" 그림을 씁니다.
 // 분류는 누구나 아는 술 갈래(제주 막걸리 · 소주 · 맥주 …) 하나로 나눕니다(서버의 sool_groups).
 // "전체"일 때는 분류마다의 그림 바로가기를, 분류를 고르면 그 분류의 짧은 소개를 위에 보여 줍니다.
+// 주소에 ?group=<id> 가 있으면 그 분류를 고른 채로 엽니다(홈 · 경험하기 · 나의 제주술 등이 이 주소로 잇습니다).
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -16,6 +17,13 @@ import { filledGroups, flowerSealTone, pageOf, photoCredit, SOOL_PAGE_SIZE, sool
 import { drinkIcon } from "@/lib/localIcons";
 import type { Brewery, LocalGuide, SoolGroup } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
+
+/** 주소의 ?group= 이 메뉴에 있는 갈래면 그 id, 아니면 ""(전체). */
+function startGroup(groups: SoolGroup[]): string {
+  if (typeof window === "undefined") return "";
+  const id = new URLSearchParams(window.location.search).get("group") ?? "";
+  return groups.some((g) => g.id === id) ? id : "";
+}
 
 export default function DrinksPage() {
   const guide = useLocalGuide();
@@ -30,7 +38,8 @@ export default function DrinksPage() {
 }
 
 function Drinks({ guide }: { guide: LocalGuide }) {
-  const [group, setGroup] = useState("");
+  // 다른 메뉴에서 "?group=soju" 로 들어오면 그 갈래를 고른 채로 엽니다(자료를 받은 뒤 그리므로 브라우저에서만 읽힘)
+  const [group, setGroup] = useState(() => startGroup(guide.sool_groups));
   const [page, setPage] = useState(1);
   const listTop = useRef<HTMLDivElement>(null);
   // 술 카드가 하나도 없는 분류는 단추를 만들지 않습니다

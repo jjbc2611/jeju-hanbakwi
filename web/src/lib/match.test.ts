@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_ANSWERS, QUESTIONS, isComplete, matchDrinks, scoreDrink } from "./match";
+import { EMPTY_ANSWERS, QUESTIONS, SKIP, hasCriteria, isComplete, matchDrinks, scoreDrink } from "./match";
 import type { LocalDrink } from "./types";
 
 const drink = (id: string, strength: number, flavors: string[], foods: string[]): LocalDrink => ({
@@ -75,5 +75,28 @@ describe("물음", () => {
 
   it("물음은 도수 · 맛 · 음식 셋", () => {
     expect(QUESTIONS.map((q) => q.key)).toEqual(["strength", "flavor", "food"]);
+  });
+});
+
+describe("선택 안 함", () => {
+  it("물음마다 맨 끝에 '선택 안 함'이 있다", () => {
+    for (const q of QUESTIONS) expect(q.options.at(-1)).toMatchObject({ value: SKIP, label: "선택 안 함" });
+  });
+
+  it("'선택 안 함'도 답이라 세 물음을 다 고른 것으로 본다", () => {
+    expect(isComplete({ strength: SKIP, flavor: SKIP, food: SKIP })).toBe(true);
+  });
+
+  it("고르지 않은 물음은 점수에서 빼고, 고른 것만으로 맞춤 정도를 낸다", () => {
+    const r = scoreDrink(DRINKS[1], { strength: SKIP, flavor: "구수", food: SKIP });
+    expect(r.percent).toBe(100);
+    expect(r.reasons).toEqual(["구수한 맛"]);
+  });
+
+  it("모두 '선택 안 함'이면 따질 조건이 없고, 도감 차례대로 나온다", () => {
+    const answers = { strength: SKIP, flavor: SKIP, food: SKIP } as const;
+    expect(hasCriteria(answers)).toBe(false);
+    expect(hasCriteria({ ...answers, strength: 2 })).toBe(true);
+    expect(matchDrinks(DRINKS, answers).map((r) => r.drink.name)).toEqual(["막걸리", "고소리술", "감귤 와인"]);
   });
 });

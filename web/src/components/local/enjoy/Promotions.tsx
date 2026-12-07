@@ -5,9 +5,10 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, Gift } from "lucide-react";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
+import { DrinkTagLink } from "@/components/local/LocalParts";
 import { drinkIcon } from "@/lib/localIcons";
 import { promoDrinkNames, promoFits, promosByCity } from "@/lib/enjoy";
-import type { EnjoyPromotion, LocalGuide } from "@/lib/types";
+import type { EnjoyPromotion, LocalDrink, LocalGuide, SoolGroup } from "@/lib/types";
 
 export function Promotions({ guide, promotions }: { guide: LocalGuide; promotions: EnjoyPromotion[] }) {
   const [drink, setDrink] = useState("");
@@ -63,7 +64,15 @@ export function Promotions({ guide, promotions }: { guide: LocalGuide; promotion
             </h4>
             <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {list.map((p) => (
-                <PromoCard key={p.id} promo={p} here={p.id === picked} faded={!promoFits(p, drink)} onPick={() => pick(p.id)} />
+                <PromoCard
+                  key={p.id}
+                  promo={p}
+                  here={p.id === picked}
+                  faded={!promoFits(p, drink)}
+                  onPick={() => pick(p.id)}
+                  drinks={guide.drinks}
+                  groups={guide.sool_groups}
+                />
               ))}
             </ul>
           </section>
@@ -75,17 +84,28 @@ export function Promotions({ guide, promotions }: { guide: LocalGuide; promotion
 }
 
 // 프로모션 카드: 위에 사진(종류 · 지역 꼬리표를 얹음), 가운데 이름 · 혜택, 아래에 기간과 대상 술.
-function PromoCard({ promo, here, faded, onPick }: { promo: EnjoyPromotion; here: boolean; faded: boolean; onPick: () => void }) {
+function PromoCard({
+  promo,
+  here,
+  faded,
+  onPick,
+  drinks,
+  groups,
+}: {
+  promo: EnjoyPromotion;
+  here: boolean;
+  faded: boolean;
+  onPick: () => void;
+  drinks: LocalDrink[];
+  groups: SoolGroup[];
+}) {
   return (
-    <li className={`transition-opacity ${faded ? "opacity-40" : ""}`}>
-      <button
-        type="button"
-        aria-pressed={here}
-        onClick={onPick}
-        className={`group flex h-full w-full flex-col overflow-hidden rounded-card border bg-surface text-left transition-shadow ${
-          here ? "border-meok shadow-md ring-2 ring-gold/50" : "border-gold/30 hover:border-gold hover:shadow-sm"
-        }`}
-      >
+    <li
+      className={`flex flex-col overflow-hidden rounded-card border bg-surface transition ${faded ? "opacity-40" : ""} ${
+        here ? "border-meok shadow-md ring-2 ring-gold/50" : "border-gold/30 hover:border-gold hover:shadow-sm"
+      }`}
+    >
+      <button type="button" aria-pressed={here} onClick={onPick} className="group flex flex-1 flex-col text-left">
         <span className="relative block aspect-[16/10] overflow-hidden bg-hanji">
           {/* 무료 사진(CC0 · 퍼블릭 도메인 · 공공누리 1유형). 분위기를 보여 주는 용도입니다 */}
           <img src={promo.image} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -115,17 +135,15 @@ function PromoCard({ promo, here, faded, onPick }: { promo: EnjoyPromotion; here
               <CalendarDays size={13} aria-hidden="true" className="text-gold" />
               {promo.period}
             </span>
-            <span className="flex flex-wrap items-center gap-1.5">
-              <span className="w-16 shrink-0 text-xs font-semibold text-muted">대상 술</span>
-              {promo.drinks.map((name) => (
-                <span key={name} className="rounded-pill bg-meok px-2.5 py-0.5 text-xs font-semibold text-gold">
-                  {name}
-                </span>
-              ))}
-            </span>
           </span>
         </span>
       </button>
+      <p className="flex flex-wrap items-center gap-1.5 px-5 pb-5">
+        <span className="w-16 shrink-0 text-xs font-semibold text-muted">대상 술</span>
+        {promo.drinks.map((name) => (
+          <DrinkTagLink key={name} name={name} drinks={drinks} groups={groups} />
+        ))}
+      </p>
     </li>
   );
 }

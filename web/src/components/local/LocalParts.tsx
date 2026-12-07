@@ -1,12 +1,50 @@
-// 도감 화면들이 함께 쓰는 작은 부품: 구매 단추 · 동그란 그림 · 학습용 안내 · 장 머리 · 술 도장.
-import { ShoppingBag } from "lucide-react";
-import { buyLink } from "@/lib/aragil";
+// 도감 화면들이 함께 쓰는 작은 부품: 구매 단추 · 찾기로 가는 링크 · 동그란 그림 · 학습용 안내 · 장 머리 · 술 도장.
+import Link from "next/link";
+import { ArrowRight, ShoppingBag } from "lucide-react";
+import { buyLink, groupOfDrink, soolGroupHref } from "@/lib/aragil";
 import type { Tone } from "@/lib/aragil";
-import type { IconTone } from "@/lib/localIcons";
-import type { LocalCompany } from "@/lib/types";
+import { drinkIcon, type IconTone } from "@/lib/localIcons";
+import type { LocalCompany, LocalDrink, SoolGroup } from "@/lib/types";
 import type { LucideIcon } from "lucide-react";
 
 type Company = Pick<LocalCompany, "name" | "shop_url">;
+
+/**
+ * 술 꼬리표(먹색 알약) — 이름은 그대로, 그림은 찾기 갈래의 것. 누르면 찾기의 그 갈래로 갑니다.
+ * 분류 표에 없는 이름이면 누를 수 없는 꼬리표로 둡니다.
+ */
+export function DrinkTagLink({ name, drinks, groups }: { name: string; drinks: LocalDrink[]; groups: SoolGroup[] }) {
+  const group = groupOfDrink(name, drinks, groups);
+  const cls = "inline-flex items-center gap-1 rounded-pill bg-meok py-0.5 pr-2.5 text-xs font-semibold text-gold";
+  if (!group) return <span className={`${cls} pl-2.5`}>{name}</span>;
+  const Icon = drinkIcon(group.icon).icon;
+  return (
+    <Link href={soolGroupHref(group.id)} title={`찾기 · ${group.name}`} className={`${cls} pl-1 transition-colors hover:bg-gold hover:text-meok`}>
+      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-hanji/15">
+        <Icon size={10} strokeWidth={2.2} aria-hidden="true" />
+      </span>
+      {name}
+    </Link>
+  );
+}
+
+/**
+ * 술 이름에서 찾기의 그 갈래로 가는 링크 한 줄 — "제주 약주 · 청주 보기 →".
+ * 갈래는 서버의 분류 표(drinks[].sool_group)로 찾고, 표에 없는 술이면 그리지 않습니다.
+ */
+export function SoolGroupLink({ name, drinks, groups, dark = false }: { name: string; drinks: LocalDrink[]; groups: SoolGroup[]; dark?: boolean }) {
+  const group = groupOfDrink(name, drinks, groups);
+  if (!group) return null;
+  return (
+    <Link
+      href={soolGroupHref(group.id)}
+      className={`inline-flex items-center gap-1 text-sm font-semibold hover:underline ${dark ? "text-gold-light" : "text-gold"}`}
+    >
+      {group.name} 보기
+      <ArrowRight size={14} aria-hidden="true" />
+    </Link>
+  );
+}
 
 /**
  * 탐라아라길 술을 사러 가는 단추. 공식 구매처를 아직 모르면 쇼핑 검색으로 잇고, 단추 글은 짧게 "구매처"로 씁니다.

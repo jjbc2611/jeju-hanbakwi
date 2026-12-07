@@ -1,16 +1,17 @@
 "use client";
 
 // 나의 제주술 · 취향으로 찾기 — 세 가지(도수 · 맛 · 함께할 음식)를 고르면 도감의 제주 술 가운데 잘 맞는 차례로 골라 줍니다.
+// 물음마다 "선택 안 함"을 고를 수 있고, 그 물음은 따지지 않습니다.
 // 견주는 계산은 lib/match.ts(순수 함수), 술의 성격은 서버(drinks[].profile)에서 옵니다.
 // 결과에는 "이 술을 만나는 곳" — 빚는 양조장과 곁들이기 좋은 음식점 — 을 함께 보여 경험하기 · 즐기기로 잇습니다.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
-import { IconBadge } from "@/components/local/LocalParts";
+import { IconBadge, SoolGroupLink } from "@/components/local/LocalParts";
 import { SulIcon } from "@/components/local/SulIcon";
 import { regionOf } from "@/lib/jejuMap";
 import { drinkIcon } from "@/lib/localIcons";
-import { EMPTY_ANSWERS, QUESTIONS, isComplete, matchDrinks, type MatchAnswers, type MatchResult } from "@/lib/match";
+import { EMPTY_ANSWERS, QUESTIONS, SKIP, hasCriteria, isComplete, matchDrinks, type MatchAnswers, type MatchResult } from "@/lib/match";
 import type { LocalGuide } from "@/lib/types";
 
 export function TasteWay({ guide }: { guide: LocalGuide }) {
@@ -49,9 +50,11 @@ export function TasteWay({ guide }: { guide: LocalGuide }) {
             <span className="font-serif text-3xl text-gold">{qi + 1}</span>
             <span className="font-serif text-xl font-bold text-meok">{q.title}</span>
           </h2>
-          <div role="radiogroup" aria-labelledby={`q-${q.key}`} className={`grid gap-3 sm:grid-cols-2 ${q.options.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+          <div role="radiogroup" aria-labelledby={`q-${q.key}`} className={`grid gap-3 sm:grid-cols-2 ${q.options.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
             {q.options.map((o) => {
               const on = answers[q.key] === o.value;
+              // "선택 안 함"은 점선 테두리로 다른 답과 구분합니다
+              const skip = o.value === SKIP;
               return (
                 <button
                   key={o.label}
@@ -60,7 +63,7 @@ export function TasteWay({ guide }: { guide: LocalGuide }) {
                   aria-checked={on}
                   onClick={() => choose(q.key, o.value)}
                   className={`relative flex flex-col items-start gap-1 rounded-card border p-4 text-left transition-colors ${
-                    on ? "border-meok bg-meok text-hanji" : "border-gold/30 bg-surface hover:border-gold"
+                    on ? "border-meok bg-meok text-hanji" : skip ? "border-dashed border-gold/50 bg-hanji hover:border-gold" : "border-gold/30 bg-surface hover:border-gold"
                   }`}
                 >
                   <span className="font-serif text-lg font-bold">{o.label}</span>
@@ -79,7 +82,7 @@ export function TasteWay({ guide }: { guide: LocalGuide }) {
 
       <section ref={resultRef} aria-live="polite" aria-label="취향 찾기 결과" className="scroll-mt-24">
         {done && results.length > 0 ? (
-          <Result guide={guide} results={results} onReset={() => setAnswers(EMPTY_ANSWERS)} />
+          <Result guide={guide} results={results} scored={hasCriteria(answers)} onReset={() => setAnswers(EMPTY_ANSWERS)} />
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-gold/50 bg-hanji px-6 py-12 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-meok text-gold">
@@ -94,7 +97,7 @@ export function TasteWay({ guide }: { guide: LocalGuide }) {
   );
 }
 
-function Result({ guide, results, onReset }: { guide: LocalGuide; results: MatchResult[]; onReset: () => void }) {
+function Result({ guide, results, scored, onReset }: { guide: LocalGuide; results: MatchResult[]; scored: boolean; onReset: () => void }) {
   const [best, ...rest] = results;
   const d = best.drink;
   const entry = drinkIcon(d.icon);
@@ -128,6 +131,7 @@ function Result({ guide, results, onReset }: { guide: LocalGuide; results: Match
             <p className="max-w-xl font-serif leading-relaxed text-hanji/80">
               {d.taste}. {d.story}
             </p>
+            <SoolGroupLink name={d.name} drinks={guide.drinks} groups={guide.sool_groups} dark />
             <p className="flex flex-wrap gap-1.5">
               <span className="text-xs text-hanji/60">곁들일 음식</span>
               {d.pairing.map((food) => (
@@ -137,7 +141,12 @@ function Result({ guide, results, onReset }: { guide: LocalGuide; results: Match
               ))}
             </p>
           </div>
-          <PercentRing percent={best.percent} />
+          {scored ? (
+            <PercentRing percent={best.percent} />
+          ) : (
+            // 모두 "선택 안 함"이면 견줄 것이 없어 맞춤 정도 대신 짧은 안내를 둡니다
+            <p className="max-w-[12rem] text-center text-sm text-hanji/70 [word-break:keep-all]">고른 조건이 없어 도감의 첫 술부터 보여 드려요</p>
+          )}
         </div>
       </article>
 
@@ -172,11 +181,13 @@ function Result({ guide, results, onReset }: { guide: LocalGuide; results: Match
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <p className="flex items-baseline justify-between gap-2">
                       <span className="font-serif text-lg font-bold text-meok">{r.drink.name}</span>
-                      <span className="text-sm font-semibold text-gold">{r.percent}%</span>
+                      {scored && <span className="text-sm font-semibold text-gold">{r.percent}%</span>}
                     </p>
-                    <p aria-hidden="true" className="h-1.5 overflow-hidden rounded-pill bg-line">
-                      <span className="block h-full rounded-pill bg-gold" style={{ width: `${r.percent}%` }} />
-                    </p>
+                    {scored && (
+                      <p aria-hidden="true" className="h-1.5 overflow-hidden rounded-pill bg-line">
+                        <span className="block h-full rounded-pill bg-gold" style={{ width: `${r.percent}%` }} />
+                      </p>
+                    )}
                     <p className="truncate text-xs text-muted">{r.drink.taste}</p>
                   </div>
                 </li>

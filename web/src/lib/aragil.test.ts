@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  groupOfDrink,
+  soolGroupHref,
   FLOWER_TONES,
   flowerSealTone,
   PAIRING_TONES,
@@ -227,5 +229,29 @@ describe("soolCards 의 맨 앞 양조장 · pageOf", () => {
     expect(pageOf(items, 3).items).toEqual(items.slice(24));
     expect(pageOf(items, 9).page).toBe(3);
     expect(pageOf([], 1)).toEqual({ items: [], page: 1, pages: 1 });
+  });
+});
+
+describe("분류 표로 찾기와 잇기", () => {
+  const groups = [
+    { id: "yakju", name: "제주 약주 · 청주", icon: "glass", note: "" },
+    { id: "soju", name: "제주 소주", icon: "still", note: "" },
+  ];
+  const table = [
+    { name: "오메기술", sool_group: "yakju" },
+    { name: "고소리술", sool_group: "soju" },
+    { name: "갈래 없는 술", sool_group: "" },
+  ];
+
+  it("갈래 주소 — 빈 id 면 찾기 첫 화면", () => {
+    expect(soolGroupHref("soju")).toBe("/dogam/drinks?group=soju");
+    expect(soolGroupHref("")).toBe("/dogam/drinks");
+  });
+
+  it("술 이름이 드는 찾기 갈래 — 표에 없거나 비면 undefined", () => {
+    expect(groupOfDrink("오메기술", table, groups)?.name).toBe("제주 약주 · 청주");
+    expect(groupOfDrink("고소리술", table, groups)?.id).toBe("soju");
+    expect(groupOfDrink("갈래 없는 술", table, groups)).toBeUndefined();
+    expect(groupOfDrink("모르는 술", table, groups)).toBeUndefined();
   });
 });

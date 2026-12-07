@@ -67,3 +67,29 @@ export function buyLinks(pages: { table: string; season: string; breweries: stri
     ],
   };
 }
+
+/** 술 이름이 드는 찾기 갈래의 id(서버 분류 표 drinks[].sool_group). 모르면 빈 글. */
+export function drinkGroupId(name: string, drinks: { name: string; sool_group?: string }[]): string {
+  return drinks.find((d) => d.name === name)?.sool_group ?? "";
+}
+
+export type PairingGroup = { id: string; name: string; icon: string; count: number };
+
+/** 음식으로 찾기의 "술로 거르기" 단추 — 찾기 메뉴와 같은 갈래로, 짝이 하나라도 있는 갈래만(메뉴 차례대로). */
+export function pairingGroups(
+  pairings: LocalPairing[],
+  drinks: { name: string; sool_group?: string }[],
+  groups: { id: string; name: string; icon: string }[],
+): PairingGroup[] {
+  return groups
+    .map((g) => ({ id: g.id, name: g.name, icon: g.icon, count: pairings.filter((p) => drinkGroupId(p.drink, drinks) === g.id).length }))
+    .filter((g) => g.count > 0);
+}
+
+/** 갈래로 거른 뒤 고른 음식이 그 갈래의 짝이 아니면, 그 갈래의 첫 짝으로 옮깁니다. 갈래를 안 골랐으면(빈 id) 그대로. */
+export function keepPickedInGroup(pairings: LocalPairing[], pickedId: string, group: string, drinks: { name: string; sool_group?: string }[]): string {
+  const inGroup = (p: LocalPairing) => drinkGroupId(p.drink, drinks) === group;
+  const picked = pairings.find((p) => p.id === pickedId);
+  if (!group || (picked && inGroup(picked))) return pickedId;
+  return pairings.find(inGroup)?.id ?? pickedId;
+}

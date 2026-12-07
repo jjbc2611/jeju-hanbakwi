@@ -123,6 +123,17 @@ export function filledGroups(groups: SoolGroup[], drinks: LocalDrink[]): SoolGro
   return groups.filter((g) => soolCards(drinks, g.id).length > 0);
 }
 
+/** 찾기의 한 갈래를 여는 주소. 다른 메뉴는 이 주소로 술을 찾기와 잇습니다(빈 id 면 찾기 첫 화면). */
+export function soolGroupHref(id: string): string {
+  return id ? `/dogam/drinks?group=${encodeURIComponent(id)}` : "/dogam/drinks";
+}
+
+/** 술 이름(오메기술 · 제주 소주 …)이 드는 찾기 갈래 — 서버의 분류 표(drinks[].sool_group). 모르는 이름이면 undefined. */
+export function groupOfDrink(name: string, drinks: Pick<LocalDrink, "name" | "sool_group">[], groups: SoolGroup[]): SoolGroup | undefined {
+  const id = drinks.find((d) => d.name === name)?.sool_group;
+  return id ? groups.find((g) => g.id === id) : undefined;
+}
+
 /** 한 쪽에 보여 줄 카드 수. 넓은 화면에서 4장씩 3줄입니다. */
 export const SOOL_PAGE_SIZE = 12;
 

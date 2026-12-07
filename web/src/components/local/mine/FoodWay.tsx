@@ -7,11 +7,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Store, UtensilsCrossed, Warehouse, type LucideIcon } from "lucide-react";
-import { IconBadge } from "@/components/local/LocalParts";
+import { IconBadge, SoolGroupLink } from "@/components/local/LocalParts";
 import { TablePlaces } from "@/components/local/TablePlaces";
 import { DOGAM_PAGES } from "@/lib/brand";
 import { drinkIcon, foodIcon } from "@/lib/localIcons";
-import { FOOD_GROUPS, buyLinks, drinkCounts, groupPairings, keepPicked, sameDrinkFoods, type BuyLink } from "@/lib/pairing";
+import { FOOD_GROUPS, buyLinks, drinkGroupId, groupPairings, keepPickedInGroup, pairingGroups, sameDrinkFoods, type BuyLink } from "@/lib/pairing";
 import type { LocalGuide, LocalPairing } from "@/lib/types";
 
 const PAGE = Object.fromEntries(DOGAM_PAGES.map((p) => [p.href.split("/").pop(), p.href]));
@@ -31,11 +31,12 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
     return <p className="text-sm text-muted">소개할 짝을 준비하고 있어요.</p>;
   }
   const picked = pairings.find((p) => p.id === pickedId) ?? pairings[0];
-  const drinks = drinkCounts(pairings, guide.drinks);
+  // 술로 거르기는 찾기 메뉴와 같은 갈래로(오메기술 → 제주 약주 · 청주 …). drink 에는 갈래 id 를 담습니다
+  const drinks = pairingGroups(pairings, guide.drinks, guide.sool_groups);
   const groups = groupPairings(pairings, group);
-  const chooseDrink = (name: string) => {
-    setDrink(name);
-    setPickedId(keepPicked(pairings, pickedId, name));
+  const chooseDrink = (group: string) => {
+    setDrink(group);
+    setPickedId(keepPickedInGroup(pairings, pickedId, group, guide.drinks));
     setPlaceDrink(null);
   };
   const pickFood = (id: string) => {
@@ -58,7 +59,7 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
             <div role="group" aria-label="술로 거르기" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
               <FilterPill on={drink === ""} onClick={() => chooseDrink("")} label="모든 술" count={pairings.length} />
               {drinks.map((d) => (
-                <FilterPill key={d.name} on={drink === d.name} onClick={() => chooseDrink(d.name)} label={d.label} count={d.count} icon={drinkIcon(d.icon).icon} />
+                <FilterPill key={d.id} on={drink === d.id} onClick={() => chooseDrink(d.id)} label={d.name} count={d.count} icon={drinkIcon(d.icon).icon} />
               ))}
             </div>
           </div>
@@ -89,7 +90,7 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
                 <ul className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-6 md:px-0">
                   {g.items.map((p) => (
                     <li key={p.id} className="shrink-0">
-                      <FoodButton pairing={p} on={p.id === picked.id} dim={!!drink && p.drink !== drink} tone={drinkTone(guide, p.drink)} onClick={() => pickFood(p.id)} />
+                      <FoodButton pairing={p} on={p.id === picked.id} dim={!!drink && drinkGroupId(p.drink, guide.drinks) !== drink} tone={drinkTone(guide, p.drink)} onClick={() => pickFood(p.id)} />
                     </li>
                   ))}
                 </ul>
@@ -192,6 +193,7 @@ function Detail({ guide, pairings, picked }: { guide: LocalGuide; pairings: Loca
         </p>
       </div>
       <p className="text-sm leading-relaxed text-ink">{picked.reason}</p>
+      <SoolGroupLink name={picked.drink} drinks={guide.drinks} groups={guide.sool_groups} />
       <ul className="flex flex-wrap gap-1.5" aria-label="맛 꼬리표">
         {picked.tags.map((t) => (
           <li key={t} className="rounded-pill bg-bada/10 px-2.5 py-0.5 text-xs text-bada">
