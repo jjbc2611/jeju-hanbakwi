@@ -26,6 +26,19 @@ export function splitPopular(items: LocalPairing[]): { local: LocalPairing[]; po
   return { local: items.filter((p) => !p.popular), popular: items.filter((p) => p.popular) };
 }
 
+/** 음식 고르기의 번호 섹션 — 01 해산물 · 02 고기 · 03 떡 · 가벼운 안주. 섹션 안에서 향토 음식 아래에 대중 음식이 따로 놓입니다. */
+export type FoodSection = { id: string; no: string; label: string; items: LocalPairing[] };
+
+/** 짝을 음식 무리별 번호 섹션으로 나눕니다. 빈 섹션은 빼고 차례대로 번호를 붙입니다. */
+export function foodSections(pairings: LocalPairing[]): FoodSection[] {
+  return groupPairings(pairings).map((g, i) => ({ ...g, no: String(i + 1).padStart(2, "0") }));
+}
+
+/** 짝이 드는 섹션의 id — 음식 무리(표에 없으면 "그 밖"). */
+export function sectionOf(p: LocalPairing): string {
+  return (FOOD_GROUPS.map((g) => g.id) as string[]).includes(p.food_group) ? p.food_group : "그 밖";
+}
+
 export type DrinkCount = { name: string; label: string; icon: string; count: number };
 
 /** "술로 거르기" 단추 — 술 도감 차례대로, 짝이 하나라도 있는 술만, 짝 수와 함께. */

@@ -32,6 +32,7 @@ export function DrinkTagLink({ name, drinks, groups }: { name: string; drinks: L
  * 찾기 바로가기 카드 — 갈래 그림 · 이름 · 몇 종 · 그 갈래의 술 두 가지 · "찾기에서 보기" 단추. 한 줄로 작게 둡니다.
  * 나의 제주술 네 갈래(색 · 취향 · 음식 · 전통주) 모두 결과 끝에 이 카드를 둬서, 어디서 추천받든 같은 모양으로 찾기에 닿습니다.
  * 술 이름(name)을 분류 표로 갈래에 잇고, 표에 없거나 술이 없는 갈래면 그리지 않습니다.
+ * 카드 전체가 하나의 링크라 어디를 눌러도 찾기로 갑니다("찾기에서 보기"는 눈에 띄게 하는 표시일 뿐).
  */
 export function SoolFindCard({
   name,
@@ -52,9 +53,11 @@ export function SoolFindCard({
   if (count === 0) return null;
   const { icon: Icon, tone } = drinkIcon(group.icon);
   return (
-    <div
-      className={`flex flex-col gap-3 rounded-xl border px-3.5 py-3 sm:flex-row sm:items-center ${
-        dark ? "border-gold/45 bg-hanji/5 text-hanji" : "border-gold/35 bg-surface text-meok"
+    <Link
+      href={soolGroupHref(group.id)}
+      aria-label={`찾기에서 ${group.name} 보기`}
+      className={`group flex flex-col gap-3 rounded-xl border px-3.5 py-3 transition-colors sm:flex-row sm:items-center ${
+        dark ? "border-gold/45 bg-hanji/5 text-hanji hover:border-gold-light hover:bg-hanji/10" : "border-gold/35 bg-surface text-meok hover:border-gold hover:bg-hanji/40"
       }`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -80,16 +83,16 @@ export function SoolFindCard({
           </ul>
         </div>
       </div>
-      <Link
-        href={soolGroupHref(group.id)}
+      <span
+        aria-hidden="true"
         className={`inline-flex shrink-0 items-center justify-center gap-1 self-start rounded-pill px-4 py-2 text-xs font-bold transition-colors sm:self-center ${
-          dark ? "bg-gold text-meok hover:bg-hanji" : "bg-meok text-hanji hover:bg-gold hover:text-meok"
+          dark ? "bg-gold text-meok group-hover:bg-hanji" : "bg-meok text-hanji group-hover:bg-gold group-hover:text-meok"
         }`}
       >
         찾기에서 보기
         <ArrowRight size={14} aria-hidden="true" />
-      </Link>
-    </div>
+      </span>
+    </Link>
   );
 }
 

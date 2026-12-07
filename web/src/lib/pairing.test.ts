@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buyLinks, drinkCounts, drinkGroupId, groupPairings, keepPicked, keepPickedInGroup, pairingGroups, pickVariety, sameDrinkFoods, splitPopular } from "./pairing";
+import { buyLinks, drinkCounts, drinkGroupId, groupPairings, keepPicked, keepPickedInGroup, pairingGroups, pickVariety, sameDrinkFoods, splitPopular, foodSections, sectionOf } from "./pairing";
 import type { LocalPairing } from "./types";
 
 const pair = (id: string, food: string, food_group: string, drink: string): LocalPairing => ({
@@ -109,5 +109,27 @@ describe("술로 거르기 — 찾기 갈래", () => {
     expect(keepPickedInGroup(PAIRS, "a", "soju", table)).toBe("b");
     expect(keepPickedInGroup(PAIRS, "b", "soju", table)).toBe("b");
     expect(keepPickedInGroup(PAIRS, "a", "", table)).toBe("a");
+  });
+});
+
+describe("foodSections", () => {
+  const chicken = { ...PAIRS[1], id: "x", food: "닭강정", popular: true };
+
+  it("음식 무리별 섹션 — 01부터 번호, 대중 음식도 제 무리 섹션에", () => {
+    const r = foodSections([...PAIRS, chicken]);
+    expect(r.map((s) => [s.no, s.label, s.items.length])).toEqual([
+      ["01", "해산물", 2],
+      ["02", "고기", 2],
+      ["03", "떡 · 가벼운 안주", 1],
+    ]);
+  });
+
+  it("빈 섹션은 빼고 번호를 당깁니다", () => {
+    expect(foodSections([PAIRS[1], chicken]).map((s) => [s.no, s.id])).toEqual([["01", "고기"]]);
+  });
+
+  it("짝이 드는 섹션은 음식 무리", () => {
+    expect(sectionOf(PAIRS[0])).toBe("해산물");
+    expect(sectionOf(chicken)).toBe("고기");
   });
 });
