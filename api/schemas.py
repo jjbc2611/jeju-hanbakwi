@@ -545,7 +545,8 @@ class LocalPairing(BaseModel):
     tags: list[str]     # 맛 꼬리표
     reason: str
     dummy: bool = False
-    popular: bool = False  # 치킨 · 피자 같은 대중 음식 — 화면이 향토 음식과 나눠 아래에 보여 줍니다
+    popular: bool = False  # 닭강정 · 초밥 같은 대중 음식 — 화면이 향토 음식과 나눠 아래에 보여 줍니다
+    source: str = ""       # 짝의 출처(예: 더술닷컴 「니모메」 어울리는 음식). 비면 지은 예시(dummy)
 
 
 class LocalColorCredit(BaseModel):
