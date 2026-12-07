@@ -110,9 +110,9 @@
       "pairing": [],
       "profile": {"strength": 2, "flavors": [], "foods": []},
       "makers": [
-        {"name": "동백꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "겨울 제주를 붉게 물들이는 동백꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "etc"},
-        {"name": "유채꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "봄 제주의 노란 유채꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "etc"},
-        {"name": "메밀꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "제주 메밀밭의 하얀 메밀꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "etc"}
+        {"name": "동백꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "겨울 제주를 붉게 물들이는 동백꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "flower"},
+        {"name": "유채꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "봄 제주의 노란 유채꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "flower"},
+        {"name": "메밀꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "제주 메밀밭의 하얀 메밀꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "flower"}
       ]
     },
     {
@@ -211,6 +211,7 @@
     {"id": "beer", "name": "제주 맥주", "icon": "beer", "note": "보리 · 밀로 빚은 맥주입니다. 감귤 껍질을 넣은 제주 밀맥주도 있어요."},
     {"id": "soju", "name": "제주 소주", "icon": "still", "note": "곡물로 빚은 술을 내려 받은 맑은 술입니다. 제주 전통 소주인 고소리술과 한라산 소주가 여기에 들어요."},
     {"id": "fruit", "name": "제주 과실주 / 와인", "icon": "citrus", "note": "감귤 와인부터 천혜향 · 키위 · 레몬 · 백년초 술까지, 제주 과일로 빚은 술을 모았습니다."},
+    {"id": "flower", "name": "제주 꽃술", "icon": "flower", "note": "동백 · 유채 · 메밀꽃처럼 계절마다 피는 제주의 꽃을 담은 탐라아라길의 꽃술입니다."},
     {"id": "etc", "name": "제주 기타", "icon": "sparkle", "note": "종류를 아직 확인하지 못했거나 위 갈래에 들지 않는 술입니다. 알게 되는 대로 제자리를 찾아 줍니다."}
   ],
   "products": [

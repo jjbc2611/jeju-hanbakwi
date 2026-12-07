@@ -208,19 +208,21 @@ def test_local_drink_groups_hold_only_their_own():
 
 
 def test_local_sool_groups_one_menu():
-    """찾기 메뉴: 누구나 아는 술 갈래 여섯(제주 막걸리 … 제주 기타). 술마다 분류 하나가 있고, 없는 분류를 가리키지 않습니다."""
+    """찾기 메뉴: 누구나 아는 술 갈래 여섯과 제주 꽃술(제주 막걸리 … 제주 기타). 술마다 분류 하나가 있고, 없는 분류를 가리키지 않습니다."""
     data = load_data("topic_local.json")
     groups = data["sool_groups"]
     makers = [m for d in data["drinks"] for m in d["makers"]]
     ids = [g["id"] for g in groups]
-    assert ids == ["makgeolli", "yakju", "beer", "soju", "fruit", "etc"]
+    assert ids == ["makgeolli", "yakju", "beer", "soju", "fruit", "flower", "etc"]
     assert all(g["name"].startswith("제주 ") and g["icon"] for g in groups)
     assert all(m["type"] in ids for m in makers)
     assert all(any(m["type"] == i for m in makers) for i in ids)       # 빈 분류는 두지 않습니다
     assert next(m for m in makers if m["name"] == "고소리술")["type"] == "soju"
     assert next(m for m in makers if m["name"] == "오메기술")["type"] == "yakju"
     # 회사에 확인하지 않은 탐라아라길 술의 종류는 적지 않습니다
-    assert all(m["type"] == "etc" for m in makers if m["brewery"] == data["company"]["name"])
+    # 꽃술 3종만 제주 꽃술, 나머지는 기타
+    ours = {m["name"]: m["type"] for m in makers if m["brewery"] == data["company"]["name"]}
+    assert all(t == ("flower" if name.endswith("꽃") else "etc") for name, t in ours.items())
 
 
 def test_local_makers_and_brewery_details():
@@ -365,7 +367,7 @@ def test_local_address(client, monkeypatch):
     assert body["month"] == 12
     assert next(p for p in body["products"] if p["name"] == "방어")["in_season"] is True
     assert len(body["drinks"]) == 9 and len(body["breweries"]) == 20
-    assert len(body["sool_groups"]) == 6
+    assert len(body["sool_groups"]) == 7
     assert body["company"]["where"] == "제주시 구좌읍" and body["company"]["shop_url"] == ""   # 공식 구매처는 확인 전
     assert len(body["flowers"]) == 9 and len(body["shops"]) == 6
     assert len(body["restaurants"]) == 8 and body["drinks"][0]["profile"]["strength"] in (1, 2, 3)
