@@ -301,16 +301,25 @@ void main() {
       expect(find.text('3월의 꽃'), findsOneWidget);
     });
 
-    testWidgets('04 찾기: 분류 단추로 거른다', (tester) async {
+    testWidgets('04 찾기: 술 카드(탐라아라길 맨 앞) · 빈 분류는 메뉴에 없음 · 분류 단추로 거른다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
       await openPage(tester, '04  찾기');
 
-      expect(find.text('오메기술'), findsOneWidget);
-      expect(find.text('고소리술'), findsOneWidget);
-      await tester.tap(find.text('증류주').first);
+      expect(find.text('제주 맥주'), findsNothing); // 술이 없는 분류는 단추를 만들지 않음
+      expect(find.text('3종 가운데 1–3번째', findRichText: true), findsOneWidget);
+      await scrollTo(tester, find.text('동백꽃'));
+      // 탐라아라길 술(동백꽃)이 오메기술보다 앞(왼쪽 위)에
+      expect(tester.getTopLeft(find.text('동백꽃')).dx, lessThan(tester.getTopLeft(find.text('오메기술')).dx));
+      expect(find.text('탐라아라길 소개에서 보기'), findsOneWidget);
+      expect(find.text('검색해서 보기'), findsWidgets); // 상세 주소 · 누리집이 없으면 검색으로
+
+      await scrollTo(tester, find.text('제주 소주').first);
+      await tester.tap(find.text('제주 소주').first);
       await tester.pumpAndSettle();
+      expect(find.text('내려 받은 맑은 술'), findsOneWidget); // 고른 분류의 소개
       expect(find.text('오메기술'), findsNothing);
+      await scrollTo(tester, find.text('고소리술'));
       expect(find.text('고소리술'), findsOneWidget);
     });
 
@@ -324,6 +333,7 @@ void main() {
       await tester.pumpAndSettle();
       await scrollTo(tester, find.text('대략의 위치 보기'));
       expect(find.text('서귀포시 · 표선 · 표선면 성읍리'), findsOneWidget);
+      expect(find.text('주소 · 연락처는 아직 모으지 못했어요.'), findsOneWidget); // 방문 정보가 없는 곳
 
       await scrollTo(tester, find.text('술 종류로 보기'));
       expect(find.text('전체'), findsOneWidget);
@@ -331,6 +341,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('제주샘주'), findsWidgets); // 오메기술을 빚는 곳은 남고
       expect(find.text('성읍 양조장'), findsNothing); // 고소리술만 빚는 곳은 빠짐
+
+      // 방문 정보가 있는 양조장 — 대표 술 · 주소 · 전화 · 누리집 · 방문 안내
+      await scrollTo(tester, find.text('제주샘주').last);
+      await tester.tap(find.text('제주샘주').last);
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('대략의 위치 보기'));
+      expect(find.text('대표 술'), findsOneWidget);
+      expect(find.text('제주시 애월읍 예시로 1'), findsOneWidget);
+      expect(find.text('064-000-0000'), findsOneWidget);
+      expect(find.text('example.com'), findsOneWidget);
+      expect(find.text('예약하면 둘러볼 수 있어요'), findsOneWidget);
+
     });
 
     testWidgets('06 즐기기: 오프라인(축제 · 프로모션) · 온라인, 술 단추로 고르면 맞지 않는 프로모션은 흐려진다', (tester) async {

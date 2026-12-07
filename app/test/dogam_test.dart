@@ -24,6 +24,13 @@ LocalDrink drink(String name, int strength, List<String> flavors, List<String> f
     );
 
 void main() {
+  test('양조장 방문 링크: 주소는 네이버 지도, 전화는 숫자만, 누리집은 짧게', () {
+    expect(addressMapLink('제주시 애월읍 1'), 'https://map.naver.com/p/search/${Uri.encodeComponent('제주시 애월읍 1')}');
+    expect(telLink('064-799 4225'), 'tel:0647994225');
+    expect(siteLabel('https://www.jejusaemju.co.kr/'), 'jejusaemju.co.kr');
+    expect(siteLabel('https://sool.example/a'), 'sool.example/a');
+  });
+
   final guide = LocalGuide.fromJson(localJson());
 
   group('탐라아라길 계산', () {
@@ -81,6 +88,49 @@ void main() {
       expect(shopsOf(guide.products.last, guide.shops), isEmpty);
       expect(marketDays('매일'), '매일 열림');
       expect(marketDays('2 · 7일'), '2 · 7일 장');
+    });
+
+    test('soolCards: 분류로 거르고, 탐라아라길 술을 맨 앞으로(나머지는 받은 차례)', () {
+      expect(soolCards(guide.drinks, '').map((c) => c.maker.name), ['오메기술', '동백꽃', '고소리술']);
+      expect(soolCards(guide.drinks, '', first: '탐라아라길 양조장').map((c) => c.maker.name), ['동백꽃', '오메기술', '고소리술']);
+      expect(soolCards(guide.drinks, 'soju').single.drink.name, '고소리술');
+      expect(soolCards(guide.drinks, 'beer'), isEmpty);
+    });
+
+    test('filledGroups: 술이 없는 분류는 메뉴에서 뺌', () {
+      expect(filledGroups(guide.soolGroups, guide.drinks).map((g) => g.id), ['yakju', 'soju', 'flower']);
+    });
+
+    test('pageOf: 12장씩, 넘치는 쪽 번호는 끝 쪽으로', () {
+      final items = List.generate(30, (i) => i);
+      final first = pageOf(items, 1);
+      expect([first.items.length, first.page, first.pages], [12, 1, 3]);
+      expect(pageOf(items, 3).items, items.sublist(24));
+      expect(pageOf(items, 9).page, 3);
+      final none = pageOf(<int>[], 1);
+      expect([none.items.length, none.page, none.pages], [0, 1, 1]);
+    });
+
+    test('flowerSealTone · photoCredit', () {
+      expect(flowerSealTone('동백꽃'), flowerTones[0]);
+      expect(flowerSealTone('메밀꽃')!.night, isTrue);
+      expect(flowerSealTone('흑돈주'), isNull);
+      expect(photoCredit('https://thesool.com/common/imageView.do?targetId=PR1'), '더술닷컴');
+      expect(photoCredit(''), '');
+    });
+
+    test('soolLink: 도감 안 화면 → 상세 페이지 → 양조장 누리집 → 검색', () {
+      const breweries = [
+        Brewery(id: 'a', name: '제주샘주', area: '', town: '', lat: 0, lng: 0, drinks: [], note: '', url: 'https://jejusaemju.co.kr'),
+      ];
+      const ours = DrinkMaker(name: '동백꽃', brewery: '탐라아라길 양조장', url: '/dogam/aragil');
+      expect(soolLink(ours, breweries).inside, isTrue);
+      expect(soolLink(ours, breweries).label, '탐라아라길 소개에서 보기');
+      expect(soolLink(const DrinkMaker(name: '오메기술', brewery: '제주샘주', url: 'https://thesool.com/x'), breweries).label, '더술닷컴에서 자세히');
+      expect(soolLink(const DrinkMaker(name: '애원283', brewery: '제주샘주'), breweries).href, 'https://jejusaemju.co.kr');
+      final search = soolLink(const DrinkMaker(name: '섭씨5도', brewery: '멜'), breweries);
+      expect(search.href, 'https://search.naver.com/search.naver?query=${Uri.encodeQueryComponent('멜 섭씨5도')}');
+      expect(search.inside, isFalse);
     });
 
     test('drinkKinds · filterDrinks · drinksWithTables', () {
@@ -234,6 +284,7 @@ void main() {
     test('아는 이름은 그 그림, 모르는 이름은 기본 그림', () {
       expect(drinkIcon('still').glyph, 'flame'); // 웹과 같은 lucide 그림 이름
       expect(drinkIcon('없는그림').label, '술잔');
+      expect([drinkIcon('glass').glyph, drinkIcon('flower').glyph, drinkIcon('sparkle').glyph], ['glass-water', 'jeju-flower', 'sparkles']);
       expect(productIcon('수산물').label, '수산물');
       expect(productIcon('?').label, '특산품');
       expect(placeIcon('축제').label, '축제');
