@@ -892,3 +892,4 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 자동 검사 | ✅ 서버 `pytest` 230건(분류 바로잡기 · 메뉴 6갈래 · 빈 분류 없음 · 탐라아라길 etc 검사 더함). 웹 `npm run lint` · `npx tsc --noEmit` · `npm test` 231건 · `npm run build` |
 | 로컬 화면 — 웹 | ✅ 1280 폭: 메뉴 6개 한 줄 · 감귤 그림 · 탐라아라길 4장 맨 앞 · 소주 / 과실주 고른 화면 · 쪽 넘기기. 375 폭: 바로가기 한 줄 옆으로 밀기 |
 | ⏳ 앱 | 사용자 요청("웹에 일단 반영")으로 웹만 먼저. Flutter 앱의 찾기는 다음 작업 |
+| 배포 · 009 실행 | ✅ PR #10 을 `main` 에 합침(`931e5da`) → Vercel 웹 · 서버 검사 통과. Supabase 대시보드(myjeju2) SQL Editor 에서 009 를 실행(파일 그대로 — SHA-256 앞 16자 `1c981311545374cd`) → "Success". 배포 서버 `/topics/local`: drinks 9갈래 · 메뉴 6개(과실주 / 와인 그림 citrus) · 술 58종(막걸리 9 · 약주 6 · 맥주 2 · 소주 13 · 과실주 / 와인 18 · 기타 10). 배포 `/dogam/drinks` 1280 폭에서 메뉴 한 줄 · 탐라아라길 맨 앞 확인(`docs/pairing/sool-data/36-deployed-menu-6.jpg`) |
