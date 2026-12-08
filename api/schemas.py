@@ -651,3 +651,24 @@ class LocalGuide(BaseModel):
     colors: list[LocalColor] = []
     heritage: list[LocalHeritage] = []
     enjoy: EnjoyGuide = EnjoyGuide()
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=500)
+
+
+class ChatRequest(BaseModel):
+    # 앞선 대화 + 새 질문. 길이를 막아 한 번에 비싼 요청을 보내지 못하게 합니다.
+    messages: list[ChatMessage] = Field(min_length=1, max_length=10)
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    sources: list[Spot] = []
+    free_left: int | None = None   # 남은 무료 횟수. 내 키로 물었으면 None
+
+
+class ChatQuota(BaseModel):
+    free_total: int
+    free_left: int

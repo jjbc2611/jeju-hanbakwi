@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
+import '../models/chat.dart';
 import '../models/cursor_page.dart';
 import '../models/itinerary.dart';
 import '../models/spot.dart';
@@ -99,6 +100,21 @@ class ApiClient {
     final aiKey = aiKeyProvider?.call();
     final headers = (aiKey != null && aiKey.isNotEmpty) ? {'X-Gemini-Key': aiKey} : null;
     return PlanResult.fromJson(await _send('POST', '/agent/plan', body: body, headers: headers) as Map<String, dynamic>);
+  }
+
+  /// AI 챗봇에게 묻기. 로그인이 필요합니다. 내 AI 키가 있으면 무료 횟수를 쓰지 않고 그 키로 답합니다.
+  /// 무료 3번이 지나면 402, 너무 빠르면 429 가 [ApiException.statusCode] 로 나옵니다.
+  Future<ChatReply> askChat(List<ChatLine> messages) async {
+    final aiKey = aiKeyProvider?.call();
+    final headers = (aiKey != null && aiKey.isNotEmpty) ? {'X-Gemini-Key': aiKey} : null;
+    final body = {'messages': [for (final m in messages) m.toJson()]};
+    return ChatReply.fromJson(await _send('POST', '/agent/chat', body: body, headers: headers) as Map<String, dynamic>);
+  }
+
+  /// 남은 무료 챗봇 횟수.
+  Future<int> getChatQuota() async {
+    final json = await _get('/agent/chat/quota') as Map<String, dynamic>;
+    return json['free_left'] as int;
   }
 
   /// 내 AI 키가 쓸 수 있는 키인지 서버에 묻습니다.

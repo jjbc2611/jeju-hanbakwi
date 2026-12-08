@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
+import 'chat_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
 import 'my_trips_screen.dart';
@@ -21,6 +22,13 @@ class HomeShell extends StatelessWidget {
     (icon: Icons.luggage_outlined, selected: Icons.luggage, label: '내 여행'),
   ];
 
+  // 모든 탭에서 보이는 AI 챗봇 단추. 아래 탭 위에 뜹니다.
+  static Widget _chatButton(BuildContext context) => FloatingActionButton(
+        tooltip: ChatText.open,
+        onPressed: () => ChatScreen.open(context),
+        child: const Icon(Icons.chat_bubble_outline),
+      );
+
   @override
   Widget build(BuildContext context) {
     final shell = AppScope.of(context).shell;
@@ -35,6 +43,7 @@ class HomeShell extends StatelessWidget {
         final wide = MediaQuery.sizeOf(context).width >= 768;
         if (wide) {
           return Scaffold(
+            floatingActionButton: _chatButton(context),
             body: Row(
               children: [
                 NavigationRail(
@@ -59,6 +68,7 @@ class HomeShell extends StatelessWidget {
         }
         return Scaffold(
           body: body,
+          floatingActionButton: _chatButton(context),
           bottomNavigationBar: NavigationBar(
             selectedIndex: shell.tab,
             onDestinationSelected: shell.goTab,

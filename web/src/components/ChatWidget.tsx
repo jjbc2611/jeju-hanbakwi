@@ -1,0 +1,139 @@
+"use client";
+
+// 이 파일이 하는 일: 모든 화면 오른쪽 아래에 떠 있는 AI 챗봇 말풍선과 대화창.
+// 로그인한 사람만 물을 수 있고, 무료 3번이 지나면 설정에서 내 AI 키를 넣게 안내합니다. 상태는 hooks/useChat.ts 에 있습니다.
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { Loader2, MessageCircle, Send, X } from "lucide-react";
+import { useChat } from "@/hooks/useChat";
+import { useAiKey } from "@/hooks/useAiKey";
+import { CHAT } from "@/lib/brand";
+import { freeLeftText } from "@/lib/chat";
+import { useAuth } from "./AuthProvider";
+import { LoginPanel } from "./LoginPanel";
+import { btnPrimary } from "./ui";
+
+export function ChatWidget() {
+  const [open, setOpen] = useState(false);
+  const { lines, sending, error, freeLeft, send, loggedIn } = useChat(open);
+  const { hasKey } = useAiKey();
+  const { loading } = useAuth();
+  const [draft, setDraft] = useState("");
+  const bottom = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    bottom.current?.scrollIntoView?.({ block: "end" });
+  }, [lines, sending, error, open]);
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const text = draft;
+    setDraft("");
+    void send(text);
+  }
+
+  // 좁은 화면에는 아래 탭이 있어서 그 위에 띄웁니다.
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={CHAT.open}
+        className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-colors hover:bg-primary-dark md:bottom-6"
+      >
+        <MessageCircle size={26} aria-hidden="true" />
+      </button>
+    );
+  }
+
+  const needKey = error?.kind === "need-key";
+  const noQuota = !hasKey && freeLeft === 0;
+
+  return (
+    <section
+      aria-label={CHAT.title}
+      className="fixed inset-x-3 bottom-20 z-50 flex max-h-[min(34rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-card border border-line bg-surface shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-96"
+    >
+      <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+        <div>
+          <h2 className="font-bold">{CHAT.title}</h2>
+          {loggedIn && <p className="text-xs text-muted">{freeLeftText(freeLeft, hasKey)}</p>}
+        </div>
+        <button type="button" onClick={() => setOpen(false)} aria-label={CHAT.close} className="rounded-full p-1.5 text-muted hover:bg-sand">
+          <X size={20} aria-hidden="true" />
+        </button>
+      </header>
+
+      {!loggedIn ? (
+        <div className="space-y-3 overflow-y-auto p-4 text-sm">
+          <p>{loading ? CHAT.loading : CHAT.loginNeeded}</p>
+          {!loading && <LoginPanel next="/" />}
+        </div>
+      ) : (
+        <>
+          <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
+            {lines.length === 0 && <p className="rounded-card bg-sand p-3 text-muted">{CHAT.hello}</p>}
+            {lines.map((line, i) => (
+              <div key={i} className={line.role === "user" ? "flex justify-end" : "flex flex-col items-start gap-2"}>
+                <p
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-card px-3 py-2 ${
+                    line.role === "user" ? "bg-primary text-white" : "bg-sand text-ink"
+                  }`}
+                >
+                  {line.content}
+                </p>
+                {line.sources && line.sources.length > 0 && (
+                  <ul className="flex flex-wrap gap-1.5">
+                    {line.sources.map((spot) => (
+                      <li key={spot.id}>
+                        <Link href={`/spots/${spot.id}`} className="rounded-pill border border-line px-3 py-1 text-xs text-secondary hover:border-primary">
+                          {spot.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+            {sending && (
+              <p role="status" className="flex items-center gap-2 text-muted">
+                <Loader2 className="animate-spin" size={16} aria-hidden="true" />
+                {CHAT.thinking}
+              </p>
+            )}
+            {error && (
+              <div role="alert" className="space-y-2 rounded-card border border-line p-3">
+                <p>{error.message}</p>
+                {needKey && (
+                  <Link href="/settings" className={btnPrimary}>
+                    {CHAT.goSettings}
+                  </Link>
+                )}
+              </div>
+            )}
+            <div ref={bottom} />
+          </div>
+
+          {noQuota && !error && (
+            <p className="border-t border-line bg-sand px-4 py-2 text-xs">
+              {CHAT.noFree} <Link href="/settings" className="font-semibold text-secondary underline">{CHAT.goSettings}</Link>
+            </p>
+          )}
+          <form onSubmit={submit} className="flex items-center gap-2 border-t border-line p-3">
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              maxLength={500}
+              placeholder={CHAT.placeholder}
+              aria-label={CHAT.placeholder}
+              className="min-w-0 flex-1 rounded-pill border border-line bg-surface px-4 py-2.5 text-sm placeholder:text-muted"
+            />
+            <button type="submit" disabled={sending || !draft.trim()} aria-label={CHAT.send} className={`${btnPrimary} h-10 w-10 shrink-0 !px-0`}>
+              <Send size={18} aria-hidden="true" />
+            </button>
+          </form>
+        </>
+      )}
+    </section>
+  );
+}

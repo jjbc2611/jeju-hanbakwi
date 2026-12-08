@@ -431,3 +431,16 @@ export type LocalPairing = {
   /** 짝의 출처(예: 더술닷컴 「니모메」 어울리는 음식). 비면 지은 예시. */
   source?: string;
 };
+
+// ---------- AI 챗봇 ----------
+export type ChatTurn = { role: "user" | "assistant"; content: string };
+
+export type ChatResponse = {
+  reply: string;
+  /** 답에 이름이 나온 관광지(서버가 DB 에서 찾은 것만) */
+  sources: Spot[];
+  /** 남은 무료 횟수. 내 AI 키로 물었으면 null */
+  free_left: number | null;
+};
+
+export type ChatQuota = { free_total: number; free_left: number };

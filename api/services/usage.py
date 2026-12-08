@@ -48,7 +48,7 @@ def summarize(rows: list[dict]) -> dict:
     total = dict(EMPTY)
     for row in rows:
         total["requests"] += 1
-        total["ai_requests" if row["mode"] == "ai" else "rule_requests"] += 1
+        total["rule_requests" if row["mode"] == "rule" else "ai_requests"] += 1   # 챗봇(chat)도 AI 를 쓴 요청
         if row["key_source"] == "user":
             total["user_key_requests"] += 1
         elif row["key_source"] == "server":

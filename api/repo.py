@@ -236,6 +236,15 @@ class SupabaseRepo:
             query = query.eq("user_id", user_id)
         return query.order("id", desc=True).limit(limit).execute().data
 
+    def count_free_chats(self, user_id: str) -> int:
+        """이 사람이 서버 키로 챗봇을 쓴 횟수. (무료 횟수를 얼마나 썼는지 확인합니다)"""
+        result = (
+            self.db.table("ai_usage").select("id", count="exact")
+            .eq("user_id", user_id).eq("mode", "chat").eq("key_source", "server")
+            .limit(1).execute()
+        )
+        return result.count or 0
+
     def profile_emails(self, user_ids: list[str]) -> dict[str, str]:
         """사용자 번호 → 이메일. (사용량 표에 이름을 붙이는 데 씁니다)"""
         if not user_ids:

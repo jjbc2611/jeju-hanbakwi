@@ -10,6 +10,21 @@ export const BRAND = {
 // 기업 주제 화면 맨 위에 늘 보이는 표시. 서버(brief.notice)가 같은 글을 주지만, 서버를 못 불러와도 보여야 해서 여기에도 둡니다.
 export const LEARNING_NOTICE = "학습용 결과물입니다. 공식 안내가 아닙니다.";
 
+// AI 챗봇(오른쪽 아래 말풍선) 문구
+export const CHAT = {
+  title: "제주 안내 챗봇",
+  open: "AI 챗봇 열기",
+  close: "챗봇 닫기",
+  hello: "안녕하세요! 제주 여행에 대해 무엇이든 물어보세요. 비 오는 날 갈 곳, 동쪽 바다 코스 같은 것도 좋아요.",
+  placeholder: "제주 여행을 물어보세요",
+  send: "보내기",
+  thinking: "답을 찾고 있어요...",
+  loading: "로그인 상태를 확인하고 있어요...",
+  loginNeeded: "챗봇은 로그인한 뒤에 쓸 수 있어요. 처음에는 무료로 3번까지 물어볼 수 있어요.",
+  noFree: "무료 3번을 모두 썼어요. 내 AI 키를 넣으면 계속 쓸 수 있어요.",
+  goSettings: "설정에서 내 키 넣기",
+} as const;
+
 // 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록
 export const NAV_ITEMS = [
   { href: "/", label: "홈", icon: "home" },
