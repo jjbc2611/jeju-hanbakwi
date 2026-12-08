@@ -20,7 +20,7 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
   const bubbleBot = dogam ? "bg-hanji text-ink" : "bg-sand text-ink";
   const bottom0 = dogam ? "bottom-4 md:bottom-6" : "bottom-20 md:bottom-6";
   const [open, setOpen] = useState(false);
-  const { lines, sending, error, freeLeft, send } = useChat(open);
+  const { lines, sending, error, freeLeft, send } = useChat(open, dogam ? "dogam" : "main");
   const { hasKey } = useAiKey();
   const [draft, setDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
@@ -73,6 +73,25 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
       <>
           <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
             {lines.length === 0 && <p className="rounded-card bg-sand p-3 text-muted">{dogam ? CHAT.helloDogam : CHAT.hello}</p>}
+            {lines.length === 0 && dogam && (
+              <ul className="flex flex-col gap-1.5" aria-label={CHAT.faqTitle}>
+                {CHAT.dogamQuestions.map((q) => (
+                  <li key={q}>
+                    <button
+                      type="button"
+                      disabled={sending}
+                      onClick={() => {
+                        lastQuestion.current = q;
+                        void send(q);
+                      }}
+                      className="w-full rounded-pill border border-gold bg-surface px-3 py-2 text-left text-xs text-ink hover:bg-hanji disabled:opacity-50"
+                    >
+                      {q}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {lines.map((line, i) => (
               <div key={i} className={line.role === "user" ? "flex justify-end" : "flex flex-col items-start gap-2"}>
                 <p
@@ -82,6 +101,17 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
                 >
                   {line.content}
                 </p>
+                {line.links && line.links.length > 0 && (
+                  <ul className="flex flex-wrap gap-1.5">
+                    {line.links.map((link) => (
+                      <li key={`${link.href}-${link.title}`}>
+                        <Link href={link.href} className="rounded-pill border border-gold px-3 py-1 text-xs text-bam hover:bg-hanji">
+                          {link.title} →
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {line.sources && line.sources.length > 0 && (
                   <ul className="flex flex-wrap gap-1.5">
                     {line.sources.map((spot) => (
@@ -118,8 +148,8 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={500}
-              placeholder={CHAT.placeholder}
-              aria-label={CHAT.placeholder}
+              placeholder={dogam ? CHAT.placeholderDogam : CHAT.placeholder}
+              aria-label={dogam ? CHAT.placeholderDogam : CHAT.placeholder}
               className="min-w-0 flex-1 rounded-pill border border-line bg-surface px-4 py-2.5 text-sm placeholder:text-muted"
             />
             <button type="submit" disabled={sending || !draft.trim()} aria-label={CHAT.send} className={`${dogam ? `${btnPrimary} !bg-meok !text-gold-light` : btnPrimary} h-10 w-10 shrink-0 !px-0`}>

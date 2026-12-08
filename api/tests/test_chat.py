@@ -183,3 +183,66 @@ def test_busy_errors_switch_to_fallback_model_but_key_errors_do_not():
     assert chat_ai.is_busy(RuntimeError("504 DEADLINE_EXCEEDED"))
     assert chat_ai.is_busy(RuntimeError("429 RESOURCE_EXHAUSTED"))
     assert not chat_ai.is_busy(RuntimeError("400 API key not valid"))
+
+
+# ---------------------------------------------------------------- 제주 술 도감 챗봇 (services/chat_dogam.py)
+
+from deps import get_dogam_chat_asker  # noqa: E402
+from services import chat_dogam  # noqa: E402
+
+
+@pytest.fixture
+def dogam_tools(monkeypatch, repo):
+    """converse(AI 대화)를 가짜로 바꿔, 도감 챗봇이 AI 에게 쥐여 주는 도구와 링크 고르기를 그대로 꺼냅니다."""
+    captured = {}
+
+    def fake_converse(messages, tools, system_prompt, api_key, pick):
+        captured.update(tools=tools, prompt=system_prompt, pick=pick)
+        return "답", [], {"ai_calls": 1, "tokens_in": 1, "tokens_out": 1, "tokens_total": 2}
+
+    monkeypatch.setattr(chat_dogam, "converse", fake_converse)
+    chat_dogam.ask_dogam([{"role": "user", "content": "안녕"}], repo)
+    return captured
+
+
+def test_dogam_request_uses_dogam_asker_and_returns_links(client, ai):
+    def fake(messages, repo, get_weather, api_key=None):
+        return "경험하기 장에서 보세요.", [{"title": "제주샘주", "href": "/dogam/breweries"}], dict(USED)
+
+    main.app.dependency_overrides[get_dogam_chat_asker] = lambda: fake
+    body = {**BODY, "site": "dogam"}
+    res = client.post("/agent/chat", json=body, headers={"x-forwarded-for": "5.5.5.5"}).json()
+    assert res["links"] == [{"title": "제주샘주", "href": "/dogam/breweries"}]
+    assert res["sources"] == []
+    assert ai.keys == []   # 일반 안내 AI 는 부르지 않음
+    assert client.post("/agent/chat", json={**BODY, "site": "other"}).status_code == 422
+
+
+def test_dogam_prompt_limits_scope(dogam_tools):
+    prompt = dogam_tools["prompt"]
+    assert "제주 술 도감" in prompt and "지어내지" in prompt and "예시" in prompt and "만 19세" in prompt
+    for name in ("나의 제주술", "탐라아라길", "제주알기", "제주술도감", "경험하기", "즐기기"):
+        assert name in prompt
+
+
+def test_dogam_tools_read_real_site_data(dogam_tools):
+    tools = dogam_tools["tools"]
+    assert any(d["name"] == "오메기술" for d in tools["search_drinks"]("오메기"))
+    assert tools["search_drinks"]("없는술이름") == []
+    visit = tools["search_breweries"](visitable_only=True)
+    assert visit and all(b["visit"] for b in visit)
+    assert all(b["area"] == "제주시" for b in tools["search_breweries"](area="제주시"))
+    assert any(p["food"] == "옥돔구이" for p in tools["search_pairings"](food="옥돔"))
+    shops = tools["search_places"](kind="구매처")
+    assert shops and all(s["type"] == "구매처" for s in shops) and all("dummy" in s for s in shops)   # 예시 여부를 알려 줌
+    assert any(f["name"] == "동백" for f in tools["get_season"](12)["flowers"])
+    assert "탐라아라길" in tools["get_company"]()["name"]
+
+
+def test_dogam_links_only_for_named_items(dogam_tools):
+    tools, pick = dogam_tools["tools"], dogam_tools["pick"]
+    tools["search_breweries"](keyword="제주샘주")
+    tools["search_drinks"]("오메기")
+    links = pick("제주샘주는 애월에 있어요.")
+    assert links == [{"title": "제주샘주", "href": "/dogam/breweries"}]
+    assert pick("도감에 없는 곳이에요.") == []

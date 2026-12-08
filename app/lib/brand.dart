@@ -13,9 +13,19 @@ class Brand {
 /// AI 챗봇 문구(웹의 CHAT 과 같은 글).
 class ChatText {
   static const String title = '제주 안내 챗봇';
+  static const String titleDogam = '제주 술 안내 챗봇';
+  static const String helloDogam = '안녕하세요! 제주 술 도감 안내 챗봇이에요. 이 홈페이지의 술 · 양조장 · 음식 짝 · 제철 · 구매처에 대해 궁금한 점을 물어보세요.';
+  static const List<String> dogamQuestions = [
+    '탐라아라길은 어떤 양조장이에요?',
+    '방문하고 체험할 수 있는 양조장은 어디예요?',
+    '오메기술에는 어떤 안주가 어울려요?',
+    '이번 달에 피는 꽃과 제철 특산품은요?',
+    '제주 전통주는 어디서 살 수 있어요?',
+  ];
   static const String open = 'AI 챗봇 열기';
   static const String hello = '안녕하세요! 제주 여행에 대해 무엇이든 물어보세요. 비 오는 날 갈 곳, 동쪽 바다 코스 같은 것도 좋아요.';
   static const String placeholder = '제주 여행을 물어보세요';
+  static const String placeholderDogam = '도감에 대해 궁금한 점을 물어보세요';
   static const String thinking = '답을 찾고 있어요...';
   static const String noFree = '무료 3번을 모두 썼어요. 내 AI 키를 넣으면 계속 쓸 수 있어요.';
   static const String goSettings = '설정에서 내 키 넣기';

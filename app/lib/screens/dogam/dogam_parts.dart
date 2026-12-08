@@ -89,7 +89,7 @@ class _DogamScaffoldState<C extends LocalController> extends State<DogamScaffold
         tooltip: ChatText.open,
         backgroundColor: DogamColors.meok,
         foregroundColor: DogamColors.goldLight,
-        onPressed: () => ChatScreen.open(context),
+        onPressed: () => ChatScreen.open(context, site: 'dogam'),
         child: const Icon(Icons.chat_bubble_outline),
       ),
       appBar: AppBar(

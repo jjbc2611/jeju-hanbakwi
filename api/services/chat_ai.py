@@ -43,9 +43,6 @@ def ask_chat(messages: list[dict], repo, get_weather_fn, api_key: str | None = N
     messages 는 [{"role": "user" | "assistant", "content": "..."}] 이고 마지막이 사용자의 새 질문입니다.
     api_key 가 있으면(사용자 자기 키) 그 키로, 없으면 서버 설정의 키로 부릅니다.
     """
-    from google import genai
-    from google.genai import types
-
     found: dict[int, dict] = {}
 
     def search_spots(keyword: str = "", theme: str = "", area: str = "", category: str = "", indoor_only: bool = False) -> list[dict]:
@@ -82,9 +79,20 @@ def ask_chat(messages: list[dict], repo, get_weather_fn, api_key: str | None = N
         ]
 
     tools = {"search_spots": search_spots, "get_weather": get_weather}
+    return converse(messages, tools, SYSTEM_PROMPT, api_key, lambda reply: pick_sources(reply, found))
+
+
+def converse(messages: list[dict], tools: dict, system_prompt: str, api_key: str | None, pick) -> tuple[str, list[dict], dict]:
+    """도구를 쥔 AI 와 대화를 나눕니다. 일반 안내 · 도감 안내 챗봇이 함께 씁니다.
+
+    pick(reply) 는 답 글을 보고 카드(관광지 · 도감 링크)로 보여 줄 것을 고릅니다.
+    """
+    from google import genai
+    from google.genai import types
+
     client = genai.Client(api_key=api_key or settings.gemini_api_key, http_options=types.HttpOptions(timeout=AI_TIMEOUT_MS))
     config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
+        system_instruction=system_prompt,
         tools=list(tools.values()),
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         temperature=0.5,
@@ -92,7 +100,7 @@ def ask_chat(messages: list[dict], repo, get_weather_fn, api_key: str | None = N
     )
     # 기본 모델이 바쁠 때 쓰는 예비 모델용 설정. thinking_level 은 3 세대 모델만 알아들어서 뺍니다.
     fallback_config = types.GenerateContentConfig(
-        system_instruction=SYSTEM_PROMPT,
+        system_instruction=system_prompt,
         tools=list(tools.values()),
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         temperature=0.5,
@@ -121,7 +129,7 @@ def ask_chat(messages: list[dict], repo, get_weather_fn, api_key: str | None = N
                 reply = (response.text or "").strip()
                 if not reply:
                     raise ValueError("AI 가 빈 답을 보냈습니다.")
-                return reply, pick_sources(reply, found), used
+                return reply, pick(reply), used
             contents.append(response.candidates[0].content)
             results = [types.Part.from_function_response(name=c.name, response=run_tool(tools, c)) for c in calls]
             contents.append(types.Content(role="user", parts=results))

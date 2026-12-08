@@ -6,15 +6,19 @@ import '../brand.dart';
 import '../controllers/chat_controller.dart';
 import '../models/chat.dart';
 import '../theme.dart';
+import 'dogam/dogam_nav.dart';
 import 'spot_detail_screen.dart';
 
 /// AI 챗봇 대화 화면. 로그인한 사람만 물을 수 있고, 무료 3번이 지나면 설정에서 내 AI 키를 넣게 안내합니다.
 /// 상태는 ChatController, 서버 호출은 ApiClient 에 있습니다.
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key});
+  const ChatScreen({super.key, this.site = 'main'});
 
-  static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChatScreen()));
+  /// [site]: 'main'(제주 한 바퀴) · 'dogam'(제주 술 도감 안내 챗봇)
+  final String site;
+
+  static Future<void> open(BuildContext context, {String site = 'main'}) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ChatScreen(site: site)));
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -31,7 +35,7 @@ class _ChatScreenState extends State<ChatScreen> {
     super.didChangeDependencies();
     if (_controller != null) return;
     final scope = AppScope.of(context);
-    _controller = ChatController(api: scope.api);
+    _controller = ChatController(api: scope.api, site: widget.site);
     _controller!.loadQuota();
   }
 
@@ -43,10 +47,11 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  Future<void> _send() async {
-    final text = _input.text;
+  Future<void> _send() => _ask(_input.text, fromInput: true);
+
+  Future<void> _ask(String text, {bool fromInput = false}) async {
     _lastQuestion = text;
-    _input.clear();
+    if (fromInput) _input.clear();
     final done = _controller!.send(text);
     await done;
     if (_scroll.hasClients) {
@@ -67,7 +72,7 @@ class _ChatScreenState extends State<ChatScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(ChatText.title, style: TextStyle(fontWeight: FontWeight.w800)),
+                Text(widget.site == 'dogam' ? ChatText.titleDogam : ChatText.title, style: TextStyle(fontWeight: FontWeight.w800)),
                 if (sub.isNotEmpty) Text(sub, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
             );
@@ -101,7 +106,20 @@ class _ChatScreenState extends State<ChatScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(color: AppColors.sand, borderRadius: BorderRadius.circular(AppRadius.card)),
-                      child: const Text(ChatText.hello, style: TextStyle(color: AppColors.muted)),
+                      child: Text(widget.site == 'dogam' ? ChatText.helloDogam : ChatText.hello, style: const TextStyle(color: AppColors.muted)),
+                    ),
+                  // 도감 챗봇: 자주 묻는 질문을 단추로 보여 줍니다.
+                  if (c.lines.isEmpty && widget.site == 'dogam')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final q in ChatText.dogamQuestions)
+                            ActionChip(label: Text(q, style: const TextStyle(fontSize: 12)), onPressed: c.sending ? null : () => _ask(q)),
+                        ],
+                      ),
                     ),
                   for (final line in c.lines) _bubble(context, line),
                   if (c.sending)
@@ -143,7 +161,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _send(),
                   decoration: InputDecoration(
-                    hintText: ChatText.placeholder,
+                    hintText: widget.site == 'dogam' ? ChatText.placeholderDogam : ChatText.placeholder,
                     counterText: '',
                     isDense: true,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(999)),
@@ -166,6 +184,17 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  /// 링크(/dogam/aragil 같은 경로)를 앱의 도감 화면으로 엽니다. 모르는 경로는 열지 않습니다.
+  void _openLink(BuildContext context, ChatLink link) {
+    final name = link.href.split('?').first.split('/').last;
+    for (final id in DogamPageId.values) {
+      if (id.name == name) {
+        openDogamPage(context, id);
+        return;
+      }
+    }
+  }
+
   Widget _bubble(BuildContext context, ChatLine line) {
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
@@ -182,6 +211,21 @@ class _ChatScreenState extends State<ChatScreen> {
         crossAxisAlignment: line.isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
           bubble,
+          if (line.links.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final link in line.links)
+                    ActionChip(
+                      label: Text('${link.title} →', style: const TextStyle(fontSize: 12, color: DogamColors.bam)),
+                      onPressed: () => _openLink(context, link),
+                    ),
+                ],
+              ),
+            ),
           if (line.sources.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),

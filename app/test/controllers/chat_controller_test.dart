@@ -11,10 +11,12 @@ class ChatApi extends ApiClient {
   int free;
   final ApiException? failWith;
   final List<List<Map<String, String>>> sent = [];
+  final List<String> sites = [];
 
   @override
-  Future<ChatReply> askChat(List<ChatLine> messages) async {
+  Future<ChatReply> askChat(List<ChatLine> messages, {String site = 'main'}) async {
     sent.add([for (final m in messages) m.toJson()]);
+    sites.add(site);
     if (failWith != null) throw failWith!;
     if (free <= 0) throw const ApiException('무료 이용 3번을 모두 썼어요.', statusCode: 402);
     free--;
@@ -26,6 +28,7 @@ class ChatApi extends ApiClient {
 }
 
 void main() {
+  dogamTests();
   test('질문을 보내면 답이 대화에 붙고 남은 무료 횟수가 줄어든다', () async {
     final c = ChatController(api: ChatApi());
     await c.loadQuota();
@@ -91,5 +94,28 @@ void main() {
     expect(ChatText.freeLeftText(2, hasOwnKey: false), '무료 2번 남았어요');
     expect(ChatText.freeLeftText(0, hasOwnKey: false), '무료 횟수를 모두 썼어요');
     expect(ChatText.freeLeftText(null, hasOwnKey: false), '');
+  });
+}
+
+void dogamTests() {
+  test('도감 챗봇은 site 를 dogam 으로 서버에 보낸다', () async {
+    final api = ChatApi();
+    await ChatController(api: api, site: 'dogam').send('탐라아라길은?');
+    await ChatController(api: api).send('폭포 추천');
+    expect(api.sites, ['dogam', 'main']);
+  });
+
+  test('답의 도감 링크(links)를 읽는다', () {
+    final reply = ChatReply.fromJson({
+      'reply': '경험하기 장에서 보세요.',
+      'sources': [],
+      'links': [
+        {'title': '제주샘주', 'href': '/dogam/breweries'},
+      ],
+      'free_left': 2,
+    });
+    expect(reply.links.single.title, '제주샘주');
+    expect(reply.links.single.href, '/dogam/breweries');
+    expect(ChatReply.fromJson({'reply': '답', 'sources': [], 'free_left': null}).links, isEmpty); // 링크가 없는 서버 응답
   });
 }

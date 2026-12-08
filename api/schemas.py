@@ -661,11 +661,20 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     # 앞선 대화 + 새 질문. 길이를 막아 한 번에 비싼 요청을 보내지 못하게 합니다.
     messages: list[ChatMessage] = Field(min_length=1, max_length=10)
+    # 어느 홈페이지의 챗봇인지. main: 제주 한 바퀴(관광지 안내) · dogam: 제주 술 도감(도감 안내)
+    site: Literal["main", "dogam"] = "main"
+
+
+class ChatLink(BaseModel):
+    """도감 챗봇이 답에 붙이는 링크. 도감의 어느 장으로 가는지(href 는 /dogam/… 경로)."""
+    title: str
+    href: str
 
 
 class ChatResponse(BaseModel):
     reply: str
     sources: list[Spot] = []
+    links: list[ChatLink] = []
     free_left: int | None = None   # 남은 무료 횟수. 내 키로 물었으면 None
 
 
