@@ -26,6 +26,12 @@ SYSTEM_PROMPT = f"""너는 '제주 한 바퀴' 서비스의 여행 안내 챗봇
 - 개인정보나 비밀번호, API 키를 묻지 않는다."""
 
 
+def is_busy(error: Exception) -> bool:
+    """모델이 바쁘거나 시간이 걸려 못 답한 오류인가(503 · 429 · 504). 키 오류 같은 것은 예비 모델로 넘기지 않습니다."""
+    text = str(error)
+    return any(word in text for word in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "504", "DEADLINE_EXCEEDED"))
+
+
 def pick_sources(reply: str, found: dict[int, dict]) -> list[dict]:
     """답 글에 이름이 나온 관광지만 골라 카드로 씁니다. (최대 4개)"""
     return [spot for spot in found.values() if spot["title"] in reply][:4]
@@ -84,6 +90,14 @@ def ask_chat(messages: list[dict], repo, get_weather_fn, api_key: str | None = N
         temperature=0.5,
         thinking_config=types.ThinkingConfig(thinking_level="low"),
     )
+    # 기본 모델이 바쁠 때 쓰는 예비 모델용 설정. thinking_level 은 3 세대 모델만 알아들어서 뺍니다.
+    fallback_config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT,
+        tools=list(tools.values()),
+        automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
+        temperature=0.5,
+    )
+    models = {"model": settings.gemini_model, "config": config}
     contents = [
         types.Content(role="user" if m["role"] == "user" else "model", parts=[types.Part(text=m["content"])])
         for m in messages
@@ -94,7 +108,13 @@ def ask_chat(messages: list[dict], repo, get_weather_fn, api_key: str | None = N
         for _ in range(MAX_CHAT_ROUNDS):
             if time.monotonic() - started > AI_TOTAL_TIMEOUT_S:
                 raise TimeoutError("AI 가 정해 둔 시간 안에 답하지 못했습니다.")
-            response = client.models.generate_content(model=settings.gemini_model, contents=contents, config=config)
+            try:
+                response = client.models.generate_content(contents=contents, **models)
+            except Exception as error:
+                if not is_busy(error) or models["model"] == settings.gemini_fallback_model:
+                    raise
+                models = {"model": settings.gemini_fallback_model, "config": fallback_config}   # 이 질문은 끝까지 예비 모델로
+                response = client.models.generate_content(contents=contents, **models)
             add_tokens(used, response.usage_metadata)
             calls = response.function_calls or []
             if not calls:

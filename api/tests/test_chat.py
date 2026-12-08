@@ -176,3 +176,10 @@ def test_pick_sources_only_from_found_tools():
     found = {1: {"id": 1, "title": "성산일출봉"}, 2: {"id": 2, "title": "한라산"}}
     assert chat_ai.pick_sources("성산일출봉을 추천해요.", found) == [found[1]]
     assert chat_ai.pick_sources("만장굴은 어때요?", found) == []
+
+
+def test_busy_errors_switch_to_fallback_model_but_key_errors_do_not():
+    assert chat_ai.is_busy(RuntimeError("503 UNAVAILABLE. This model is currently experiencing high demand"))
+    assert chat_ai.is_busy(RuntimeError("504 DEADLINE_EXCEEDED"))
+    assert chat_ai.is_busy(RuntimeError("429 RESOURCE_EXHAUSTED"))
+    assert not chat_ai.is_busy(RuntimeError("400 API key not valid"))
