@@ -11,7 +11,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Footprints, Sparkles } from "lucide-react";
 import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { MineStage } from "@/components/local/mine/MineStage";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
@@ -259,29 +259,59 @@ function Drinks({ guide }: { guide: LocalGuide }) {
 }
 
 // 05 — 양조장 지도. 그림을 누르면 양조장 찾아가기 화면으로 갑니다.
+// 오른쪽은 스무 곳을 다 늘어놓지 않고, 바로 가 볼 수 있는(탐방 · 체험이 되는) 양조장만 짧게 보여 준 뒤 "모두 보기"로 잇습니다.
 function Breweries({ guide }: { guide: LocalGuide }) {
   const router = useRouter();
   const points: MapPoint[] = useMemo(
-    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng })),
+    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng, visit: !!b.visit })),
     [guide.breweries],
   );
+  const visitable = guide.breweries.filter((b) => b.visit);
+  const cities = ["제주시", "서귀포시"].map((c) => `${c} ${guide.breweries.filter((b) => b.area === c).length}`);
   return (
     <section className="space-y-8">
       <SectionHead page={BREWERIES} title="양조장 찾아가기" line="술이 익어 가는 마을로" art={<Choga className="h-16 w-auto" />} />
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-center">
+      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
         <JejuMap points={points} marker="brewery" selected={null} dimmed={() => false} onPick={() => router.push(BREWERIES.href)} />
-        <ul className="space-y-2">
-          {guide.breweries.map((b) => (
-            <li key={b.id} className="flex items-center gap-3 border-b border-gold/20 pb-2">
-              {/* 지도 표시와 같은 양조 설비 그림 */}
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yuchae/20 text-meok">
-                <BreweryIcon size={18} />
-              </span>
-              <span className="flex-1 font-serif font-bold text-meok">{b.name}</span>
-              <span className="text-xs text-muted">{b.area}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-5 rounded-card bg-hanji p-6 ring-1 ring-gold/30">
+          <div>
+            <p className="font-serif text-4xl font-bold text-meok">
+              {guide.breweries.length}
+              <span className="ml-1 text-lg">곳</span>
+            </p>
+            <p className="mt-1 text-sm text-muted">{cities.join(" · ")} — 섬 곳곳에서 술이 익어 가요.</p>
+          </div>
+          {visitable.length > 0 && (
+            <div className="space-y-2.5 border-t border-gold/30 pt-4">
+              <p className="flex items-center gap-1.5 text-xs font-bold tracking-[0.12em] text-dongbaek">
+                <Footprints size={14} aria-hidden="true" />
+                탐방 · 체험 가능한 양조장
+              </p>
+              <ul className="space-y-2">
+                {visitable.map((b) => (
+                  <li key={b.id} className="flex items-center gap-3">
+                    {/* 지도 표시와 같은 양조 설비 그림 + 왼쪽 위에 발자국 */}
+                    <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-yuchae/20 text-meok">
+                      <BreweryIcon size={18} />
+                      <span className="absolute -left-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-dongbaek text-white">
+                        <Footprints size={9} strokeWidth={2.4} aria-hidden="true" />
+                      </span>
+                    </span>
+                    <span className="flex-1 font-serif font-bold text-meok">{b.name}</span>
+                    <span className="text-xs text-muted">{b.town.split(" ")[0]}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <Link
+            href={BREWERIES.href}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-pill bg-meok px-5 py-2.5 text-sm font-semibold text-hanji transition-colors hover:bg-bam"
+          >
+            양조장 {guide.breweries.length}곳 모두 보기
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );
