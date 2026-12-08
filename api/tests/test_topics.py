@@ -208,21 +208,21 @@ def test_local_drink_groups_hold_only_their_own():
 
 
 def test_local_sool_groups_one_menu():
-    """제주술도감 메뉴: 제주 이색주를 맨 앞에, 누구나 아는 술 갈래 다섯(제주 이색주 · 제주 막걸리 … 제주 과실주 / 와인). 꽃술은 따로 분류하지 않고 이색주에 듭니다. 술마다 분류 하나가 있고, 없는 분류를 가리키지 않습니다."""
+    """제주술도감 메뉴: 제주 이색주를 맨 앞에, 누구나 아는 술 갈래 여섯과 제주 꽃술(제주 이색주 · 제주 막걸리 … 제주 꽃술). 술마다 분류 하나가 있고, 없는 분류를 가리키지 않습니다."""
     data = load_data("topic_local.json")
     groups = data["sool_groups"]
     makers = [m for d in data["drinks"] for m in d["makers"]]
     ids = [g["id"] for g in groups]
-    assert ids == ["etc", "makgeolli", "yakju", "beer", "soju", "fruit"]
+    assert ids == ["etc", "flower", "makgeolli", "yakju", "beer", "soju", "fruit"]
     assert all(g["name"].startswith("제주 ") and g["icon"] for g in groups)
     assert all(m["type"] in ids for m in makers)
     assert all(any(m["type"] == i for m in makers) for i in ids)       # 빈 분류는 두지 않습니다
     assert next(m for m in makers if m["name"] == "고소리술")["type"] == "soju"
     assert next(m for m in makers if m["name"] == "오메기술")["type"] == "yakju"
     # 회사에 확인하지 않은 탐라아라길 술의 종류는 적지 않습니다
-    # 꽃술 3종도 제주 이색주(etc)에 둡니다 — 꽃술 분류는 메뉴에 없습니다
+    # 꽃술 3종만 제주 꽃술, 나머지는 이색주(etc)
     ours = {m["name"]: m["type"] for m in makers if m["brewery"] == data["company"]["name"]}
-    assert all(t == "etc" for t in ours.values())
+    assert all(t == ("flower" if name.endswith("꽃") else "etc") for name, t in ours.items())
 
 
 def test_local_drinks_point_to_one_sool_group():
@@ -232,7 +232,7 @@ def test_local_drinks_point_to_one_sool_group():
     table = {d["name"]: d["sool_group"] for d in data["drinks"]}
     assert all(g in ids for g in table.values())
     assert table["오메기술"] == "yakju" and table["고소리술"] == "soju"
-    assert table["감귤 술"] == "fruit" and table["꽃술"] == "etc" and table["그 밖의 제주 술"] == "etc"
+    assert table["감귤 술"] == "fruit" and table["꽃술"] == "flower" and table["그 밖의 제주 술"] == "etc"
     # 다른 메뉴가 쓰는 술 이름은 모두 분류 표에 있습니다(없으면 찾기와 잇지 못함)
     used = {n for b in data["breweries"] for n in b["drinks"]} | {n for r in data["restaurants"] for n in r["drinks"]}
     used |= {p["drink"] for p in data["pairings"]} | {n for c in data["colors"] for n in c["drinks"]} | {h["drink"] for h in data["heritage"]}
@@ -397,7 +397,7 @@ def test_local_address(client, monkeypatch):
     assert body["month"] == 12
     assert next(p for p in body["products"] if p["name"] == "방어")["in_season"] is True
     assert len(body["drinks"]) == 9 and len(body["breweries"]) == 20
-    assert len(body["sool_groups"]) == 6
+    assert len(body["sool_groups"]) == 7
     assert body["company"]["where"] == "제주시 구좌읍" and body["company"]["shop_url"] == ""   # 공식 구매처는 확인 전
     assert len(body["flowers"]) == 9 and len(body["shops"]) == 6
     assert len(body["restaurants"]) == 8 and body["drinks"][0]["profile"]["strength"] in (1, 2, 3)
