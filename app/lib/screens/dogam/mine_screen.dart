@@ -33,6 +33,10 @@ class _MineScreenState extends State<MineScreen> {
     final current = wayInfo(_way);
     return DogamScaffold<MineController>(
       title: page.label,
+      notes: (g) => [
+        if (g.mineNotice.isNotEmpty) g.mineNotice,
+        if (_way == WayKey.food && g.pairingNotice.isNotEmpty) g.pairingNotice,
+      ],
       current: page.id,
       create: (api) => MineController(api: api),
       header: [
@@ -40,8 +44,6 @@ class _MineScreenState extends State<MineScreen> {
         Gutter(top: 12, child: _WayTabs(way: _way, onPick: (k) => setState(() => _way = k))),
       ],
       builder: (context, c, g) => [
-        Gutter(top: 16, child: DogamNotice(g.notice)),
-        if (g.mineNotice.isNotEmpty) Gutter(top: 8, child: _ExampleNote(g.mineNotice)),
         const SizedBox(height: 12),
         ...switch (_way) {
           WayKey.color => colorWayBody(context, c, g),
@@ -99,26 +101,3 @@ class _WayTabs extends StatelessWidget {
   }
 }
 
-// 나의 제주술의 색 · 술 짝이 예시라는 안내.
-class _ExampleNote extends StatelessWidget {
-  const _ExampleNote(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: DogamColors.gold.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: DogamColors.gold.withValues(alpha: 0.6)),
-        ),
-        child: Text.rich(
-          TextSpan(children: [
-            const TextSpan(text: '예시 자료 · ', style: TextStyle(fontWeight: FontWeight.w700, color: DogamColors.dongbaek)),
-            TextSpan(text: text),
-          ]),
-          style: const TextStyle(fontSize: 13, height: 1.5, color: DogamColors.bam),
-        ),
-      );
-}

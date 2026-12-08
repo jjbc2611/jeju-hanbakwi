@@ -26,9 +26,9 @@ export default function AragilPage() {
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
       {guide.data && (
         <>
-          {/* 학습용 표시와 음주 나이 안내는 늘 맨 위에 둡니다 */}
-          <LocalNotice text={guide.data.notice} />
           <Brand company={guide.data.company} />
+          {/* 학습용 표시와 음주 나이 안내는 눈에 띄지 않게 맨 아래에 둡니다 */}
+          <LocalNotice text={guide.data.notice} />
         </>
       )}
     </div>

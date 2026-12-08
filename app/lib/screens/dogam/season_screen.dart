@@ -31,7 +31,6 @@ class SeasonScreen extends StatelessWidget {
       builder: (context, c, g) {
         final open = c.openProduct;
         return [
-          Gutter(top: 16, child: DogamNotice(g.notice)),
           Gutter(top: 16, child: _MonthPicker(month: g.month, onMonth: c.setMonth)),
           Gutter(top: 28, child: _title('${g.month}월의 꽃')),
           for (final f in bloomFirst(g.flowers)) Gutter(top: 10, child: _FlowerCard(flower: f)),

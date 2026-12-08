@@ -52,7 +52,6 @@ class _DrinksScreenState extends State<DrinksScreen> {
         final chosen = c.chosen;
         final from = (shown.page - 1) * soolPageSize + 1;
         return [
-          Gutter(top: 16, child: DogamNotice(g.notice)),
           Gutter(
             top: 16,
             child: Wrap(

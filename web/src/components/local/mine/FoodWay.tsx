@@ -8,7 +8,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, UtensilsCrossed, type LucideIcon } from "lucide-react";
-import { IconBadge, SoolFindCard } from "@/components/local/LocalParts";
+import { ExampleNote, IconBadge, SoolFindCard } from "@/components/local/LocalParts";
 import { TablePlaces } from "@/components/local/TablePlaces";
 import { DOGAM_PAGES } from "@/lib/brand";
 import { drinkIcon, foodIcon, type IconTone } from "@/lib/localIcons";
@@ -64,12 +64,6 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
 
   return (
     <div className="space-y-6">
-      {guide.pairing_notice && (
-        <p role="note" className="rounded-card border border-dashed border-gold/70 bg-gold/10 px-4 py-3 text-sm text-bam">
-          <span className="font-semibold text-dongbaek">예시 자료</span> · {guide.pairing_notice}
-        </p>
-      )}
-
       <section className="grid overflow-hidden rounded-card border border-gold/50 bg-surface md:grid-cols-[1.15fr_1fr]">
         <div className="min-w-0 space-y-5 border-b border-gold/30 p-4 md:border-b-0 md:border-r md:p-5">
           <div className="space-y-2">
@@ -151,6 +145,7 @@ export function FoodWay({ guide }: { guide: LocalGuide }) {
         </div>
         <TablePlaces guide={guide} food={picked.food} drink={placeDrink ?? picked.drink} onDrink={setPlaceDrink} />
       </section>
+      {guide.pairing_notice && <ExampleNote text={guide.pairing_notice} />}
     </div>
   );
 }

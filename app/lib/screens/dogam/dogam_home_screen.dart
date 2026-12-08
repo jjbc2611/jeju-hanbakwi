@@ -34,10 +34,10 @@ class DogamHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return DogamScaffold<LocalController>(
       title: Dogam.name,
+      showNotice: false,
       create: (api) => LocalController(api: api),
       header: const [_Hero()],
       builder: (context, c, g) => [
-        Gutter(top: 16, child: DogamNotice(g.notice)),
         if (topic != null) Gutter(top: 8, child: TopicBriefSection(topic: topic)),
         Gutter(top: 32, child: _Mine(guide: g)),
         Gutter(top: 32, child: _Aragil(company: g.company)),

@@ -6,7 +6,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChapterHead, LocalNotice } from "@/components/local/LocalParts";
+import { ChapterHead, ExampleNote, LocalNotice } from "@/components/local/LocalParts";
 import { ColorWay } from "@/components/local/mine/ColorWay";
 import { FoodWay } from "@/components/local/mine/FoodWay";
 import { HeritageWay } from "@/components/local/mine/HeritageWay";
@@ -64,16 +64,14 @@ function Mine() {
 function Body({ guide, way }: { guide: LocalGuide; way: string }) {
   return (
     <div className="space-y-6">
-      <LocalNotice text={guide.notice} />
-      {guide.mine_notice && (
-        <p role="note" className="rounded-card border border-dashed border-gold/70 bg-gold/10 px-4 py-3 text-sm text-bam">
-          <span className="font-semibold text-dongbaek">예시 자료</span> · {guide.mine_notice}
-        </p>
-      )}
       {way === "color" && <ColorWay guide={guide} />}
       {way === "taste" && <TasteWay guide={guide} />}
       {way === "food" && <FoodWay guide={guide} />}
       {way === "heritage" && <HeritageWay guide={guide} />}
+      <div className="space-y-1.5">
+        <LocalNotice text={guide.notice} />
+        {guide.mine_notice && <ExampleNote text={guide.mine_notice} />}
+      </div>
     </div>
   );
 }

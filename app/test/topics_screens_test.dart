@@ -207,7 +207,6 @@ void main() {
 
       expect(find.text('제주 술 도감 · 탐라아라길'), findsOneWidget); // 머리
       expect(find.text(heroTitle, findRichText: true), findsOneWidget);
-      await scrollTo(tester, find.text('수업용 샘플 자료입니다.'));
       await scrollTo(tester, find.text('오늘, 나의 제주술은?')); // 01 나의 제주술이 탐라아라길보다 앞
       expect(find.text('색으로 찾기'), findsNWidgets(2)); // 목차 한 줄 + 무대의 금빛 단추
       await scrollTo(tester, find.text('꽃술 3종'));
@@ -243,8 +242,6 @@ void main() {
       await tester.tap(find.text('음식으로 찾기'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('나의 제주술의 짝은', findRichText: true), findsOneWidget); // 나의 제주술 안내
-      await scrollTo(tester, find.textContaining('짝은 화면을 보여 주려고', findRichText: true)); // 짝이 예시라는 안내
       expect(find.text('해산물'), findsWidgets); // 분류 탭과 묶음
       // 맨 앞 짝(옥돔구이 × 오메기술)이 펼쳐져 있음
       await scrollTo(tester, find.text('옥돔의 짠맛을 단맛이 감쌉니다.'));
@@ -259,6 +256,9 @@ void main() {
       expect(faded.opacity, lessThan(1));
 
       // 사러 가기는 도감 안의 화면으로만 — 빚는 양조장을 누르면 경험하기로
+      // 학습용 표시와 짝이 예시라는 안내는 맨 아래에 작게
+      expect(find.textContaining('짝은 화면을 보여 주려고', findRichText: true, skipOffstage: false), findsOneWidget);
+      expect(find.textContaining('나의 제주술의 짝은', findRichText: true, skipOffstage: false), findsOneWidget);
       await scrollTo(tester, find.text('빚는 양조장'));
       expect(find.text('술 도감에서 보기'), findsOneWidget);
       await tester.tap(find.text('빚는 양조장'));
@@ -360,7 +360,6 @@ void main() {
       await openCard(tester, 'local 샘플 기능');
       await openPage(tester, '06  즐기기');
 
-      await scrollTo(tester, find.textContaining('나머지는 예시입니다', findRichText: true));
       await scrollTo(tester, find.text('제주 우리술 페스티벌'));
       expect(find.text('실제 행사'), findsOneWidget);
       await scrollTo(tester, find.text('비짓제주에서 자세히 보기'));
@@ -389,6 +388,7 @@ void main() {
       expect(find.text('프로모션 음식점'), findsWidgets);
       await scrollTo(tester, find.text('더술닷컴'));
       await scrollTo(tester, find.text('준비 중'));
+      await scrollTo(tester, find.textContaining('나머지는 예시입니다', findRichText: true)); // 맨 아래의 작은 안내
     });
 
     testWidgets('01 나의 제주술 · 음식으로 찾기 아래 곁들이는 곳: 고른 음식이 있는 곳에 표시', (tester) async {

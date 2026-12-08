@@ -25,6 +25,7 @@ class TableScreen extends StatelessWidget {
     final page = Dogam.page(DogamPageId.table);
     return DogamScaffold<TableController>(
       title: page.label,
+      notes: (g) => [if (g.enjoy.notice.isNotEmpty) g.enjoy.notice],
       current: page.id,
       create: (api) => TableController(api: api),
       header: const [
@@ -43,8 +44,6 @@ class TableScreen extends StatelessWidget {
         final chosen = c.pickedPlace;
         final counts = kindCounts(promos);
         return [
-          Gutter(top: 16, child: DogamNotice(g.notice)),
-          if (enjoy.notice.isNotEmpty) Gutter(top: 10, child: _ExampleNote(enjoy.notice)),
 
           const Gutter(top: 48, child: _PartHead(mark: 'I', eyebrow: '오프라인', title: '가서 맛보기', line: '제주 전통주를 맛볼 수 있는 축제 · 행사와 구매처 · 프로모션')),
           if (enjoy.festivals.isNotEmpty) ...[
@@ -138,29 +137,6 @@ class TableScreen extends StatelessWidget {
       },
     );
   }
-}
-
-/// 실제 행사 하나 말고는 예시라는 안내(점선 금빛 상자).
-class _ExampleNote extends StatelessWidget {
-  const _ExampleNote(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: DogamColors.gold.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: DogamColors.gold.withValues(alpha: 0.5)),
-        ),
-        child: Text.rich(
-          TextSpan(children: [
-            const TextSpan(text: '예시 자료 · ', style: TextStyle(fontWeight: FontWeight.w700, color: DogamColors.dongbaek)),
-            TextSpan(text: text),
-          ]),
-          style: const TextStyle(fontSize: 13, height: 1.5, color: DogamColors.bam),
-        ),
-      );
 }
 
 /// 오프라인 · 온라인 머리 — 로마 숫자 · 작은 머리글 · 명조 제목. 장 머리보다 한 단계 작게.

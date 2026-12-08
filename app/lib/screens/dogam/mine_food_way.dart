@@ -22,7 +22,6 @@ List<Widget> foodWayBody(BuildContext context, PairingController c, LocalGuide g
     return const [Gutter(top: 16, child: Text('소개할 짝을 준비하고 있어요.', style: TextStyle(color: AppColors.muted)))];
   }
   return [
-    if (g.pairingNotice.isNotEmpty) Gutter(top: 4, child: _ExampleNote(g.pairingNotice)),
     Gutter(
       top: 16,
       child: Container(
@@ -69,29 +68,6 @@ final foodPlacesKey = GlobalKey();
 void _toPlaces(BuildContext context) {
   final target = foodPlacesKey.currentContext;
   if (target != null) Scrollable.ensureVisible(target, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
-}
-
-class _ExampleNote extends StatelessWidget {
-  const _ExampleNote(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: DogamColors.gold.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: DogamColors.gold.withValues(alpha: 0.6)),
-        ),
-        child: Text.rich(
-          TextSpan(children: [
-            const TextSpan(text: '예시 자료 · ', style: TextStyle(fontWeight: FontWeight.w700, color: DogamColors.dongbaek)),
-            TextSpan(text: text),
-          ]),
-          style: const TextStyle(fontSize: 13, height: 1.5, color: DogamColors.bam),
-        ),
-      );
 }
 
 Widget _smallHead(String text) => Text(text,

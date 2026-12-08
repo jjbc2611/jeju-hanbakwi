@@ -60,7 +60,6 @@ function Breweries({ guide }: { guide: LocalGuide }) {
 
   return (
     <div className="space-y-6">
-      <LocalNotice text={guide.notice} />
 
       <JejuMap
         points={points}
@@ -114,6 +113,7 @@ function Breweries({ guide }: { guide: LocalGuide }) {
         );
       })}
       </div>
+      <LocalNotice text={guide.notice} />
     </div>
   );
 }

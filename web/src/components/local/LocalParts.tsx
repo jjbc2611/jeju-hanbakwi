@@ -173,11 +173,20 @@ export function IconBadge({ icon: Icon, tone, label, size = "md" }: { icon: Luci
   );
 }
 
-/** 학습용 표시 · 음주 나이 안내. 도감의 모든 화면 맨 위에 둡니다. */
+/** 학습용 표시 · 음주 나이 안내. 눈에 띄지 않게 작은 글씨로, 각 화면 맨 아래에 둡니다. */
 export function LocalNotice({ text }: { text: string }) {
   return (
-    <p role="note" className="rounded-card bg-hanji px-4 py-3 text-sm text-muted ring-1 ring-line">
+    <p role="note" className="border-t border-gold/30 pt-4 text-xs leading-relaxed text-muted/80">
       {text}
+    </p>
+  );
+}
+
+/** "예시 자료" 안내 — 학습용 표시 바로 아래에 같은 작은 글씨로. */
+export function ExampleNote({ text }: { text: string }) {
+  return (
+    <p role="note" className="text-xs leading-relaxed text-muted/80">
+      <span className="font-semibold text-dongbaek/80">예시 자료</span> · {text}
     </p>
   );
 }
