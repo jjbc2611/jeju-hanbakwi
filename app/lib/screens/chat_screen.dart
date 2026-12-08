@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
+import '../auth/ai_key_store.dart';
 import '../brand.dart';
 import '../controllers/chat_controller.dart';
 import '../models/chat.dart';
 import '../theme.dart';
-import 'settings_screen.dart';
 import 'spot_detail_screen.dart';
 
 /// AI 챗봇 대화 화면. 로그인한 사람만 물을 수 있고, 무료 3번이 지나면 설정에서 내 AI 키를 넣게 안내합니다.
@@ -24,6 +24,7 @@ class _ChatScreenState extends State<ChatScreen> {
   ChatController? _controller;
   final _input = TextEditingController();
   final _scroll = ScrollController();
+  String _lastQuestion = '';
 
   @override
   void didChangeDependencies() {
@@ -44,6 +45,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _send() async {
     final text = _input.text;
+    _lastQuestion = text;
     _input.clear();
     final done = _controller!.send(text);
     await done;
@@ -111,7 +113,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         Text(ChatText.thinking, style: TextStyle(color: AppColors.muted)),
                       ]),
                     ),
-                  if (c.error != null)
+                  if (c.error != null && !(needKey && scope.aiKey.hasKey))
                     Container(
                       margin: const EdgeInsets.only(top: 8),
                       padding: const EdgeInsets.all(12),
@@ -119,22 +121,11 @@ class _ChatScreenState extends State<ChatScreen> {
                         border: Border.all(color: AppColors.line),
                         borderRadius: BorderRadius.circular(AppRadius.card),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(c.error!),
-                          if (needKey) _settingsButton(context),
-                        ],
-                      ),
+                      child: SizedBox(width: double.infinity, child: Text(c.error!)),
                     ),
-                  if (noQuota && c.error == null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [const Text(ChatText.noFree), _settingsButton(context)],
-                      ),
-                    ),
+                  // 무료 3번이 끝나면 여기서 바로 내 키를 넣습니다. 저장하면 방금 묻던 질문을 입력칸에 다시 채워 줍니다.
+                  if (!scope.aiKey.hasKey && (needKey || noQuota))
+                    _KeyForm(aiKey: scope.aiKey, onSaved: () => _input.text = _lastQuestion),
                 ],
               );
             },
@@ -175,11 +166,6 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _settingsButton(BuildContext context) => TextButton(
-        onPressed: () => SettingsScreen.open(context),
-        child: const Text(ChatText.goSettings),
-      );
-
   Widget _bubble(BuildContext context, ChatLine line) {
     final bubble = Container(
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.8),
@@ -211,6 +197,75 @@ class _ChatScreenState extends State<ChatScreen> {
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 무료 3번이 끝났을 때 대화 화면 안에서 내 AI 키를 넣는 입력칸. 키는 이 기기에만 보관합니다.
+class _KeyForm extends StatefulWidget {
+  const _KeyForm({required this.aiKey, required this.onSaved});
+  final AiKeyStore aiKey;
+  final VoidCallback onSaved;
+
+  @override
+  State<_KeyForm> createState() => _KeyFormState();
+}
+
+class _KeyFormState extends State<_KeyForm> {
+  final _raw = TextEditingController();
+  String? _message;
+
+  @override
+  void dispose() {
+    _raw.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final problem = await widget.aiKey.save(_raw.text);
+    if (!mounted) return;
+    if (problem == null) {
+      widget.onSaved();
+    } else {
+      setState(() => _message = problem);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(ChatText.noFree, style: TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          const Text(ChatText.keyHelp, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _raw,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              hintText: ChatText.keyPlaceholder,
+              isDense: true,
+              errorText: _message,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(999)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(onPressed: _save, child: const Text(ChatText.keySave)),
+          ),
         ],
       ),
     );

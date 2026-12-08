@@ -9,6 +9,7 @@ import { useChat } from "@/hooks/useChat";
 import { useAiKey } from "@/hooks/useAiKey";
 import { CHAT } from "@/lib/brand";
 import { freeLeftText } from "@/lib/chat";
+import { ChatKeyForm } from "./ChatKeyForm";
 import { btnPrimary } from "./ui";
 
 // variant: "dogam" 은 제주 술 도감(/dogam)용 — 먹색 · 금빛 바탕에, 아래 탭이 없으므로 더 아래에 붙고 인사말이 술 이야기입니다.
@@ -23,6 +24,7 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
   const { hasKey } = useAiKey();
   const [draft, setDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+  const lastQuestion = useRef("");
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: "end" });
@@ -32,6 +34,7 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
     e.preventDefault();
     const text = draft;
     setDraft("");
+    lastQuestion.current = text;
     void send(text);
   }
 
@@ -98,24 +101,18 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
                 {CHAT.thinking}
               </p>
             )}
-            {error && (
-              <div role="alert" className="space-y-2 rounded-card border border-line p-3">
+            {error && !(needKey && hasKey) && (
+              <div role="alert" className="rounded-card border border-line p-3">
                 <p>{error.message}</p>
-                {needKey && (
-                  <Link href="/settings" className={btnPrimary}>
-                    {CHAT.goSettings}
-                  </Link>
-                )}
               </div>
+            )}
+            {!hasKey && (needKey || noQuota) && (
+              // 키를 저장하면 방금 묻던 질문을 입력칸에 다시 채워 줍니다.
+              <ChatKeyForm dogam={dogam} onSaved={() => setDraft(lastQuestion.current)} />
             )}
             <div ref={endRef} />
           </div>
 
-          {noQuota && !error && (
-            <p className="border-t border-line bg-sand px-4 py-2 text-xs">
-              {CHAT.noFree} <Link href="/settings" className="font-semibold text-secondary underline">{CHAT.goSettings}</Link>
-            </p>
-          )}
           <form onSubmit={submit} className="flex items-center gap-2 border-t border-line p-3">
             <input
               value={draft}
