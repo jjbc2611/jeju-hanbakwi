@@ -23,6 +23,7 @@ class ChatText {
     '제주 전통주는 어디서 살 수 있어요?',
   ];
   static const String open = 'AI 챗봇 열기';
+  static const String openLabel = '챗봇문의';
   static const String hello = '안녕하세요! 제주 여행에 대해 무엇이든 물어보세요. 비 오는 날 갈 곳, 동쪽 바다 코스 같은 것도 좋아요.';
   static const String placeholder = '제주 여행을 물어보세요';
   static const String placeholderDogam = '도감에 대해 궁금한 점을 물어보세요';
@@ -107,6 +108,7 @@ class PrivacyPolicy {
     ('이메일, 이름(구글 계정)', '로그인 · 회원 확인', '탈퇴할 때까지'),
     ('찜, 저장한 일정', '내 여행 기능', '탈퇴할 때까지'),
     ('AI 사용 기록(횟수 · 토큰 수)', '사용량 한도 관리', '탈퇴하면 사용자와의 연결을 끊음'),
+    ('접속 주소(IP)를 바꾼 해시값 — 로그인 없이 챗봇을 쓸 때만, 원래 주소는 저장 안 함', '챗봇 무료 3번 · 하루 한도 관리', 'AI 사용 기록과 같이 보관'),
   ];
   static const List<(String title, String body)> sections = [
     ('1. 수집 · 이용 동의서', '위 표의 항목을 적힌 목적으로만 쓰고, 보관 기간이 지나거나 탈퇴하면 지웁니다. 동의하지 않을 수 있으며, 그때는 로그인 없이 둘러보기만 할 수 있습니다.'),

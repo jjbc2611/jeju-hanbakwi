@@ -23,10 +23,11 @@ class HomeShell extends StatelessWidget {
   ];
 
   // 모든 탭에서 보이는 AI 챗봇 단추. 아래 탭 위에 뜹니다.
-  static Widget _chatButton(BuildContext context) => FloatingActionButton(
+  static Widget _chatButton(BuildContext context) => FloatingActionButton.extended(
         tooltip: ChatText.open,
         onPressed: () => ChatScreen.open(context),
-        child: const Icon(Icons.chat_bubble_outline),
+        icon: const Icon(Icons.chat_bubble_outline),
+        label: const Text(ChatText.openLabel, style: TextStyle(fontWeight: FontWeight.bold)),
       );
 
   @override
