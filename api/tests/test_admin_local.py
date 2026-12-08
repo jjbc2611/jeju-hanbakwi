@@ -1,11 +1,21 @@
-"""관리자의 양조장 · 제주 술 관리: 권한, 목록 · 검색 · 나눠 받기, 추가, 수정, 숨김."""
+"""관리자의 도감 관리(여섯 종류): 권한, 목록 · 검색 · 나눠 받기, 추가, 수정, 숨김."""
+
+import pytest
 
 import main
 from repo import get_optional_repo
 from tests.conftest import ADMIN, ALICE
 
-BREWERY = {"name": "새 양조장", "area": "제주시", "town": "한림읍", "lat": 33.4, "lng": 126.3, "drinks": ["오메기술"]}
-DRINK = {"name": "새 술", "kind": "맑은 술(약주)", "pairing": ["빙떡"]}
+KINDS = ["breweries", "drinks", "flowers", "products", "shops", "restaurants"]
+NEW = {
+    "breweries": {"name": "새 양조장", "area": "제주시", "town": "한림읍", "lat": 33.4, "lng": 126.3, "drinks": ["오메기술"]},
+    "drinks": {"name": "새 술", "kind": "맑은 술(약주)", "pairing": ["빙떡"]},
+    "flowers": {"name": "새 꽃", "months": [5, 4, 4], "aragil": ""},
+    "products": {"name": "새 특산품", "kind": "과일", "months": [10, 11]},
+    "shops": {"name": "새 시장", "area": "서귀포시", "lat": 33.25, "lng": 126.56, "kinds": ["과일"]},
+    "restaurants": {"name": "새 식당", "area": "제주시", "lat": 33.5, "lng": 126.5, "dishes": ["국수"], "drinks": ["제주 소주"]},
+}
+base = lambda kind: f"/admin/dogam/{kind}"  # noqa: E731
 
 
 def walk(client, path, **params):
@@ -23,111 +33,118 @@ def walk(client, path, **params):
 # ---------------------------------------------------------------- 권한
 
 def test_only_admin_can_use(client, login):
-    assert client.get("/admin/breweries").status_code == 401        # 로그인 안 함
+    assert client.get(base("breweries")).status_code == 401        # 로그인 안 함
     login(ALICE)
-    assert client.get("/admin/breweries").status_code == 403        # 관리자 아님 — 메뉴만 숨기면 안 되고 서버가 막아야 함
-    assert client.get("/admin/drinks").status_code == 403
-    assert client.post("/admin/drinks", json=DRINK).status_code == 403
-    assert client.patch("/admin/breweries/x", json={"hidden": True}).status_code == 403
+    for kind in KINDS:
+        assert client.get(base(kind)).status_code == 403          # 관리자 아님 — 서버가 막아야 함
+        assert client.post(base(kind), json=NEW[kind]).status_code == 403
+    assert client.patch(base("drinks") + "/omegi", json={"hidden": True}).status_code == 403
 
 
-def test_there_is_no_delete(client, login):
-    """지우는 주소는 없습니다. 숨깁니다."""
+def test_unknown_kind_and_no_delete(client, login):
     login(ADMIN)
-    first = client.get("/admin/breweries").json()["items"][0]["id"]
-    assert client.delete(f"/admin/breweries/{first}").status_code == 405
-    assert client.delete("/admin/drinks/omegi").status_code == 405
+    assert client.get(base("spots")).status_code == 404
+    assert client.get(base("breweries") + "?size=1").json()["items"]
+    first = client.get(base("breweries")).json()["items"][0]["id"]
+    assert client.delete(f"{base('breweries')}/{first}").status_code == 405     # 지우는 주소는 없음
 
 
-# ---------------------------------------------------------------- 나눠 받기 · 검색
+# ---------------------------------------------------------------- 여섯 종류 모두: 추가 · 수정 · 숨김 · 사용자 화면 반영
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_create_update_hide_each_kind(client, login, repo, kind):
+    main.app.dependency_overrides[get_optional_repo] = lambda: repo     # 사용자 화면도 같은 가짜 DB 를 읽게
+    login(ADMIN)
+    before = client.get(base(kind), params={"size": 50}).json()["total"]
+
+    created = client.post(base(kind), json=NEW[kind])
+    assert created.status_code == 201, created.text
+    row = created.json()
+    assert row["hidden"] is False and "-" in row["id"]                    # 손으로 넣은 줄의 id: 접두사-글자들
+    assert client.get(base(kind), params={"size": 50}).json()["total"] == before + 1
+    name = NEW[kind]["name"]
+    assert row["id"] in [r["id"] for r in client.get(base(kind), params={"q": name}).json()["items"]]    # 이름으로 찾기
+
+    changed = client.patch(f"{base(kind)}/{row['id']}", json={"name": name + "2"}).json()
+    assert changed["name"] == name + "2" and changed["id"] == row["id"]
+
+    public = lambda: [r["id"] for r in client.get("/topics/local").json()[kind]]  # noqa: E731
+    assert row["id"] in public()
+    client.patch(f"{base(kind)}/{row['id']}", json={"hidden": True})
+    assert row["id"] not in public()                                                # 사용자 화면에서는 빠짐
+    assert row["id"] in [r["id"] for r in client.get(base(kind), params={"hidden": True, "size": 50}).json()["items"]]
+    client.patch(f"{base(kind)}/{row['id']}", json={"hidden": False})
+    assert row["id"] in public()                                                    # 다시 보이기
+
+
+def test_values_are_cleaned(client, login):
+    login(ADMIN)
+    flower = client.post(base("flowers"), json=NEW["flowers"]).json()
+    assert flower["months"] == [4, 5] and flower["aragil"] is None      # 달은 정리, 빈 꽃술 이름은 null
+
+
+# ---------------------------------------------------------------- 잘못된 입력
+
+def test_rejects_bad_input(client, login):
+    login(ADMIN)
+    ok = NEW["breweries"]
+    bad = [
+        {**ok, "area": "서울"}, {**ok, "lat": 10}, {**ok, "lat": "x"}, {**ok, "name": ""}, {**ok, "name": " "},
+        {**ok, "url": "javascript:x"}, {**ok, "drinks": "오메기술"}, {**ok, "drinks": [""]}, {**ok, "bogus": 1},
+    ]
+    for body in bad:
+        assert client.post(base("breweries"), json=body).status_code == 422, body
+    assert client.post(base("flowers"), json={"name": "꽃", "months": [13]}).status_code == 422
+    assert client.post(base("flowers"), json={"name": "꽃"}).status_code == 422                 # 피는 달 필수
+    first = client.get(base("breweries")).json()["items"][0]["id"]
+    assert client.patch(f"{base('breweries')}/{first}", json={}).status_code == 400            # 고칠 칸 없음
+    assert client.patch(f"{base('breweries')}/{first}", json={"note": None}).status_code == 422
+    assert client.patch(f"{base('breweries')}/{first}", json={"sort": 3}).status_code == 422   # 차례는 못 바꿈
+    assert client.patch(f"{base('breweries')}/{first}", json={"hidden": "yes"}).status_code == 422
+    assert client.patch(f"{base('breweries')}/nope", json={"note": "x"}).status_code == 404
+
+
+def test_edit_keeps_untouched_columns(client, login):
+    """술의 profile · makers, 특산품의 uses · places 는 화면에서 안 고치므로 수정해도 남습니다."""
+    login(ADMIN)
+    omegi = next(d for d in client.get(base("drinks"), params={"size": 50}).json()["items"] if d["id"] == "omegi")
+    assert omegi["makers"] and omegi["profile"]
+    after = client.patch(f"{base('drinks')}/omegi", json={"taste": "새 맛 설명"}).json()
+    assert after["taste"] == "새 맛 설명" and after["makers"] == omegi["makers"] and after["profile"] == omegi["profile"]
+    tangerine = client.patch(f"{base('products')}/tangerine", json={"note": "고침"}).json()
+    assert tangerine["uses"] and tangerine["places"]
+
+
+# ---------------------------------------------------------------- 나눠 받기 · 검색 · 필터
 
 def test_cursor_paging_has_no_overlap_or_gap(client, login, repo):
     login(ADMIN)
     total = len(repo.local["breweries"])
-    pages = walk(client, "/admin/breweries", size=7)
+    pages = walk(client, base("breweries"), size=7)
     ids = [b["id"] for p in pages for b in p["items"]]
     assert [len(p["items"]) for p in pages] == [7, 7, total - 14]
     assert len(ids) == len(set(ids)) == total                       # 겹침 · 빠짐 없음
     assert pages[-1]["next_cursor"] is None and all(p["next_cursor"] is not None for p in pages[:-1])
-    assert pages[0]["total"] == pages[1]["total"] == total          # total 은 묶음마다 같은 전체 수
+    assert pages[0]["total"] == pages[1]["total"] == total
 
 
 def test_size_limits(client, login):
     login(ADMIN)
-    assert client.get("/admin/breweries", params={"size": 0}).status_code == 422
-    assert client.get("/admin/breweries", params={"size": 51}).status_code == 422
-    assert client.get("/admin/drinks", params={"size": 50}).status_code == 200
+    assert client.get(base("breweries"), params={"size": 0}).status_code == 422
+    assert client.get(base("breweries"), params={"size": 51}).status_code == 422
+    assert client.get(base("drinks"), params={"size": 50}).status_code == 200
 
 
 def test_search_paging_and_filters_work_together(client, login, repo):
     login(ADMIN)
-    assert client.get("/admin/breweries", params={"q": "없는이름zzz"}).json() == {"items": [], "next_cursor": None, "total": 0}
-    # 같은 검색어로 나눠 받아도 검색 결과 전체와 같다
-    everything = client.get("/admin/breweries", params={"q": "제주", "size": 50}).json()
-    pages = walk(client, "/admin/breweries", q="제주", size=2)
+    assert client.get(base("breweries"), params={"q": "없는이름zzz"}).json() == {"items": [], "next_cursor": None, "total": 0}
+    everything = client.get(base("breweries"), params={"q": "제주", "size": 50}).json()
+    pages = walk(client, base("breweries"), q="제주", size=2)
     assert [b["id"] for p in pages for b in p["items"]] == [b["id"] for b in everything["items"]]
     assert pages[0]["total"] == everything["total"] > 2
 
     repo.update_local("breweries", pages[0]["items"][0]["id"], {"hidden": True})
-    hidden_only = client.get("/admin/breweries", params={"hidden": True, "size": 50}).json()
-    visible_only = client.get("/admin/breweries", params={"hidden": False, "size": 50}).json()
+    hidden_only = client.get(base("breweries"), params={"hidden": True, "size": 50}).json()
+    visible_only = client.get(base("breweries"), params={"hidden": False, "size": 50}).json()
     assert [b["id"] for b in hidden_only["items"]] == [pages[0]["items"][0]["id"]]
     assert visible_only["total"] == len(repo.local["breweries"]) - 1
-
-
-# ---------------------------------------------------------------- 추가 · 수정 · 숨김
-
-def test_brewery_create_update_hide_and_unhide(client, login, repo):
-    main.app.dependency_overrides[get_optional_repo] = lambda: repo     # 사용자 화면도 같은 가짜 DB 를 읽게
-    login(ADMIN)
-    before = client.get("/admin/breweries", params={"size": 50}).json()["total"]
-
-    created = client.post("/admin/breweries", json=BREWERY)
-    assert created.status_code == 201
-    new = created.json()
-    assert new["id"].startswith("brewery-") and new["hidden"] is False
-    assert client.get("/admin/breweries", params={"size": 50}).json()["total"] == before + 1
-    assert new["id"] in [b["id"] for b in client.get("/admin/breweries", params={"q": "한림읍"}).json()["items"]]
-
-    changed = client.patch(f"/admin/breweries/{new['id']}", json={"note": "고쳤어요", "phone": "064-000-0000"}).json()
-    assert changed["note"] == "고쳤어요" and changed["name"] == "새 양조장"          # 보낸 칸만 바뀜
-
-    public = lambda: [b["name"] for b in client.get("/topics/local").json()["breweries"]]  # noqa: E731
-    assert "새 양조장" in public()
-    client.patch(f"/admin/breweries/{new['id']}", json={"hidden": True})
-    assert "새 양조장" not in public()                                                  # 사용자 화면에서는 빠짐
-    assert new["id"] in [b["id"] for b in client.get("/admin/breweries", params={"hidden": True}).json()["items"]]  # 관리자 목록에는 있음
-    client.patch(f"/admin/breweries/{new['id']}", json={"hidden": False})
-    assert "새 양조장" in public()                                                      # 다시 보이기
-
-
-def test_brewery_rejects_bad_input(client, login):
-    login(ADMIN)
-    assert client.post("/admin/breweries", json={**BREWERY, "area": "서울"}).status_code == 422      # 지역은 둘 중 하나
-    assert client.post("/admin/breweries", json={**BREWERY, "lat": 10}).status_code == 422           # 제주 밖 좌표
-    assert client.post("/admin/breweries", json={**BREWERY, "url": "javascript:x"}).status_code == 422
-    assert client.post("/admin/breweries", json={**BREWERY, "name": ""}).status_code == 422          # 빈 이름
-    first_id = client.get("/admin/breweries").json()["items"][0]["id"]
-    assert client.patch(f"/admin/breweries/{first_id}", json={}).status_code == 400                  # 고칠 칸 없음
-    assert client.patch(f"/admin/breweries/{first_id}", json={"note": None}).status_code == 422      # null 로는 못 고침
-    assert client.patch("/admin/breweries/nope", json={"note": "x"}).status_code == 404
-
-
-def test_drink_edit_keeps_profile_and_makers_and_hides(client, login, repo):
-    main.app.dependency_overrides[get_optional_repo] = lambda: repo
-    login(ADMIN)
-    omegi = next(d for d in client.get("/admin/drinks", params={"size": 50}).json()["items"] if d["id"] == "omegi")
-    assert omegi["makers"]                                                      # 만드는 곳 카드가 있는 술
-
-    client.patch("/admin/drinks/omegi", json={"taste": "새 맛 설명"})
-    after = next(d for d in client.get("/admin/drinks", params={"size": 50}).json()["items"] if d["id"] == "omegi")
-    assert after["taste"] == "새 맛 설명" and after["makers"] == omegi["makers"]      # 수정해도 카드는 그대로
-
-    new = client.post("/admin/drinks", json=DRINK).json()
-    assert new["id"].startswith("drink-") and new["makers"] == []
-    assert [d["id"] for d in client.get("/admin/drinks", params={"q": "빙떡"}).json()["items"]].count(new["id"]) == 1
-
-    client.patch("/admin/drinks/omegi", json={"hidden": True})
-    assert "omegi" not in [d["id"] for d in client.get("/topics/local").json()["drinks"]]
-    client.patch("/admin/drinks/omegi", json={"hidden": False})
-    assert "omegi" in [d["id"] for d in client.get("/topics/local").json()["drinks"]]

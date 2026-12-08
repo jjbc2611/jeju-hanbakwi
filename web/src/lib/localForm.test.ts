@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createBody, emptyValues, patchBody, problemOf, rowToValues, splitList, summaryOf, type LocalRow } from "./localForm";
+import { FIELDS, KINDS, createBody, emptyValues, patchBody, problemOf, rowToValues, splitList, summaryOf, type LocalRow } from "./localForm";
 
 const brewery: LocalRow = {
   id: "b1", sort: 1, name: "제주샘주", area: "제주시", town: "애월읍", lat: 33.4, lng: 126.3, drinks: ["오메기술", "고소리술"], note: "",
@@ -40,5 +40,27 @@ describe("localForm", () => {
   it("표의 한 줄 요약", () => {
     expect(summaryOf("breweries", brewery)).toBe("제주시 · 애월읍 · 오메기술 · 고소리술");
     expect(summaryOf("drinks", { id: "d", sort: 1, name: "오메기술", kind: "약주", pairing: ["빙떡"] })).toBe("약주 · 빙떡");
+  });
+
+  it("꽃 · 특산품의 달 칸을 숫자 목록으로 바꾸고 범위를 점검한다", () => {
+    const flower: LocalRow = { id: "f", sort: 1, name: "동백", months: [12, 1], aragil: null, story: "" };
+    const values = rowToValues("flowers", flower);
+    expect(values.months).toBe("12, 1");
+    expect(values.aragil).toBe("");
+    expect(createBody("flowers", values)).toEqual({ name: "동백", months: [12, 1] });
+    expect(problemOf("flowers", { ...values, months: "13" })).toContain("1~12");
+    expect(problemOf("flowers", { ...values, months: "" })).toContain("피는 달");
+    expect(patchBody("flowers", values, { ...values, months: "3, 4" })).toEqual({ months: [3, 4] });
+    expect(summaryOf("flowers", flower)).toBe("12·1월");
+  });
+
+  it("여섯 종류 모두 이름 칸이 있고 칸 이름이 겹치지 않는다", () => {
+    expect(KINDS).toHaveLength(6);
+    for (const kind of KINDS) {
+      const keys = FIELDS[kind].map((f) => f.key);
+      expect(keys).toContain("name");
+      expect(new Set(keys).size).toBe(keys.length);
+      expect(problemOf(kind, emptyValues(kind))).toContain("이름");
+    }
   });
 });
