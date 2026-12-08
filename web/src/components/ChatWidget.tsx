@@ -13,16 +13,22 @@ import { useAuth } from "./AuthProvider";
 import { LoginPanel } from "./LoginPanel";
 import { btnPrimary } from "./ui";
 
-export function ChatWidget() {
+// variant: "dogam" 은 제주 술 도감(/dogam)용 — 먹색 · 금빛 바탕에, 아래 탭이 없으므로 더 아래에 붙고 인사말이 술 이야기입니다.
+export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" }) {
+  const dogam = variant === "dogam";
+  const accent = dogam ? "bg-meok text-gold-light hover:bg-black border border-gold" : "bg-primary text-white hover:bg-primary-dark";
+  const bubbleMine = dogam ? "bg-meok text-hanji" : "bg-primary text-white";
+  const bubbleBot = dogam ? "bg-hanji text-ink" : "bg-sand text-ink";
+  const bottom0 = dogam ? "bottom-4 md:bottom-6" : "bottom-20 md:bottom-6";
   const [open, setOpen] = useState(false);
   const { lines, sending, error, freeLeft, send, loggedIn } = useChat(open);
   const { hasKey } = useAiKey();
   const { loading } = useAuth();
   const [draft, setDraft] = useState("");
-  const bottom = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottom.current?.scrollIntoView?.({ block: "end" });
+    endRef.current?.scrollIntoView?.({ block: "end" });
   }, [lines, sending, error, open]);
 
   function submit(e: React.FormEvent) {
@@ -39,7 +45,7 @@ export function ChatWidget() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={CHAT.open}
-        className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-colors hover:bg-primary-dark md:bottom-6"
+        className={`fixed ${bottom0} right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-colors ${accent}`}
       >
         <MessageCircle size={26} aria-hidden="true" />
       </button>
@@ -52,11 +58,11 @@ export function ChatWidget() {
   return (
     <section
       aria-label={CHAT.title}
-      className="fixed inset-x-3 bottom-20 z-50 flex max-h-[min(34rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-card border border-line bg-surface shadow-xl md:inset-x-auto md:bottom-6 md:right-6 md:w-96"
+      className={`fixed inset-x-3 ${bottom0} z-50 flex max-h-[min(34rem,calc(100dvh-6rem))] flex-col overflow-hidden rounded-card border border-line bg-surface shadow-xl md:inset-x-auto md:right-6 md:w-96`}
     >
       <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
         <div>
-          <h2 className="font-bold">{CHAT.title}</h2>
+          <h2 className="font-bold">{dogam ? CHAT.titleDogam : CHAT.title}</h2>
           {loggedIn && <p className="text-xs text-muted">{freeLeftText(freeLeft, hasKey)}</p>}
         </div>
         <button type="button" onClick={() => setOpen(false)} aria-label={CHAT.close} className="rounded-full p-1.5 text-muted hover:bg-sand">
@@ -72,12 +78,12 @@ export function ChatWidget() {
       ) : (
         <>
           <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
-            {lines.length === 0 && <p className="rounded-card bg-sand p-3 text-muted">{CHAT.hello}</p>}
+            {lines.length === 0 && <p className="rounded-card bg-sand p-3 text-muted">{dogam ? CHAT.helloDogam : CHAT.hello}</p>}
             {lines.map((line, i) => (
               <div key={i} className={line.role === "user" ? "flex justify-end" : "flex flex-col items-start gap-2"}>
                 <p
                   className={`max-w-[85%] whitespace-pre-wrap rounded-card px-3 py-2 ${
-                    line.role === "user" ? "bg-primary text-white" : "bg-sand text-ink"
+                    line.role === "user" ? bubbleMine : bubbleBot
                   }`}
                 >
                   {line.content}
@@ -111,7 +117,7 @@ export function ChatWidget() {
                 )}
               </div>
             )}
-            <div ref={bottom} />
+            <div ref={endRef} />
           </div>
 
           {noQuota && !error && (
@@ -128,7 +134,7 @@ export function ChatWidget() {
               aria-label={CHAT.placeholder}
               className="min-w-0 flex-1 rounded-pill border border-line bg-surface px-4 py-2.5 text-sm placeholder:text-muted"
             />
-            <button type="submit" disabled={sending || !draft.trim()} aria-label={CHAT.send} className={`${btnPrimary} h-10 w-10 shrink-0 !px-0`}>
+            <button type="submit" disabled={sending || !draft.trim()} aria-label={CHAT.send} className={`${dogam ? `${btnPrimary} !bg-meok !text-gold-light` : btnPrimary} h-10 w-10 shrink-0 !px-0`}>
               <Send size={18} aria-hidden="true" />
             </button>
           </form>
