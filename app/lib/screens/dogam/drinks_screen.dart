@@ -45,7 +45,7 @@ class _DrinksScreenState extends State<DrinksScreen> {
       current: page.id,
       create: (api) => DrinksController(api: api),
       header: const [
-        Gutter(top: 20, child: ChapterHead(mark: '04', title: '찾기 · 제주 술 도감', line: '섬의 곡식과 열매가 술이 되기까지')),
+        Gutter(top: 20, child: ChapterHead(mark: '04', title: '제주술도감', line: '섬의 곡식과 열매가 술이 되기까지')),
       ],
       builder: (context, c, g) {
         final shown = c.shown;

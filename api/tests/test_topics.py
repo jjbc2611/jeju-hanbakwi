@@ -208,19 +208,19 @@ def test_local_drink_groups_hold_only_their_own():
 
 
 def test_local_sool_groups_one_menu():
-    """찾기 메뉴: 누구나 아는 술 갈래 여섯과 제주 꽃술(제주 막걸리 … 제주 기타). 술마다 분류 하나가 있고, 없는 분류를 가리키지 않습니다."""
+    """제주술도감 메뉴: 제주 이색주를 맨 앞에, 누구나 아는 술 갈래 여섯과 제주 꽃술(제주 이색주 · 제주 막걸리 … 제주 꽃술). 술마다 분류 하나가 있고, 없는 분류를 가리키지 않습니다."""
     data = load_data("topic_local.json")
     groups = data["sool_groups"]
     makers = [m for d in data["drinks"] for m in d["makers"]]
     ids = [g["id"] for g in groups]
-    assert ids == ["makgeolli", "yakju", "beer", "soju", "fruit", "flower", "etc"]
+    assert ids == ["etc", "flower", "makgeolli", "yakju", "beer", "soju", "fruit"]
     assert all(g["name"].startswith("제주 ") and g["icon"] for g in groups)
     assert all(m["type"] in ids for m in makers)
     assert all(any(m["type"] == i for m in makers) for i in ids)       # 빈 분류는 두지 않습니다
     assert next(m for m in makers if m["name"] == "고소리술")["type"] == "soju"
     assert next(m for m in makers if m["name"] == "오메기술")["type"] == "yakju"
     # 회사에 확인하지 않은 탐라아라길 술의 종류는 적지 않습니다
-    # 꽃술 3종만 제주 꽃술, 나머지는 기타
+    # 꽃술 3종만 제주 꽃술, 나머지는 이색주(etc)
     ours = {m["name"]: m["type"] for m in makers if m["brewery"] == data["company"]["name"]}
     assert all(t == ("flower" if name.endswith("꽃") else "etc") for name, t in ours.items())
 
@@ -473,10 +473,12 @@ def test_local_enjoy_marks_examples_and_uses_known_drinks():
     assert "예시" in enjoy["notice"]
     for f in enjoy["festivals"]:
         assert f["dummy"] or f["source_url"].startswith("https://")
-        assert f["credit"]["license"]
+        # 실제 행사는 사진 출처가 있고, 예시는 사진 없이 "이미지 준비중"
+        assert f["credit"]["license"] if f["image"] else f["dummy"]
     for p in enjoy["promotions"]:
         assert p["dummy"] and set(p["drinks"]) <= names and "(예시)" in p["name"]
         assert p["area"] in ("제주시", "서귀포시")
+        assert not p["image"] and p["detail"] and p["hours"]
     for o in enjoy["online"]:
         assert set(o["drinks"]) <= names
         assert o["dummy"] or o["url"].startswith("https://")
@@ -485,4 +487,4 @@ def test_local_enjoy_marks_examples_and_uses_known_drinks():
 def test_local_address_sends_enjoy(client):
     body = client.get("/topics/local").json()
     assert body["enjoy"]["festivals"][0]["name"].startswith("2026 제주한잔")
-    assert len(body["enjoy"]["promotions"]) == 5 and len(body["enjoy"]["online"]) == 4
+    assert len(body["enjoy"]["promotions"]) == 10 and len(body["enjoy"]["online"]) == 4

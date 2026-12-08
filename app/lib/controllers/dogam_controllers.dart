@@ -161,18 +161,19 @@ class BreweriesController extends LocalController {
   }
 }
 
-/// 06 즐기기: 프로모션의 술로 거르기 · 고른 곳.
+/// 06 즐기기: 구매처 · 프로모션의 갈래와 술로 거르기 · 고른 곳.
 class TableController extends LocalController {
   TableController({required super.api});
 
   // 06 즐기기 · 프로모션의 술 거르기와 고른 곳. 음식점은 나의 제주술 · 음식으로 찾기 아래(TablePlacesView)로 옮겼습니다.
   String drink = ''; // "" 이면 모든 술
+  PlaceKind kind = PlaceKind.all;
   String? picked;
 
   EnjoyGuide get enjoy => data?.enjoy ?? const EnjoyGuide();
   List<EnjoyPromotion> get places => enjoy.promotions;
   List<String> get drinkNames => promoDrinkNames(data?.drinks ?? const [], places);
-  bool fits(EnjoyPromotion p) => promoFits(p, drink);
+  bool fits(EnjoyPromotion p) => promoFits(p, drink) && kindFits(p, kind);
 
   EnjoyPromotion? get pickedPlace {
     for (final r in places) {
@@ -183,6 +184,11 @@ class TableController extends LocalController {
 
   void setDrink(String value) {
     drink = value;
+    notifyListeners();
+  }
+
+  void setKind(PlaceKind value) {
+    kind = value;
     notifyListeners();
   }
 

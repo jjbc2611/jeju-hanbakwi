@@ -5,6 +5,21 @@ import 'models/local_guide.dart';
 
 const enjoyCities = ['제주시', '서귀포시'];
 
+/// 갈래 단추: "" 전체 · shop 구매처 · promo 프로모션을 하는 음식점.
+enum PlaceKind { all, shop, promo }
+
+/// 구매처("구매처"로 적힌 곳)인지. 아니면 프로모션을 하는 음식점(술집 · 식당).
+bool isShop(EnjoyPromotion promo) => promo.kind == '구매처';
+
+/// 고른 갈래와 맞는지.
+bool kindFits(EnjoyPromotion promo, PlaceKind kind) => kind == PlaceKind.all || (kind == PlaceKind.shop) == isShop(promo);
+
+/// 갈래별 수(전체 · 구매처 · 프로모션).
+({int all, int shop, int promo}) kindCounts(List<EnjoyPromotion> promos) {
+  final shop = promos.where(isShop).length;
+  return (all: promos.length, shop: shop, promo: promos.length - shop);
+}
+
 /// 프로모션 술 단추에 둘 술 이름. 도감의 술 순서를 따르고, 프로모션이 하나라도 있는 술만(눌러서 빈 화면이 나오지 않게).
 List<String> promoDrinkNames(List<LocalDrink> drinks, List<EnjoyPromotion> promos) => [
       for (final d in drinks)

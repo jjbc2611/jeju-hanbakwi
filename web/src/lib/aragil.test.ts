@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  topicsOfCards,
+  drinksMadeWith,
+  pageOfMaker,
+  relatedKeywords,
+  soolMakerHref,
   groupOfDrink,
   groupPreview,
   onePerGroup,
@@ -291,5 +296,56 @@ describe("갈래마다 한 술", () => {
     ];
     expect(onePerGroup(list).map((d) => d.name)).toEqual(["오메기술", "고소리술"]);
     expect(onePerGroup(list, 3).map((d) => d.name)).toEqual(["오메기술", "고소리술", "감귤 술"]);
+  });
+});
+
+describe("꽃 · 특산품과 술 잇기", () => {
+  const mk = (name: string, note: string, brewery: string, type: string) => ({ name, brewery, strength: "", note, image: "", url: "", type });
+  const drinks = [
+    { id: "a", name: "감귤 술", makers: [mk("귤빛", "노지 감귤로 빚었습니다", "시트러스", "fruit"), mk("한라 와인", "한라봉 와인", "시트러스", "fruit")] },
+    { id: "b", name: "꽃술", makers: [mk("메밀꽃", "메밀꽃을 담았습니다", "탐라아라길 양조장", "flower")] },
+    { id: "c", name: "제주 소주", makers: [mk("메밀 소주", "메밀로 내렸습니다", "제주샘주", "soju")] },
+  ] as unknown as LocalDrink[];
+
+  it("이름에서 열쇠말을 뽑는다(괄호 · 앞 수식어 · 꽃 글자 제외, 한 글자는 안 찾음)", () => {
+    expect(relatedKeywords("메밀꽃")).toEqual(["메밀"]);
+    expect(relatedKeywords("노지 감귤")).toEqual(["감귤"]);
+    expect(relatedKeywords("녹차 (햇차)")).toEqual(["녹차"]);
+    expect(relatedKeywords("오메기떡")).toEqual(["오메기"]);
+    expect(relatedKeywords("꽃")).toEqual([]);
+  });
+
+  it("그 꽃 · 특산품을 쓴 술 카드만, 없으면 빈 목록", () => {
+    // 술 갈래 이름(감귤 술)에 열쇠말이 들면 그 갈래의 술 모두가 감귤 술입니다
+    expect(drinksMadeWith("노지 감귤", drinks).map((c) => c.maker.name)).toEqual(["귤빛", "한라 와인"]);
+    expect(drinksMadeWith("메밀꽃", drinks).map((c) => c.maker.name)).toEqual(["메밀꽃", "메밀 소주"]);
+    expect(drinksMadeWith("수선화", drinks)).toEqual([]);
+  });
+
+  it("first 양조장의 술이 앞", () => {
+    expect(drinksMadeWith("메밀꽃", drinks, "제주샘주").map((c) => c.maker.name)).toEqual(["메밀 소주", "메밀꽃"]);
+  });
+
+  it("찾기 주소는 분류와 술 이름을 싣는다", () => {
+    expect(soolMakerHref({ type: "soju", name: "메밀 소주" })).toBe("/dogam/drinks?group=soju&maker=%EB%A9%94%EB%B0%80%20%EC%86%8C%EC%A3%BC");
+  });
+
+  it("카드들이 드는 큰 주제(갈래) — 같은 갈래는 한 번, 수와 함께", () => {
+    const groups = [
+      { id: "fruit", name: "과실주", icon: "citrus", note: "" },
+      { id: "soju", name: "소주", icon: "still", note: "" },
+    ];
+    const cards = drinksMadeWith("메밀", drinks);
+    expect(topicsOfCards(cards, groups).map((t) => [t.group.id, t.count])).toEqual([["soju", 1]]);
+    expect(topicsOfCards(drinksMadeWith("감귤", drinks), groups).map((t) => [t.group.id, t.count])).toEqual([["fruit", 2]]);
+    expect(topicsOfCards(cards, [])).toEqual([]);
+  });
+
+  it("술 카드가 있는 쪽 번호(없으면 1쪽)", () => {
+    const cards = Array.from({ length: 30 }, (_, i) => ({ maker: { name: `술${i}` } }));
+    expect(pageOfMaker(cards, "술0")).toBe(1);
+    expect(pageOfMaker(cards, "술12")).toBe(2);
+    expect(pageOfMaker(cards, "술29")).toBe(3);
+    expect(pageOfMaker(cards, "없는 술")).toBe(1);
   });
 });

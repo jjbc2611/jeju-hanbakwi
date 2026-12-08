@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { promoDrinkNames, promoFits, promosByCity } from "./enjoy";
+import { isShop, kindCounts, kindFits, promoDrinkNames, promoFits, promosByCity } from "./enjoy";
 import type { EnjoyPromotion } from "./types";
 
 const promo = (id: string, area: string, drinks: string[]): EnjoyPromotion => ({
   id, name: id, kind: "술집", region: "", area, town: "", lat: 33.4, lng: 126.5,
-  offer: "", period: "", drinks, image: "", credit: null, dummy: true,
+  offer: "", period: "", hours: "", closed: "", detail: "", drinks, image: "", credit: null, dummy: true,
 });
 const promos = [promo("a", "서귀포시", ["오메기술"]), promo("b", "제주시", ["고소리술", "오메기술"])];
 
@@ -20,5 +20,15 @@ describe("즐기기 프로모션", () => {
   it("제주시 · 서귀포시 순서로 묶고 빈 시는 뺀다", () => {
     expect(promosByCity(promos).map((g) => [g.city, g.list.map((p) => p.id)])).toEqual([["제주시", ["b"]], ["서귀포시", ["a"]]]);
     expect(promosByCity([promos[0]]).map((g) => g.city)).toEqual(["서귀포시"]);
+  });
+  it("구매처와 프로모션 음식점을 가르고 수를 센다", () => {
+    const shop = { ...promo("s", "제주시", []), kind: "구매처" };
+    expect(isShop(shop)).toBe(true);
+    expect(isShop(promos[0])).toBe(false);
+    const all = [shop, ...promos];
+    expect(kindCounts(all)).toEqual({ all: 3, shop: 1, promo: 2 });
+    expect(all.filter((p) => kindFits(p, "shop")).map((p) => p.id)).toEqual(["s"]);
+    expect(all.filter((p) => kindFits(p, "promo")).map((p) => p.id)).toEqual(["a", "b"]);
+    expect(all.filter((p) => kindFits(p, "")).length).toBe(3);
   });
 });

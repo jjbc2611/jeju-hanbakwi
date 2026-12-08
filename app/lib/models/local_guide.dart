@@ -566,8 +566,11 @@ class EnjoyPromotion {
   final double lng;
   final String offer;
   final String period;
+  final String hours; // 영업 시간 — 자세히 칸에서만
+  final String closed; // 쉬는 날
+  final String detail; // 자세히 칸의 설명 문단
   final List<String> drinks;
-  final String image;
+  final String image; // 비면 화면이 "이미지 준비중"
   final PhotoCredit? credit;
   final bool dummy;
 
@@ -582,6 +585,9 @@ class EnjoyPromotion {
     required this.lng,
     this.offer = '',
     this.period = '',
+    this.hours = '',
+    this.closed = '',
+    this.detail = '',
     this.drinks = const [],
     this.image = '',
     this.credit,
@@ -599,6 +605,9 @@ class EnjoyPromotion {
         lng: (json['lng'] as num).toDouble(),
         offer: json['offer'] as String? ?? '',
         period: json['period'] as String? ?? '',
+        hours: json['hours'] as String? ?? '',
+        closed: json['closed'] as String? ?? '',
+        detail: json['detail'] as String? ?? '',
         drinks: _strings(json['drinks']),
         image: json['image'] as String? ?? '',
         credit: json['credit'] == null ? null : PhotoCredit.fromJson(json['credit'] as Map<String, dynamic>),

@@ -1,11 +1,12 @@
 "use client";
 
 // 06 즐기기 — 제주 술을 즐기는 두 갈래.
-//   오프라인(위): 제주 전통주를 맛볼 수 있는 축제 · 행사, 프로모션을 하는 곳(그림 지도에 표시)
+//   오프라인(위): 제주 전통주를 맛볼 수 있는 축제 · 행사, 구매처 · 프로모션을 하는 음식점(그림 지도에 표시)
 //   온라인(아래): 제주 술을 사거나 찾아보는 사이트
 // 술 곁들이는 음식점은 01 나의 제주술 · 음식으로 찾기 아래로 옮겼습니다.
 // 실제 행사 하나 말고는 예시 자료라서, 화면은 enjoy.notice 를 늘 함께 보여 줍니다.
-import { ArrowUpRight, CalendarDays, Globe, Tag } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Globe, Store } from "lucide-react";
+import { ImagePending } from "@/components/local/enjoy/ImagePending";
 import { Promotions } from "@/components/local/enjoy/Promotions";
 import { AgeNote, BuyButton, ChapterHead, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
@@ -42,11 +43,11 @@ function Enjoy({ guide }: { guide: LocalGuide }) {
       </div>
 
       <section aria-labelledby="enjoy-offline" className="space-y-12 md:space-y-16">
-        <PartHead id="enjoy-offline" mark="I" eyebrow="오프라인" title="가서 맛보기" line="제주 전통주를 맛볼 수 있는 축제 · 행사와 프로모션" />
+        <PartHead id="enjoy-offline" mark="I" eyebrow="오프라인" title="가서 맛보기" line="제주 전통주를 맛볼 수 있는 축제 · 행사와 구매처 · 프로모션" />
         {enjoy.festivals.length > 0 && <Festivals festivals={enjoy.festivals} />}
         {enjoy.promotions.length > 0 && (
           <div className="space-y-5">
-            <SectionTitle icon={Tag}>제주 전통주 프로모션</SectionTitle>
+            <SectionTitle icon={Store}>제주 전통주 구매처 &amp; 프로모션</SectionTitle>
             <Promotions guide={guide} promotions={enjoy.promotions} />
           </div>
         )}
@@ -83,8 +84,8 @@ type Credit = EnjoyFestival["credit"];
 function Photo({ src, credit, className }: { src: string; credit: Credit; className: string }) {
   return (
     <figure className={`relative overflow-hidden bg-hanji ${className}`}>
-      {/* 무료 사진(CC0 · 퍼블릭 도메인 · 공공누리 1유형). 분위기를 보여 주는 용도라 제주에서 찍은 것이 아닐 수 있어요 */}
-      <img src={src} alt="" className="h-full w-full object-cover" />
+      {/* 사진이 없는 예시는 "이미지 준비중". 있는 것은 무료 사진이라 제주에서 찍은 것이 아닐 수 있어요 */}
+      {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : <ImagePending size="sm" className="h-full w-full" />}
       {credit && (
         <figcaption className="absolute bottom-1.5 right-2 rounded bg-meok/60 px-1.5 py-0.5 text-[10px] text-hanji/85">
           사진 {credit.author} · {credit.license}
@@ -94,7 +95,7 @@ function Photo({ src, credit, className }: { src: string; credit: Credit; classN
   );
 }
 
-function SectionTitle({ icon: Icon, children }: { icon: typeof Tag; children: string }) {
+function SectionTitle({ icon: Icon, children }: { icon: typeof Store; children: string }) {
   return (
     <h3 className="flex items-center gap-2 font-serif text-xl font-bold text-meok">
       <Icon size={20} className="text-gold" aria-hidden="true" />

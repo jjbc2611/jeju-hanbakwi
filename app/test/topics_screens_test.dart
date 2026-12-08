@@ -301,10 +301,10 @@ void main() {
       expect(find.text('3월의 꽃'), findsOneWidget);
     });
 
-    testWidgets('04 찾기: 술 카드(탐라아라길 맨 앞) · 빈 분류는 메뉴에 없음 · 분류 단추로 거른다', (tester) async {
+    testWidgets('04 제주술도감: 술 카드(탐라아라길 맨 앞) · 빈 분류는 메뉴에 없음 · 분류 단추로 거른다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '04  찾기');
+      await openPage(tester, '04  제주술도감');
 
       expect(find.text('제주 맥주'), findsNothing); // 술이 없는 분류는 단추를 만들지 않음
       expect(find.text('3종 가운데 1–3번째', findRichText: true), findsOneWidget);
@@ -364,16 +364,29 @@ void main() {
       await scrollTo(tester, find.text('제주 우리술 페스티벌'));
       expect(find.text('실제 행사'), findsOneWidget);
       await scrollTo(tester, find.text('비짓제주에서 자세히 보기'));
-      await scrollTo(tester, find.text('원도심 전통주 바 (예시)'));
-      final pill = find.widgetWithText(PillButton, '오메기술');
-      await scrollTo(tester, pill, delta: -300);
-      await tester.tap(pill);
+      // 갈래 단추(구매처 · 프로모션)와 술 단추로 거르면 맞지 않는 카드는 빠진다
+      await scrollTo(tester, find.text('원도심 전통주 바'));
+      expect(find.text('동문시장 전통주 코너'), findsOneWidget);
+      final shopPill = find.widgetWithText(PillButton, '구매처');
+      await scrollTo(tester, shopPill, delta: -300);
+      await tester.tap(shopPill);
       await tester.pumpAndSettle();
-      await scrollTo(tester, find.text('모슬포 포구 횟집 (예시)'));
-      final faded = tester.widget<Opacity>(
-        find.ancestor(of: find.text('모슬포 포구 횟집 (예시)'), matching: find.byType(Opacity)).first,
-      );
-      expect(faded.opacity, lessThan(1));
+      expect(find.text('원도심 전통주 바'), findsNothing);
+      expect(find.text('동문시장 전통주 코너'), findsOneWidget);
+      await tester.tap(find.widgetWithText(PillButton, '전체'));
+      await tester.pumpAndSettle();
+      final drinkPill = find.widgetWithText(InkWell, '고소리술');
+      await tester.ensureVisible(drinkPill.first);
+      await tester.tap(drinkPill.first);
+      await tester.pumpAndSettle();
+      expect(find.text('동문시장 전통주 코너'), findsNothing);
+
+      // 카드를 누르면 맨 아래 자세히 칸에 설명 · 시간 · 쉬는 날, 사진이 없어 이미지 준비중
+      await scrollTo(tester, find.text('모슬포 포구 횟집'));
+      await tester.tap(find.text('모슬포 포구 횟집'));
+      await tester.pumpAndSettle();
+      expect(find.text('이미지 준비중'), findsWidgets);
+      expect(find.text('프로모션 음식점'), findsWidgets);
       await scrollTo(tester, find.text('더술닷컴'));
       await scrollTo(tester, find.text('준비 중'));
     });

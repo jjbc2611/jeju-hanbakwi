@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../dogam_enjoy.dart';
 import '../../dogam_icons.dart';
 import '../../jeju_map.dart';
 import '../../jeju_map_shapes.dart';
@@ -14,12 +15,14 @@ import 'brewery_mark.dart';
 
 /// [icon] 을 주면(술 그림 이름: amphora · still …) 기본 표시 대신 그 술의 그림 · 색을 씁니다.
 class MapPoint {
-  const MapPoint({required this.id, required this.name, required this.lat, required this.lng, this.icon});
+  const MapPoint({required this.id, required this.name, required this.lat, required this.lng, this.icon, this.visit = false, this.kind});
   final String id;
   final String name;
   final double lat;
   final double lng;
   final String? icon;
+  final PlaceKind? kind; // 즐기기 지도 — shop 구매처(금빛 상점) · promo 프로모션 음식점(동백빛 수저)
+  final bool visit; // 실제 탐방 · 체험이 되는 곳 — 표시 왼쪽 위에 발자국이 겹칩니다
 }
 
 /// 기본 표시: 양조 설비(양조장) · 술병 · 수저(음식점). 점마다 icon 이 있으면 그것이 먼저입니다.
@@ -35,6 +38,7 @@ class JejuMapView extends StatelessWidget {
     this.marker = MapMarker.sul,
     this.highlight,
     this.label = '제주 그림 지도',
+    this.legend,
   });
 
   final List<MapPoint> points;
@@ -44,6 +48,7 @@ class JejuMapView extends StatelessWidget {
   final MapMarker marker;
   final List<String>? highlight;
   final String label;
+  final Widget? legend; // 지도 오른쪽 아래에 얹는 범례
 
   // 표시 사이의 가장 가까운 거리(그림 지도 단위, 가로 830 기준).
   static const _gap = 48.0;
@@ -82,6 +87,7 @@ class JejuMapView extends StatelessWidget {
                     child: IgnorePointer(child: CustomPaint(painter: _NamesPainter(highlight: highlight, narrow: narrow))),
                   ),
                   if (pickedIndex >= 0) _nameTag(points[pickedIndex].name, toView(spots[pickedIndex], w), 44),
+                  if (legend != null) Positioned(right: 10, bottom: 10, child: legend!),
                 ],
               );
             },
@@ -111,6 +117,8 @@ class JejuMapView extends StatelessWidget {
       glyph = 'utensils-crossed';
       tone = IconTone(DogamColors.dongbaek.withValues(alpha: 0.10), DogamColors.dongbaek);
     }
+    // 구매처 · 프로모션은 꽉 찬 색 동그라미에 흰 그림 — 지도 위에서 한눈에 구분됩니다
+    final solid = switch (p.kind) { PlaceKind.shop => DogamColors.gold, PlaceKind.promo => DogamColors.dongbaek, _ => null };
     return Positioned(
       left: at.dx - size / 2,
       top: at.dy - size / 2,
@@ -124,12 +132,13 @@ class JejuMapView extends StatelessWidget {
             label: p.name,
             child: GestureDetector(
               onTap: onPick == null ? null : () => onPick!(p.id),
-              child: Container(
+              child: Stack(clipBehavior: Clip.none, children: [
+                Container(
                 width: size,
                 height: size,
                 decoration: BoxDecoration(
                   // 옅은 바탕이 지도 위에서 비쳐 보이지 않게 흰 동그라미 위에 겹칩니다
-                  color: Color.alphaBlend(tone.soft, Colors.white),
+                  color: solid ?? Color.alphaBlend(tone.soft, Colors.white),
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
                   boxShadow: [
@@ -138,10 +147,14 @@ class JejuMapView extends StatelessWidget {
                   ],
                 ),
                 alignment: Alignment.center,
-                child: glyph == null
+                child: solid != null
+                    ? Icon(p.kind == PlaceKind.shop ? Icons.storefront_outlined : Icons.restaurant, size: size * 0.52, color: Colors.white)
+                    : glyph == null
                     ? BreweryGlyph(size: size * 0.55, color: tone.ink)
                     : DogamGlyph(glyph, size: size * 0.5, color: tone.ink),
-              ),
+                ),
+                if (p.visit) Positioned(left: -size * 0.15, top: -size * 0.15, child: const FootprintBadge(size: 16)),
+              ]),
             ),
           ),
         ),

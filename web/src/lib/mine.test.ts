@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { WAYS, arcPath, placesForFood, colorIdsInSeason, colorsInMonth, drinksOfColor, heritageDrinks, randomWay, seasonOfMonth, wayOf } from "./mine";
+import { WAYS, arcPath, placesForFood, colorIdsInSeason, colorsInMonth, drinksOfColor, heritageDrinks, monthRange, randomWay, seasonOfMonth, wayOf } from "./mine";
 import type { LocalColor, LocalDrink, LocalRestaurant } from "./types";
 
 const color = (id: string, months: number[], drinks: string[]): LocalColor => ({
@@ -26,6 +26,13 @@ describe("나의 제주술 계산", () => {
     expect(colorIdsInSeason(cs, "")).toEqual(["a", "b", "c"]);
     expect(colorIdsInSeason(cs, "겨울")).toEqual(["a"]);
     expect(colorIdsInSeason(cs, "여름")).toEqual(["c"]);
+  });
+  it("제철 달을 한 줄로 쓴다(연말을 넘겨도 이어서)", () => {
+    expect(monthRange([11, 12, 1, 2, 3])).toBe("11월 – 3월");
+    expect(monthRange([3, 4, 5])).toBe("3월 – 5월");
+    expect(monthRange([7])).toBe("7월");
+    expect(monthRange([])).toBe("");
+    expect(monthRange([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).toBe("사계절");
   });
   it("빛의 술은 도감에 있는 것만, 으뜸이 앞", () => {
     const c = color("a", [], ["고소리술", "없는술", "오메기술"]);

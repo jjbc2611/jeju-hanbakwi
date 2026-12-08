@@ -134,7 +134,7 @@ class _Hero extends StatelessWidget {
   }
 }
 
-// 대문의 둘째 단추 — "이 달의 꽃" 대신 나의 제주술 네 갈래 중 하나를 무작위로(웹 TodayWay 와 같음).
+// 대문의 둘째 단추 "나의 제주술 찾기" — 글은 늘 같고, 눌렀을 때 가는 곳만 네 갈래 중 무작위 하나(웹 TodayWay 와 같음).
 // 화면을 열 때 한 번만 고르고(initState), 다시 그려도 바뀌지 않게 합니다.
 class _TodayWay extends StatefulWidget {
   const _TodayWay();
@@ -154,8 +154,8 @@ class _TodayWayState extends State<_TodayWay> {
         side: BorderSide(color: DogamColors.gold.withValues(alpha: 0.6)),
       ),
       onPressed: () => openMine(context, _way.key),
-      icon: Icon(wayIcons[_way.key], size: 16, color: DogamColors.gold),
-      label: Text('오늘은 ${_way.label}'),
+      icon: const Icon(Icons.auto_awesome_outlined, size: 16, color: DogamColors.gold),
+      label: const Text('나의 제주술 찾기'),
     );
   }
 }
@@ -408,41 +408,117 @@ class _Drinks extends StatelessWidget {
   }
 }
 
-// 05 — 양조장 지도. 표시를 누르면 양조장 찾아가기 화면으로 갑니다.
+// 05 — 양조장 지도. 지도 가운데에 큰 양조장 그림 하나를 두고, 지도나 아래 카드 어디를 눌러도 양조장 찾아가기 화면으로 갑니다(웹과 같음).
+// 스무 곳을 다 늘어놓지 않고, 바로 가 볼 수 있는(탐방 · 체험이 되는) 양조장만 짧게 보여 줍니다.
 class _Breweries extends StatelessWidget {
   const _Breweries({required this.guide});
   final LocalGuide guide;
 
   @override
   Widget build(BuildContext context) {
+    final all = guide.breweries;
+    final visitable = [for (final b in all) if (b.visit.isNotEmpty) b];
+    final cities = ['제주시', '서귀포시'].map((c) => '$c ${all.where((b) => b.area == c).length}').join(' · ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const _SectionHead(id: DogamPageId.breweries, title: '양조장 찾아가기', line: '술이 익어 가는 마을로'),
         const SizedBox(height: 12),
-        JejuMapView(
-          points: [for (final b in guide.breweries) MapPoint(id: b.id, name: b.name, lat: b.lat, lng: b.lng)],
-          marker: MapMarker.brewery,
-          onPick: (_) => openDogamPage(context, DogamPageId.breweries),
-          label: '양조장 지도',
-        ),
-        const SizedBox(height: 8),
-        for (final b in guide.breweries)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: DogamColors.gold.withValues(alpha: 0.2)))),
-            child: Row(
-              children: [
-                // 지도 표시와 같은 양조 설비 그림
-                const BreweryMark(size: 36),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(b.name, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok)),
+        GestureDetector(
+          onTap: () => openDogamPage(context, DogamPageId.breweries),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const JejuMapView(label: '양조장 지도'),
+              Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(
+                    color: BreweryMark.soft,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 4),
+                    boxShadow: [
+                      BoxShadow(color: DogamColors.gold.withValues(alpha: 0.4), spreadRadius: 4),
+                      const BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 4)),
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: const BreweryGlyph(size: 46),
                 ),
-                Text(b.area, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-              ],
-            ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(color: DogamColors.meok, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                  child: Text('양조장 ${all.length}곳 찾아가기',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
+                ),
+              ]),
+            ],
           ),
+        ),
+        const SizedBox(height: 14),
+        InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          onTap: () => openDogamPage(context, DogamPageId.breweries),
+          child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: DogamColors.hanji,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: DogamColors.goldLine),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: '${all.length}', style: serifStyle(fontSize: 36, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                  TextSpan(text: ' 곳', style: serifStyle(fontSize: 18, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                ]),
+              ),
+              const SizedBox(height: 4),
+              Text('$cities — 섬 곳곳에서 술이 익어 가요.', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+              if (visitable.isNotEmpty) ...[
+                const Divider(color: DogamColors.goldFaint, height: 28),
+                const Row(children: [
+                  Icon(Icons.directions_walk, size: 14, color: DogamColors.dongbaek),
+                  SizedBox(width: 6),
+                  Text('탐방 · 체험 가능한 양조장',
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: DogamColors.dongbaek)),
+                ]),
+                const SizedBox(height: 10),
+                for (final b in visitable)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        // 지도 표시와 같은 양조 설비 그림 + 왼쪽 위에 발자국
+                        const Stack(clipBehavior: Clip.none, children: [
+                          BreweryMark(size: 36),
+                          Positioned(left: -4, top: -4, child: FootprintBadge(size: 16)),
+                        ]),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(b.name, style: serifStyle(fontWeight: FontWeight.w700, color: DogamColors.meok))),
+                        Text(b.town.split(' ').first, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                      ],
+                    ),
+                  ),
+              ],
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(color: DogamColors.meok, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                alignment: Alignment.center,
+                child: Text('양조장 ${all.length}곳 모두 보기 →',
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
+              ),
+            ],
+          ),
+          ),
+        ),
       ],
     );
   }

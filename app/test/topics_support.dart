@@ -284,8 +284,9 @@ Map<String, dynamic> localJson({int month = 11}) => {
       {'id': 'gosori-demo', 'name': '고소리술 내림 시연 (예시)', 'when': '겨울', 'place': '표선', 'region': '표선', 'lat': 33.39, 'lng': 126.8, 'summary': '시연', 'programs': [], 'source': '', 'source_url': '', 'status': '예시', 'image': '/enjoy/gosori-still.jpg', 'credit': null, 'dummy': true},
     ],
     'promotions': [
-      {'id': 'promo-a', 'name': '원도심 전통주 바 (예시)', 'kind': '술집', 'region': '제주 시내', 'area': '제주시', 'town': '원도심', 'lat': 33.51, 'lng': 126.52, 'offer': '석 잔 세트 10% 할인', 'period': '12월', 'drinks': ['오메기술', '고소리술'], 'image': '/enjoy/bottles.jpg', 'credit': null, 'dummy': true},
-      {'id': 'promo-b', 'name': '모슬포 포구 횟집 (예시)', 'kind': '식당', 'region': '대정', 'area': '서귀포시', 'town': '하모리', 'lat': 33.22, 'lng': 126.25, 'offer': '방어회 주문 시 한 병', 'period': '겨울', 'drinks': ['고소리술'], 'image': '/enjoy/onggi.jpg', 'credit': null, 'dummy': true},
+      {'id': 'promo-a', 'name': '원도심 전통주 바 (예시)', 'kind': '술집', 'region': '제주 시내', 'area': '제주시', 'town': '원도심', 'lat': 33.51, 'lng': 126.52, 'offer': '석 잔 세트 10% 할인', 'period': '12월', 'hours': '17:00 ~ 24:00', 'closed': '일요일', 'detail': '골목 안의 작은 바예요.', 'drinks': ['오메기술', '고소리술'], 'image': '', 'credit': null, 'dummy': true},
+      {'id': 'promo-shop', 'name': '동문시장 전통주 코너 (예시)', 'kind': '구매처', 'region': '제주 시내', 'area': '제주시', 'town': '동문시장', 'lat': 33.512, 'lng': 126.528, 'offer': '다섯 종을 한자리에서', 'period': '매일', 'drinks': ['오메기술'], 'image': '', 'credit': null, 'dummy': true},
+      {'id': 'promo-b', 'name': '모슬포 포구 횟집 (예시)', 'kind': '식당', 'region': '대정', 'area': '서귀포시', 'town': '하모리', 'lat': 33.22, 'lng': 126.25, 'offer': '방어회 주문 시 한 병', 'period': '겨울', 'drinks': ['고소리술'], 'image': '', 'credit': null, 'dummy': true},
     ],
     'online': [
       {'id': 'thesool', 'name': '더술닷컴', 'kind': '전통주 안내 포털', 'url': 'https://thesool.com', 'note': '우리술 안내', 'drinks': [], 'dummy': false},

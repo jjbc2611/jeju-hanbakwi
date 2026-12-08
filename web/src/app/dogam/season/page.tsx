@@ -3,16 +3,19 @@
 // 03 제주알기 — 제주의 달마다 피는 꽃과 제철 특산품.
 // 달을 고르면 그 달에 피는 꽃과 제철 특산품이 또렷해지고(아닌 것은 흐리게 — "언제 오면 되는지" 보이도록),
 // 특산품을 고르면 아래에 그 특산품의 이야기가 펼쳐집니다:
-//   제철 띠(열두 달) · 나는 곳(그림 지도에 금빛으로) · 이렇게 즐겨요(음식 · 제품) · 다루는 곳(시장 · 음식점 거리 · 축제 …)
+//   제철 띠(열두 달) · 나는 곳(그림 지도에 금빛으로) · 이렇게 즐겨요(음식 · 제품) ·
+//   다루는 곳(시장 · 음식점 거리 · 축제 … 작은 카드, 그 아래에 그 특산품으로 만든 술의 큰 주제 — 두 개씩, 누르면 찾기의 그 갈래로)
+// 꽃으로 빚은 술은 꽃 카드에 한 줄로 이어 보이고, 누르면 찾기의 그 술 카드로 갑니다(lib/aragil.ts 의 drinksMadeWith).
 // 처음에는 맨 앞(이 달에 제철인) 특산품이 펼쳐져 있어, 누르지 않아도 무엇이 나오는지 보입니다.
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { MapPin, X } from "lucide-react";
 import { JejuMap } from "@/components/local/JejuMap";
 import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
-import { bloomFirst } from "@/lib/aragil";
+import { bloomFirst, drinksMadeWith, soolGroupHref, soolMakerHref, topicsOfCards, type SoolCard } from "@/lib/aragil";
 import { REGIONS, UDO } from "@/lib/jejuMap";
-import { placeIcon, productIcon } from "@/lib/localIcons";
+import { drinkIcon, placeIcon, productIcon } from "@/lib/localIcons";
 import { seasonText } from "@/lib/topics";
 import type { LocalFlower, LocalGuide, LocalProduct } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
@@ -50,7 +53,7 @@ function Season({ guide, onMonth }: { guide: LocalGuide; onMonth: (month: number
         <h2 className="font-serif text-xl font-bold text-meok">{guide.month}월의 꽃</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {bloomFirst(guide.flowers).map((flower) => (
-            <FlowerCard key={flower.id} flower={flower} />
+            <FlowerCard key={flower.id} flower={flower} cards={drinksMadeWith(flower.name, guide.drinks, guide.company.name)} />
           ))}
         </ul>
       </section>
@@ -69,7 +72,7 @@ function Season({ guide, onMonth }: { guide: LocalGuide; onMonth: (month: number
             ))}
           </ul>
         )}
-        {product && <ProductStory product={product} month={guide.month} onClose={() => setPicked(null)} />}
+        {product && <ProductStory product={product} month={guide.month} guide={guide} onClose={() => setPicked(null)} />}
       </section>
     </div>
   );
@@ -97,23 +100,53 @@ function MonthPicker({ month, onMonth }: { month: number; onMonth: (month: numbe
   );
 }
 
-// 꽃 카드. 탐라아라길 꽃술이 된 꽃(aragil)은 그 술의 이름을 작은 꼬리표로 붙입니다(구매 단추는 두지 않습니다).
-function FlowerCard({ flower }: { flower: LocalFlower }) {
+// 꽃 카드. 이 꽃으로 빚은 술이 찾기에 있으면 그 술을 카드 맨 아래에 꼬리표로 이어 보입니다(누르면 찾기의 그 술로).
+// 찾기에는 없지만 탐라아라길 꽃술이 된 꽃(aragil)은 그 술의 이름만 작게 적습니다(구매 단추는 두지 않습니다).
+function FlowerCard({ flower, cards }: { flower: LocalFlower; cards: SoolCard[] }) {
   return (
-    <li className={`space-y-2 rounded-card border border-gold/30 bg-hanji p-5 transition-opacity ${flower.in_bloom ? "" : "opacity-50"}`}>
+    <li className={`flex flex-col gap-2 rounded-card border border-gold/30 bg-hanji p-5 transition-opacity ${flower.in_bloom ? "" : "opacity-50"}`}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-serif text-lg font-bold text-meok">{flower.name}</h3>
         {flower.in_bloom && <span className="rounded-pill bg-dongbaek px-2.5 py-0.5 text-xs font-semibold text-white">지금 피는 꽃</span>}
         <span className="ml-auto text-xs font-semibold text-gold">{seasonText(flower.months)}</span>
       </div>
       <p className="text-sm leading-relaxed text-muted">{flower.story}</p>
-      {flower.aragil && (
-        <p className="border-t border-gold/30 pt-3 text-xs">
-          <span className="text-gold">탐라아라길 꽃술 · </span>
-          <span className="font-serif font-bold text-meok">{flower.aragil}</span>
-        </p>
+      {cards.length > 0 ? (
+        <MadeWith label="빚은 술" cards={cards} />
+      ) : (
+        flower.aragil && (
+          <p className="mt-auto border-t border-gold/30 pt-3 text-xs">
+            <span className="text-gold">탐라아라길 꽃술 · </span>
+            <span className="font-serif font-bold text-meok">{flower.aragil}</span>
+          </p>
+        )
       )}
     </li>
+  );
+}
+
+// 이 꽃으로 빚은 술 꼬리표들 — 한 줄에 앞의 둘까지(같은 이름은 한 번만), 나머지는 "외 N종". 누르면 찾기의 그 술 카드로 갑니다.
+function MadeWith({ label, cards, max = 2 }: { label: string; cards: SoolCard[]; max?: number }) {
+  const uniq = cards.filter((c, i) => cards.findIndex((x) => x.maker.name === c.maker.name) === i);
+  const shown = uniq.slice(0, max);
+  return (
+    <div className="mt-auto flex items-center gap-2 overflow-hidden whitespace-nowrap border-t border-gold/30 pt-3 text-xs">
+      <span className="shrink-0 font-bold tracking-[0.1em] text-[#8f6d37]">{label}</span>
+      {shown.map(({ maker }) => (
+        <Link
+          key={maker.name}
+          href={soolMakerHref(maker)}
+          className="min-w-0 truncate rounded-pill border border-gold/50 bg-surface px-3 py-1 font-semibold text-meok transition-colors hover:border-gold hover:bg-gold/10"
+        >
+          {maker.name}
+        </Link>
+      ))}
+      {uniq.length > shown.length && (
+        <Link href={soolGroupHref("")} className="shrink-0 font-semibold text-gold hover:underline">
+          외 {uniq.length - shown.length}종
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -145,7 +178,7 @@ function ProductButton({ product, selected, onPick }: { product: LocalProduct; s
 }
 
 // 고른 특산품의 이야기. 위는 먹색 머리(이름 · 제철 띠), 아래는 한지 바탕에 지도 · 즐기는 법 · 다루는 곳.
-function ProductStory({ product, month, onClose }: { product: LocalProduct; month: number; onClose: () => void }) {
+function ProductStory({ product, month, guide, onClose }: { product: LocalProduct; month: number; guide: LocalGuide; onClose: () => void }) {
   // 고르면 그쪽으로 부드럽게 내려 보여 줍니다. 처음 열려 있는 것은 움직이지 않습니다.
   const ref = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -158,6 +191,8 @@ function ProductStory({ product, month, onClose }: { product: LocalProduct; mont
   }, [product.id]);
   const entry = productIcon(product.kind);
   const everywhere = product.regions.length === 0;
+  // 이 특산품으로 만든 술은 술 하나하나가 아니라 찾기의 큰 주제(갈래)로 이어, "다루는 곳" 아래에 둡니다
+  const topics = topicsOfCards(drinksMadeWith(product.name, guide.drinks, guide.company.name), guide.sool_groups);
 
   return (
     <article ref={ref} aria-live="polite" aria-label={`${product.name} 이야기`} className="scroll-mt-24 overflow-hidden rounded-card border border-gold/40">
@@ -218,29 +253,59 @@ function ProductStory({ product, month, onClose }: { product: LocalProduct; mont
             </ol>
           </section>
 
-          <section aria-label="다루는 곳" className="space-y-4">
+          <section aria-label="다루는 곳" className="space-y-3">
             <Label>다루는 곳</Label>
-            {product.places.length === 0 ? (
+            {product.places.length === 0 && topics.length === 0 ? (
               <p className="text-sm text-muted">소개할 곳을 고르고 있어요.</p>
             ) : (
-              <ul className="space-y-3">
-                {product.places.map((place) => {
-                  const kind = placeIcon(place.kind);
-                  return (
-                    <li key={place.name} className="flex gap-3 rounded-card bg-surface p-4 ring-1 ring-gold/20">
-                      <IconBadge icon={kind.icon} tone={kind.tone} label={kind.label} size="sm" />
-                      <div className="min-w-0 space-y-1">
-                        <p className="flex flex-wrap items-center gap-2">
-                          <span className="font-serif font-bold text-meok">{place.name}</span>
-                          <span className={`rounded-pill px-2 py-0.5 text-[11px] font-semibold ${kind.tone.soft} ${kind.tone.ink}`}>{place.kind}</span>
-                        </p>
-                        <p className="text-xs text-muted">{place.town}</p>
-                        <p className="text-sm leading-relaxed text-muted">{place.note}</p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+              <>
+                {/* 시장 · 체험 카드는 작게 — 한 줄 제목 + 한 줄 설명 */}
+                <ul className="space-y-2">
+                  {product.places.map((place) => {
+                    const kind = placeIcon(place.kind);
+                    return (
+                      <li key={place.name} className="flex items-start gap-3 rounded-2xl bg-surface px-3.5 py-3 ring-1 ring-gold/20">
+                        <IconBadge icon={kind.icon} tone={kind.tone} label={kind.label} size="sm" />
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="font-serif text-[15px] font-bold text-meok">{place.name}</span>
+                            <span className={`rounded-pill px-2 py-px text-[11px] font-semibold ${kind.tone.soft} ${kind.tone.ink}`}>{place.kind}</span>
+                            <span className="text-[11px] text-muted">{place.town}</span>
+                          </p>
+                          <p className="text-[13px] leading-snug text-muted">{place.note}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {/* 이 특산품으로 만든 술 — 술 하나하나가 아니라 큰 주제(갈래)로, 두 개씩 나란히. 누르면 찾기의 그 갈래로 */}
+                {topics.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    <p className="text-[11.5px] font-bold tracking-[0.16em] text-[#8f6d37]">이 특산품으로 만든 제주 술</p>
+                    <ul className="grid grid-cols-2 gap-2">
+                      {topics.map(({ group, count }) => {
+                        const kind = drinkIcon(group.icon);
+                        return (
+                          <li key={group.id}>
+                            <Link
+                              href={soolGroupHref(group.id)}
+                              className="flex h-full items-center gap-3 rounded-2xl bg-surface py-2 pl-2 pr-3 ring-1 ring-gold/25 transition-shadow hover:ring-gold"
+                            >
+                              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${kind.tone.soft} ${kind.tone.ink}`}>
+                                <kind.icon size={22} strokeWidth={1.8} aria-hidden="true" />
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block font-serif text-sm font-bold leading-tight text-meok [word-break:keep-all]">{group.name}</span>
+                                <span className="text-[11px] text-muted">{count}종</span>
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </>
             )}
           </section>
         </div>

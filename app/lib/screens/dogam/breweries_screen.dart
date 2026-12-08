@@ -1,7 +1,8 @@
 // 05 경험하기 — 양조장 찾아가기(웹의 /dogam/breweries).
 // 섬을 열세 지역으로 나눈 그림 지도 위에 양조장을 양조 설비 그림으로 올렸습니다.
 // 지도 밑 "술 종류로 보기" 단추로 고르면, 그 술을 빚지 않는 양조장은 지도에서 흐려지고 목록에서 빠집니다.
-// 아래 목록은 제주시 · 서귀포시로 나누고, 양조장마다 빚는 술을 짧은 꼬리표(그림 · 이름 · 종류)로 적습니다.
+// 아래 목록은 제주시(왼쪽) · 서귀포시(오른쪽) 두 줄로 나누고(좁은 폰은 위아래), 양조장마다 빚는 술을 짧은 꼬리표(그림 · 이름 · 종류)로 적되
+// 셋 넘게 빚으면 둘째 꼬리표에 "외 N종"을 붙입니다. 방문 · 체험이 되는 양조장은 그림 왼쪽 위에 발자국을 겹칩니다.
 
 import 'package:flutter/material.dart';
 
@@ -41,13 +42,14 @@ class BreweriesScreen extends StatelessWidget {
           Gutter(
             top: 16,
             child: JejuMapView(
-              points: [for (final b in c.breweries) MapPoint(id: b.id, name: b.name, lat: b.lat, lng: b.lng)],
+              points: [for (final b in c.breweries) MapPoint(id: b.id, name: b.name, lat: b.lat, lng: b.lng, visit: b.visit.isNotEmpty)],
               marker: MapMarker.brewery,
               selected: c.picked,
               dimmed: (id) => !c.makes(c.breweries.firstWhere((b) => b.id == id)),
               onPick: c.pick,
               highlight: chosen == null ? null : [regionOf(chosen.town, chosen.area)],
               label: '양조장 지도',
+              legend: const _VisitLegend(),
             ),
           ),
           if (chosen != null) Gutter(top: 12, child: _Detail(brewery: chosen)),
@@ -81,31 +83,62 @@ class BreweriesScreen extends StatelessWidget {
               ],
             ),
           ),
-          for (final city in BreweriesController.cities)
-            // 술을 고른 뒤 그 시에 남는 양조장이 없으면 시 제목째 숨깁니다
-            if (c.drink.isEmpty || c.breweries.any((b) => b.area == city && c.makes(b))) ...[
-              Gutter(
-                top: 24,
-                child: _CityHead(city: city, count: c.breweries.where((b) => b.area == city && c.makes(b)).length),
-              ),
-              for (final b in c.breweries.where((b) => b.area == city && c.makes(b)))
-                Gutter(
-                  top: 8,
-                  child: _BreweryRow(
-                    brewery: b,
-                    drinks: g.drinks,
-                    chosen: c.drink,
-                    here: b.id == c.picked,
-                    onTap: () => c.pick(b.id),
-                  ),
-                ),
-              if (!c.breweries.any((b) => b.area == city))
-                const Gutter(top: 8, child: Text('아직 소개한 양조장이 없어요.', style: TextStyle(color: AppColors.muted))),
-            ],
+          Gutter(
+            top: 24,
+            // 넓으면 제주시는 왼쪽 · 서귀포시는 오른쪽, 폰처럼 좁으면 위아래로
+            child: LayoutBuilder(builder: (context, box) {
+              final sections = <Widget>[
+                for (final city in BreweriesController.cities)
+                  // 술을 고른 뒤 그 시에 남는 양조장이 없으면 시 제목째 숨깁니다
+                  if (c.drink.isEmpty || c.breweries.any((b) => b.area == city && c.makes(b)))
+                    _CitySection(
+                      city: city,
+                      list: [for (final b in c.breweries) if (b.area == city && c.makes(b)) b],
+                      empty: !c.breweries.any((b) => b.area == city),
+                      drinks: g.drinks,
+                      chosen: c.drink,
+                      picked: c.picked,
+                      onPick: c.pick,
+                    ),
+              ];
+              if (box.maxWidth < 720) {
+                return Column(children: [for (var i = 0; i < sections.length; i++) ...[if (i > 0) const SizedBox(height: 24), sections[i]]]);
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < sections.length; i++) ...[if (i > 0) const SizedBox(width: 24), Expanded(child: sections[i])],
+                ],
+              );
+            }),
+          ),
         ];
       },
     );
   }
+}
+
+/// 지도 오른쪽 아래 범례 — 양조장 그림에 발자국이 겹친 모습과 뜻(탐방 · 체험이 되는 양조장).
+class _VisitLegend extends StatelessWidget {
+  const _VisitLegend();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
+        decoration: BoxDecoration(
+          color: DogamColors.hanji.withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(color: DogamColors.goldLine),
+        ),
+        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+          Stack(clipBehavior: Clip.none, children: [
+            BreweryMark(size: 28),
+            Positioned(left: -6, top: -6, child: FootprintBadge(size: 16)),
+          ]),
+          SizedBox(width: 10),
+          Text('탐방 · 체험 가능 양조장', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+        ]),
+      );
 }
 
 /// 술 종류 단추 — 술 그림(그 술 색) · 짧은 이름 · 빚는 양조장 수.
@@ -169,6 +202,43 @@ class _DrinkDot extends StatelessWidget {
   }
 }
 
+/// 시 하나의 칸 — 시 제목과 그 시의 양조장 줄들.
+class _CitySection extends StatelessWidget {
+  const _CitySection({
+    required this.city,
+    required this.list,
+    required this.empty,
+    required this.drinks,
+    required this.chosen,
+    required this.picked,
+    required this.onPick,
+  });
+  final String city;
+  final List<Brewery> list;
+  final bool empty;
+  final List<LocalDrink> drinks;
+  final String chosen;
+  final String? picked;
+  final void Function(String id) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _CityHead(city: city, count: list.length),
+        for (final b in list)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: _BreweryRow(brewery: b, drinks: drinks, chosen: chosen, here: b.id == picked, onTap: () => onPick(b.id)),
+          ),
+        if (empty)
+          const Padding(padding: EdgeInsets.only(top: 8), child: Text('아직 소개한 양조장이 없어요.', style: TextStyle(color: AppColors.muted))),
+      ],
+    );
+  }
+}
+
 class _CityHead extends StatelessWidget {
   const _CityHead({required this.city, required this.count});
   final String city;
@@ -204,7 +274,10 @@ class _BreweryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final who = Row(
       children: [
-        const BreweryMark(size: 44),
+        Stack(clipBehavior: Clip.none, children: [
+          const BreweryMark(size: 44),
+          if (brewery.visit.isNotEmpty) const Positioned(left: -4, top: -4, child: FootprintBadge(size: 20)),
+        ]),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -220,12 +293,22 @@ class _BreweryRow extends StatelessWidget {
         ),
       ],
     );
+    // 꼬리표는 둘까지 — 고른 술은 늘 앞에 두고, 나머지는 둘째 꼬리표 안의 "외 N종"
+    final ordered = [...brewery.drinks]..sort((a, b) => (chosen == b ? 1 : 0) - (chosen == a ? 1 : 0));
+    final shown = ordered.take(2).toList();
     final tags = Wrap(
       spacing: 6,
       runSpacing: 6,
       alignment: WrapAlignment.end,
       children: [
-        for (final name in brewery.drinks) _DrinkTag(name: name, drink: _drink(name), lit: chosen == name),
+        for (var i = 0; i < shown.length; i++)
+          _DrinkTag(
+            name: shown[i],
+            drink: _drink(shown[i]),
+            lit: chosen == shown[i],
+            // 셋 넘게 빚으면 둘째 꼬리표 안에 "외 (전체 − 2)종"
+            more: i == shown.length - 1 ? brewery.drinks.length - shown.length : 0,
+          ),
       ],
     );
     return Semantics(
@@ -266,10 +349,11 @@ class _BreweryRow extends StatelessWidget {
 
 /// 빚는 술 꼬리표 — 술 그림 · 짧은 이름 · 종류 한 낱말. 도감에 없는 술이면 이름만. 고른 술은 금빛 테두리.
 class _DrinkTag extends StatelessWidget {
-  const _DrinkTag({required this.name, required this.drink, required this.lit});
+  const _DrinkTag({required this.name, required this.drink, required this.lit, this.more = 0});
   final String name;
   final LocalDrink? drink;
   final bool lit;
+  final int more; // 이 양조장이 더 빚는 술 수 — 0 이면 적지 않음
 
   @override
   Widget build(BuildContext context) {
@@ -289,6 +373,10 @@ class _DrinkTag extends StatelessWidget {
           if (drink != null) ...[
             const SizedBox(width: 5),
             Text(kindWord(drink!.kind), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+          ],
+          if (more > 0) ...[
+            const SizedBox(width: 6),
+            Text('외 $more종', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
           ],
         ],
       ),

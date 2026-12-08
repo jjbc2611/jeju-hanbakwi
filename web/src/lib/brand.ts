@@ -39,7 +39,7 @@ export const DOGAM_PAGES = [
   { href: "/dogam/mine", mark: "01", label: "나의 제주술", line: "색 · 맛 · 음식 · 전통으로 찾기" },
   { href: "/dogam/aragil", mark: "02", label: "탐라아라길", line: "꽃술 3종 · 푸드페어링 4종" },
   { href: "/dogam/season", mark: "03", label: "제주알기", line: "달마다 피는 꽃과 제철 특산품" },
-  { href: "/dogam/drinks", mark: "04", label: "찾기", line: "제주 술 도감" },
+  { href: "/dogam/drinks", mark: "04", label: "제주술도감", line: "제주 술 갈래별로 보기" },
   { href: "/dogam/breweries", mark: "05", label: "경험하기", line: "양조장 찾아가기" },
   { href: "/dogam/table", mark: "06", label: "즐기기", line: "축제 · 프로모션 · 온라인 구매" },
 ] as const;

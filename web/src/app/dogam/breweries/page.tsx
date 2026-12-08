@@ -4,7 +4,8 @@
 // 섬을 읍 · 면과 시내, 열세 지역으로 나눈 그림 지도 위에 양조장을 양조 설비 그림으로 올렸습니다.
 // 지도 밑 "술 종류로 보기" 단추(찾기 메뉴와 같은 갈래)로 고르면, 그 갈래 술을 빚지 않는 양조장은 지도에서 흐려지고 목록에서 빠집니다.
 // 표시나 목록을 누르면 그 양조장이 짧게 펼쳐지며 지도에 그 지역이 금빛으로 칠해집니다.
-// 아래 목록은 제주시 · 서귀포시로 나누고, 양조장마다 오른쪽에 빚는 술의 갈래를 짧은 꼬리표(그림 · 갈래 · 몇 종)로 적습니다.
+// 아래 목록은 제주시(왼쪽) · 서귀포시(오른쪽) 두 줄로 나누고, 양조장마다 오른쪽에 빚는 술의 갈래를 짧은 꼬리표(그림 · 갈래 · 몇 종)로 적되(숫자 없이) 셋 넘게 빚으면 둘째 꼬리표에 "외 N종"을 붙입니다.
+// 방문 · 체험이 되는 양조장은 그림 왼쪽 위에 발자국을 겹쳐 지도와 목록에 같이 보입니다.
 // 펼친 칸에는 공개 자료로 모은 주소 · 전화 · 누리집 · 방문 안내 · 대표 술을 적고, 모르는 칸은 숨깁니다.
 import { useMemo, useState, type ReactNode } from "react";
 import { Footprints, Globe, MapPin, Phone } from "lucide-react";
@@ -20,6 +21,7 @@ import type { Brewery, LocalGuide, SoolGroup } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
 
 const CITIES = ["제주시", "서귀포시"] as const;
+const MAX_TAGS = 2;
 
 export default function BreweriesPage() {
   const guide = useLocalGuide();
@@ -37,7 +39,7 @@ function Breweries({ guide }: { guide: LocalGuide }) {
   const [drink, setDrink] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   const points: MapPoint[] = useMemo(
-    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng })),
+    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng, visit: !!b.visit })),
     [guide.breweries],
   );
   const filters = useMemo(() => groupFilters(guide.breweries, guide.drinks, guide.sool_groups), [guide.breweries, guide.drinks, guide.sool_groups]);
@@ -68,6 +70,7 @@ function Breweries({ guide }: { guide: LocalGuide }) {
         onPick={pick}
         highlight={brewery ? [regionOf(brewery.town, brewery.area)] : undefined}
         label="양조장 지도"
+        legend={<VisitLegend />}
       />
 
       {brewery && <Detail brewery={brewery} />}
@@ -85,6 +88,7 @@ function Breweries({ guide }: { guide: LocalGuide }) {
         </div>
       </section>
 
+      <div className="grid gap-8 md:grid-cols-2 md:gap-6">
       {CITIES.map((c) => {
         const list = guide.breweries.filter((b) => b.area === c && makes(b, drink));
         // 술을 고른 뒤 그 시에 남는 양조장이 없으면 시 제목째 숨깁니다
@@ -109,7 +113,23 @@ function Breweries({ guide }: { guide: LocalGuide }) {
           </section>
         );
       })}
+      </div>
     </div>
+  );
+}
+
+/** 지도 오른쪽 아래 범례 — 양조장 그림에 발자국이 겹친 모습과 뜻(탐방 · 체험이 되는 양조장). */
+function VisitLegend() {
+  return (
+    <p className="flex items-center gap-2.5 rounded-card border border-gold/40 bg-hanji/95 py-2 pl-3 pr-4 text-xs font-semibold text-meok shadow-sm">
+      <span className="relative flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-yuchae/20 text-meok shadow-sm">
+        <BreweryIcon size={14} />
+        <span className="absolute -left-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-dongbaek text-white">
+          <Footprints size={9} strokeWidth={2.4} aria-hidden="true" />
+        </span>
+      </span>
+      탐방 · 체험 가능 양조장
+    </p>
   );
 }
 
@@ -140,9 +160,17 @@ function FilterChip({ label, icon, count, on, onClick }: { label: string; icon?:
 }
 
 /** 양조장 그림 동그라미 — 지도 표시와 같은 옅은 노란 바탕 · 먹색 양조 설비. */
-function BreweryBadge({ size = "sm" }: { size?: "sm" | "lg" }) {
+function BreweryBadge({ size = "sm", visit = false }: { size?: "sm" | "lg"; visit?: boolean }) {
   return (
-    <span className="shrink-0 rounded-full bg-white">
+    <span className="relative shrink-0 rounded-full bg-white">
+      {visit && (
+        <span
+          title="탐방 · 체험 가능"
+          className="absolute -left-1 -top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-dongbaek text-white shadow-sm"
+        >
+          <Footprints size={11} strokeWidth={2.4} aria-hidden="true" />
+        </span>
+      )}
       <span className={`flex items-center justify-center rounded-full bg-yuchae/20 text-meok ${size === "lg" ? "h-16 w-16" : "h-11 w-11"}`}>
         <BreweryIcon size={size === "lg" ? 32 : 22} />
       </span>
@@ -164,6 +192,10 @@ function BreweryRow({
   here: boolean;
   onClick: () => void;
 }) {
+  // 꼬리표는 둘까지 — 고른 갈래는 늘 앞에 두고, 셋 넘게 빚으면 둘째 꼬리표에 "외 (전체 − 2)종"을 붙입니다
+  const ordered = [...tags].sort((a, b) => Number(b.group.id === chosen) - Number(a.group.id === chosen));
+  const shown = ordered.slice(0, MAX_TAGS);
+  const rest = ordered.length - shown.length;
   return (
     <button
       type="button"
@@ -174,7 +206,7 @@ function BreweryRow({
       }`}
     >
       <span className="flex min-w-0 flex-1 items-center gap-3">
-        <BreweryBadge />
+        <BreweryBadge visit={!!brewery.visit} />
         <span className="min-w-0">
           <span className="block truncate font-serif text-base font-bold">{brewery.name}</span>
           <span className={`block text-xs ${here ? "text-hanji/70" : "text-muted"}`}>
@@ -182,17 +214,17 @@ function BreweryRow({
           </span>
         </span>
       </span>
-      <span className="flex flex-wrap gap-2 sm:justify-end">
-        {tags.map(({ group, count }) => (
-          <GroupTag key={group.id} group={group} count={count} lit={chosen === group.id} />
+      <span className="flex flex-wrap items-center gap-2 sm:justify-end">
+        {shown.map(({ group }, i) => (
+          <GroupTag key={group.id} group={group} lit={chosen === group.id} more={i === shown.length - 1 ? rest : 0} />
         ))}
       </span>
     </button>
   );
 }
 
-/** 빚는 술의 갈래 꼬리표 — 갈래 그림 · 짧은 갈래 이름("제주 " 뗌) · 그 양조장의 몇 종. */
-function GroupTag({ group, count, lit }: { group: SoolGroup; count: number; lit: boolean }) {
+/** 빚는 술의 갈래 꼬리표 — 갈래 그림 · 짧은 갈래 이름("제주 " 뗌). 더 있으면 같은 상자에 "외 N종". */
+function GroupTag({ group, lit, more }: { group: SoolGroup; lit: boolean; more: number }) {
   const entry = drinkIcon(group.icon);
   const Icon = entry.icon;
   return (
@@ -205,7 +237,7 @@ function GroupTag({ group, count, lit }: { group: SoolGroup; count: number; lit:
         <Icon size={14} strokeWidth={2} aria-hidden="true" />
       </span>
       <span className="font-bold text-meok">{shortDrinkName(group.name)}</span>
-      <span className="text-xs text-muted">{count}</span>
+      {more > 0 && <span className="text-xs font-semibold text-muted">외 {more}종</span>}
     </span>
   );
 }
@@ -215,7 +247,7 @@ function Detail({ brewery }: { brewery: Brewery }) {
   return (
     <div aria-live="polite" className="space-y-4 rounded-card border border-gold/40 bg-hanji p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <BreweryBadge size="lg" />
+        <BreweryBadge size="lg" visit={!!brewery.visit} />
         <div className="flex-1 space-y-1">
           <p className="text-xs text-muted">
             {brewery.area} · {regionOf(brewery.town, brewery.area)} · {brewery.town}
