@@ -131,6 +131,17 @@ class SupabaseRepo:
             return 0
         return len(self.db.table(LOCAL_TABLES[name]).upsert(rows, on_conflict="id").execute().data)
 
+    def add_local(self, name: str, row: dict) -> dict:
+        return self.db.table(LOCAL_TABLES[name]).insert(row).execute().data[0]
+
+    def update_local(self, name: str, row_id: str, changes: dict):
+        """없는 id 면 None."""
+        result = self.db.table(LOCAL_TABLES[name]).update(changes).eq("id", row_id).execute()
+        return result.data[0] if result.data else None
+
+    def delete_local(self, name: str, row_id: str) -> bool:
+        return bool(self.db.table(LOCAL_TABLES[name]).delete().eq("id", row_id).execute().data)
+
     # ---------- 찜 ----------
     def list_favorites(self, user_id: str, before_id=None, size=20):
         """최근에 찜한 순. → [(찜 번호, 관광지), ...]  before_id 는 커서(그 번호보다 먼저 찜한 것부터)."""
@@ -236,11 +247,17 @@ class SupabaseRepo:
             query = query.eq("user_id", user_id)
         return query.order("id", desc=True).limit(limit).execute().data
 
-    def count_free_chats(self, user_id: str) -> int:
-        """이 사람이 서버 키로 챗봇을 쓴 횟수. (무료 횟수를 얼마나 썼는지 확인합니다)"""
+    def count_free_chats(self, user_id: str | None, client_hash: str | None = None) -> int:
+        """서버 키로 챗봇을 쓴 횟수. 로그인한 사람은 user_id 로, 로그인하지 않은 사람은 client_hash(기기 표시)로 셉니다."""
+        query = self.db.table("ai_usage").select("id", count="exact").eq("mode", "chat").eq("key_source", "server")
+        query = query.eq("user_id", user_id) if user_id else query.is_("user_id", "null").eq("client_hash", client_hash)
+        return query.limit(1).execute().count or 0
+
+    def count_anonymous_chats_since(self, since: str) -> int:
+        """since 뒤에 로그인하지 않은 사람이 서버 키로 쓴 챗봇 횟수. (하루 전체 한도를 지키는 데 씁니다)"""
         result = (
             self.db.table("ai_usage").select("id", count="exact")
-            .eq("user_id", user_id).eq("mode", "chat").eq("key_source", "server")
+            .eq("mode", "chat").eq("key_source", "server").is_("user_id", "null").gte("created_at", since)
             .limit(1).execute()
         )
         return result.count or 0

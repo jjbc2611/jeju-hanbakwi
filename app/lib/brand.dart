@@ -17,9 +17,11 @@ class ChatText {
   static const String hello = '안녕하세요! 제주 여행에 대해 무엇이든 물어보세요. 비 오는 날 갈 곳, 동쪽 바다 코스 같은 것도 좋아요.';
   static const String placeholder = '제주 여행을 물어보세요';
   static const String thinking = '답을 찾고 있어요...';
-  static const String loginNeeded = '챗봇은 로그인한 뒤에 쓸 수 있어요. 처음에는 무료로 3번까지 물어볼 수 있어요.\n"내 여행" 탭에서 구글로 로그인해 주세요.';
   static const String noFree = '무료 3번을 모두 썼어요. 내 AI 키를 넣으면 계속 쓸 수 있어요.';
   static const String goSettings = '설정에서 내 키 넣기';
+  static const String keyHelp = '무료 이용이 끝나도 내 Google AI 키를 넣으면 계속 쓸 수 있어요. 키는 이 기기에만 보관돼요. (aistudio.google.com/apikey 에서 발급)';
+  static const String keyPlaceholder = '내 AI 키 붙여 넣기';
+  static const String keySave = '저장하고 계속하기';
   static const String usingOwnKey = '내 AI 키로 이용 중';
 
   /// 남은 무료 횟수를 보여 줄 글.

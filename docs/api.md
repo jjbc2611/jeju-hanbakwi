@@ -100,8 +100,8 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | 선택 | AI 일정 짜기 (`X-Gemini-Key` 헤더로 내 AI 키를 쓸 수 있음). 로그인한 채로 부르면 "내 여행"에 자동 저장 |
 | POST | `/agent/key-check` | - | 내 AI 키가 쓸 수 있는 키인지 확인 |
-| POST | `/agent/chat` | 필요 | AI 챗봇에게 묻기. 서버 키로는 사람마다 무료 3번, 이후엔 `X-Gemini-Key`(내 키) 필요 |
-| GET | `/agent/chat/quota` | 필요 | 남은 무료 챗봇 횟수 |
+| POST | `/agent/chat` | 선택 | AI 챗봇에게 묻기. 로그인 없이도 됨. 서버 키로는 사람(로그인 번호 또는 접속 주소 해시)마다 무료 3번, 이후엔 `X-Gemini-Key`(내 키) 필요 |
+| GET | `/agent/chat/quota` | 선택 | 남은 무료 챗봇 횟수 |
 | GET | `/me` | 필요 | 로그인한 사용자 (개인정보 동의 여부 포함) |
 | POST | `/me/consent` | 필요 | 개인정보 수집 · 이용 동의 (2026-12-04 추가) |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
@@ -118,6 +118,10 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | POST | `/admin/spots` | 관리자 | 여행지 추가 |
 | PATCH | `/admin/spots/{id}` | 관리자 | 여행지 수정 · 숨김 |
 | GET | `/admin/ai-usage` | 관리자 | 전체 AI 사용량(날짜별 · 사용자별) |
+| GET | `/admin/breweries` · `/admin/drinks` | 관리자 | 양조장 · 제주 술 목록 + 검색(`q`) |
+| POST | `/admin/breweries` · `/admin/drinks` | 관리자 | 양조장 · 술 추가 |
+| PATCH | `/admin/breweries/{id}` · `/admin/drinks/{id}` | 관리자 | 양조장 · 술 수정 |
+| DELETE | `/admin/breweries/{id}` · `/admin/drinks/{id}` | 관리자 | 양조장 · 술 삭제(`204`) |
 | GET | `/topics` | - | 기업 주제 세 가지와 샘플 기능 이름 |
 | GET | `/topics/coast` | - | 해안 명소 · 포구를 섬을 한 바퀴 도는 순서로 (트윈쉽스 · 관광) |
 | GET | `/topics/global` | - | 외국인용 제주 · 서귀포 소개 — `lang` = `en` · `zh-TW` · `zh` · `ja` (함께공 · 외국인) |
@@ -267,7 +271,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 
 ### POST /agent/chat
 
-로그인(+ 개인정보 동의, 이용 정지 아님)이 필요합니다. 본문의 `messages` 는 앞선 대화 + 새 질문으로, 1~10개, 한 말은 1~500자, **마지막은 `user`**.
+로그인은 선택입니다(이용 정지된 계정만 막음). 로그인하지 않으면 접속 주소(IP)에 소금을 섞은 해시로 사람을 알아보고, IP 자체는 저장하지 않습니다. 본문의 `messages` 는 앞선 대화 + 새 질문으로, 1~10개, 한 말은 1~500자, **마지막은 `user`**.
 
 ```json
 { "messages": [ { "role": "user", "content": "비 오는 날 갈 만한 곳?" } ] }
@@ -278,8 +282,8 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 ```
 
 - `X-Gemini-Key` 가 없으면 서버 키로 답하고 무료 횟수를 씁니다(`free_left` = 남은 횟수). 있으면 그 키로 답하고 횟수를 쓰지 않습니다(`free_left` = `null`).
-- `402` 무료 3번을 다 씀(내 키 필요) · `429` 너무 빠름(답 기다리는 중 · 1분 10번 초과) · `401` 로그인 필요 · `403` 정지 · 동의 전 · `422` 입력 한도 초과 · `502` AI 가 답하지 못함(무료 횟수는 줄지 않음) · `503` 서버 키가 없음 · `400` 내 키로 답을 받지 못함.
-- 한 번 물을 때마다 사용량 한 줄(`ai_usage`, `mode = 'chat'`)을 적습니다. 질문 · 답 · 키는 적지 않습니다. SQL `011_chat_usage.sql` 을 먼저 실행해야 합니다.
+- `402` 무료 3번을 다 씀(내 키 필요) · `429` 너무 빠름(답 기다리는 중 · 1분 10번 초과) · `403` 이용 정지 · `422` 입력 한도 초과 · `502` AI 가 답하지 못함(무료 횟수는 줄지 않음) · `503` 서버 키가 없음, 또는 로그인 없는 사람들의 하루 전체 한도(300번) 도달 · `400` 내 키로 답을 받지 못함.
+- 한 번 물을 때마다 사용량 한 줄(`ai_usage`, `mode = 'chat'`)을 적습니다. 질문 · 답 · 키는 적지 않습니다. SQL `011_chat_usage.sql` · `012_chat_client.sql` 을 먼저 실행해야 합니다.
 
 ### GET /agent/chat/quota
 
@@ -324,7 +328,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 
 ## 관리자 주소
 
-서버 환경변수 `ADMIN_EMAILS` 에 적힌 이메일로 로그인한 사람만 쓸 수 있습니다. 토큰이 없으면 `401`, 로그인은 했지만 관리자가 아니면 `403` 입니다. 지우는 주소는 없습니다 — 사용자는 정지하고 여행지는 숨깁니다(둘 다 되돌릴 수 있음).
+서버 환경변수 `ADMIN_EMAILS` 에 적힌 이메일로 로그인한 사람만 쓸 수 있습니다. 토큰이 없으면 `401`, 로그인은 했지만 관리자가 아니면 `403` 입니다. 사용자는 지우지 않고 정지하고, 여행지도 지우지 않고 숨깁니다(둘 다 되돌릴 수 있음). 양조장 · 술은 숨김 칸이 없어 삭제 주소가 있습니다.
 
 ### 사용자
 
@@ -348,6 +352,17 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 - `POST /admin/spots` → `201` AdminSpot. 필수는 `title`(1~60자), `category`, `area`. 선택은 `address`, `one_liner`, `overview`, `theme_tags`(5개까지), `indoor`, `lat`, `lng`, `image_url`(`https://` 로 시작하거나 서버 사진 폴더의 `/photos/파일.jpg`), `image_credit`(200자까지, 저작자 · 라이선스), `image_source_url`(`https://`).
 - `PATCH /admin/spots/{id}` → 고친 뒤의 AdminSpot. 보낸 칸만 고칩니다. 숨기려면 `{ "hidden": true }`, 다시 보이려면 `{ "hidden": false }`. 사진도 `image_url` · `image_credit` · `image_source_url` 로 바꿉니다(받는 모양은 추가와 같음, 엉뚱한 주소는 `422`). 출처 두 칸(`image_credit` · `image_source_url`)은 빈 글자 `""` 로 보내면 지워집니다 — 사진을 바꿀 때 옛 사진의 출처가 남지 않게 하려는 것입니다. 없는 번호면 `404`, 보낸 칸이 없으면 `400`.
 - `category` · `area` · `theme_tags` 는 `/meta` 의 선택지 안에서만 받습니다. 밖의 값이면 `422`.
+
+### 양조장 · 제주 술 (이 사이트의 주제 자료)
+
+`local_breweries` · `local_drinks` 표를 고칩니다. 사용자 화면(`GET /topics/local`)이 같은 표를 읽으므로 바로 반영됩니다.
+
+- `GET /admin/breweries?q=` · `GET /admin/drinks?q=` → `{ "items": [...], "total": 20 }`. 차례(`sort`) 순. `q` 는 이름 · 마을 · 술 이름 · 안주 일부(양조장), 이름 · 분류 · 맛 · 이야기 · 안주 일부(술).
+- `POST /admin/breweries` → `201`. 필수 `name`(40자), `area`(`제주시` · `서귀포시`), `lat` · `lng`(제주 근처). 선택 `town` · `drinks` · `products` · `note` · `address` · `phone` · `url`(`http(s)://`) · `visit` · `icon`. id 는 서버가 `brewery-…` 로 만들고 차례는 맨 뒤.
+- `POST /admin/drinks` → `201`. 필수 `name` · `kind`. 선택 `icon` · `sool_group` · `strength` · `story` · `taste` · `pairing`. id 는 `drink-…`. 취향 프로필(`profile`)과 만드는 곳 카드(`makers`)는 화면에서 고치지 않고 파일 자료로 관리합니다(수정해도 그대로 남음).
+- `PATCH …/{id}` → 고친 뒤의 줄. 보낸 칸만 고칩니다(`sort` 로 차례도 바꿀 수 있음). 없는 id `404`, 보낸 칸 없음 `400`, `null` 값 `422`.
+- `DELETE …/{id}` → `204`. 없는 id 면 `404`.
+- 주의: `python -m tools.sync_local` 은 파일 자료로 이 표를 덮어씁니다. 화면에서 고친 것을 남기려면 다시 돌리지 마세요.
 
 ## 기업 주제 (2026-11-28 추가, 11-29 기업의 과제 조건 반영)
 

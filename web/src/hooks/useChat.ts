@@ -18,9 +18,9 @@ export function useChat(open: boolean) {
   const [error, setError] = useState<{ kind: FailureKind; message: string } | null>(null);
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
 
-  // 열릴 때(로그인한 경우) 남은 무료 횟수를 알아 옵니다. 못 받아도 챗봇은 쓸 수 있습니다.
+  // 열릴 때 남은 무료 횟수를 알아 옵니다. 못 받아도 챗봇은 쓸 수 있습니다.
   useEffect(() => {
-    if (!open || !token) return;
+    if (!open) return;
     let cancelled = false;
     getChatQuota(token).then(
       (quota) => !cancelled && setFreeLeft(quota.free_left),
@@ -34,7 +34,7 @@ export function useChat(open: boolean) {
   const send = useCallback(
     async (text: string) => {
       const question = text.trim();
-      if (!question || sending || !token) return;
+      if (!question || sending) return;
       const history = lines.map(({ role, content }) => ({ role, content }));
       setLines((prev) => [...prev, { role: "user", content: question }]);
       setSending(true);
@@ -53,5 +53,5 @@ export function useChat(open: boolean) {
     [lines, sending, token],
   );
 
-  return { lines, sending, error, freeLeft, send, loggedIn: token !== null };
+  return { lines, sending, error, freeLeft, send };
 }

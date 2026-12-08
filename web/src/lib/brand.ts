@@ -21,10 +21,12 @@ export const CHAT = {
   placeholder: "제주 여행을 물어보세요",
   send: "보내기",
   thinking: "답을 찾고 있어요...",
-  loading: "로그인 상태를 확인하고 있어요...",
-  loginNeeded: "챗봇은 로그인한 뒤에 쓸 수 있어요. 처음에는 무료로 3번까지 물어볼 수 있어요.",
   noFree: "무료 3번을 모두 썼어요. 내 AI 키를 넣으면 계속 쓸 수 있어요.",
   goSettings: "설정에서 내 키 넣기",
+  keyHelp: "무료 이용이 끝나도 내 Google AI 키를 넣으면 계속 쓸 수 있어요. 키는 이 기기에만 보관돼요.",
+  keyGet: "키 발급받기",
+  keyPlaceholder: "내 AI 키 붙여 넣기",
+  keySave: "저장하고 계속하기",
 } as const;
 
 // 상단 메뉴·하단 탭에서 함께 쓰는 메뉴 목록

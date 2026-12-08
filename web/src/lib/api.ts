@@ -4,6 +4,7 @@
 import { resolveApiUrl } from "./apiUrl";
 import { detailText } from "./errorDetail";
 import { buildQuery, spotsQuery } from "./format";
+import type { LocalKind, LocalRow } from "./localForm";
 import type {
   AdminSpot,
   AdminSpotPage,
@@ -115,10 +116,10 @@ export const getLocalGuide = (month?: number | null) => request<LocalGuide>(`/to
  */
 export const planTrip = (body: PlanRequest, options: { aiKey?: string | null; token?: string | null } = {}) =>
   request<PlanResponse>("/agent/plan", { method: "POST", body, ...options });
-// 챗봇은 로그인이 필요합니다. aiKey 가 있으면 무료 횟수를 쓰지 않고 내 키로 답합니다.
-export const askChat = (token: string, messages: ChatTurn[], aiKey?: string | null) =>
+// 챗봇은 로그인 없이도 씁니다(token 은 있으면 보냄). aiKey 가 있으면 무료 횟수를 쓰지 않고 내 키로 답합니다.
+export const askChat = (token: string | null, messages: ChatTurn[], aiKey?: string | null) =>
   request<ChatResponse>("/agent/chat", { method: "POST", body: { messages }, token, aiKey });
-export const getChatQuota = (token: string) => request<ChatQuota>("/agent/chat/quota", { token });
+export const getChatQuota = (token: string | null) => request<ChatQuota>("/agent/chat/quota", { token });
 
 /** 내 AI 키가 쓸 수 있는 키인지 서버에 묻습니다. */
 export const checkAiKey = (aiKey: string) => request<KeyCheck>("/agent/key-check", { method: "POST", aiKey });
@@ -164,5 +165,14 @@ export const getAdminSpots = (token: string, params: AdminSpotsParams = {}) =>
   request<AdminSpotPage>(`/admin/spots${buildQuery(params)}`, { token });
 export const createAdminSpot = (token: string, body: SpotCreate) =>
   request<AdminSpot>("/admin/spots", { method: "POST", body, token });
+// 양조장 · 제주 술(도감 표) 관리. 지우는 주소가 있습니다(여행지와 달리 숨김 칸이 없어서).
+export const getAdminLocal = (token: string, kind: LocalKind, q?: string) =>
+  request<{ items: LocalRow[]; total: number }>(`/admin/${kind}${buildQuery({ q })}`, { token });
+export const createAdminLocal = (token: string, kind: LocalKind, body: Record<string, unknown>) =>
+  request<LocalRow>(`/admin/${kind}`, { method: "POST", body, token });
+export const updateAdminLocal = (token: string, kind: LocalKind, id: string, changes: Record<string, unknown>) =>
+  request<LocalRow>(`/admin/${kind}/${encodeURIComponent(id)}`, { method: "PATCH", body: changes, token });
+export const deleteAdminLocal = (token: string, kind: LocalKind, id: string) =>
+  request<void>(`/admin/${kind}/${encodeURIComponent(id)}`, { method: "DELETE", token });
 export const updateAdminSpot = (token: string, id: number, changes: SpotPatch) =>
   request<AdminSpot>(`/admin/spots/${id}`, { method: "PATCH", body: changes, token });
