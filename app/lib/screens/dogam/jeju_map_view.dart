@@ -14,12 +14,13 @@ import 'brewery_mark.dart';
 
 /// [icon] 을 주면(술 그림 이름: amphora · still …) 기본 표시 대신 그 술의 그림 · 색을 씁니다.
 class MapPoint {
-  const MapPoint({required this.id, required this.name, required this.lat, required this.lng, this.icon});
+  const MapPoint({required this.id, required this.name, required this.lat, required this.lng, this.icon, this.visit = false});
   final String id;
   final String name;
   final double lat;
   final double lng;
   final String? icon;
+  final bool visit; // 실제 탐방 · 체험이 되는 곳 — 표시 왼쪽 위에 발자국이 겹칩니다
 }
 
 /// 기본 표시: 양조 설비(양조장) · 술병 · 수저(음식점). 점마다 icon 이 있으면 그것이 먼저입니다.
@@ -124,7 +125,8 @@ class JejuMapView extends StatelessWidget {
             label: p.name,
             child: GestureDetector(
               onTap: onPick == null ? null : () => onPick!(p.id),
-              child: Container(
+              child: Stack(clipBehavior: Clip.none, children: [
+                Container(
                 width: size,
                 height: size,
                 decoration: BoxDecoration(
@@ -141,7 +143,9 @@ class JejuMapView extends StatelessWidget {
                 child: glyph == null
                     ? BreweryGlyph(size: size * 0.55, color: tone.ink)
                     : DogamGlyph(glyph, size: size * 0.5, color: tone.ink),
-              ),
+                ),
+                if (p.visit) Positioned(left: -size * 0.15, top: -size * 0.15, child: const FootprintBadge(size: 16)),
+              ]),
             ),
           ),
         ),

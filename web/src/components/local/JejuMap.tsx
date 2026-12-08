@@ -5,7 +5,7 @@
 // 이름표는 고른 표시와 마우스 · 키보드가 머문 표시의 위쪽에만 보입니다(표시 아래에 붙은 지역 이름을 가리지 않게). 이름은 지도 아래 목록에 모두 있습니다.
 // highlight 를 주면 그 지역만 금빛으로 칠해 "어디에서 나는지 · 어디에 있는지"를 보여 줍니다.
 import { useId, useMemo, type CSSProperties } from "react";
-import { UtensilsCrossed } from "lucide-react";
+import { Footprints, UtensilsCrossed } from "lucide-react";
 import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { SulIcon } from "@/components/local/SulIcon";
 import { drinkIcon } from "@/lib/localIcons";
@@ -29,7 +29,7 @@ import {
 /** icon 을 주면(술 그림 이름: amphora · still …) 기본 표시 대신 그 술의 그림을 씁니다. */
 type MarkerKind = "brewery" | "sul" | "food";
 
-export type MapPoint = { id: string; name: string; lat: number; lng: number; icon?: string };
+export type MapPoint = { id: string; name: string; lat: number; lng: number; icon?: string; /** 실제 탐방 · 체험이 되는 곳 — 표시 왼쪽 위에 발자국이 겹칩니다 */ visit?: boolean };
 
 type Props = {
   points?: MapPoint[];
@@ -160,7 +160,17 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
               dimmed?.(point.id) ? "opacity-30" : ""
             } ${here ? "z-[4]" : "hover:z-20 focus-visible:z-20"}`}
           >
-            <Marker icon={point.icon} marker={marker} here={here} />
+            <span className="relative flex">
+              <Marker icon={point.icon} marker={marker} here={here} />
+              {point.visit && (
+                <span
+                  title="탐방 · 체험 가능"
+                  className="absolute -left-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-dongbaek text-white shadow-sm md:h-5 md:w-5"
+                >
+                  <Footprints className="h-2.5 w-2.5 md:h-3 md:w-3" strokeWidth={2.4} aria-hidden="true" />
+                </span>
+              )}
+            </span>
             {!here && (
               <span className="absolute bottom-full mb-1 hidden whitespace-nowrap rounded-pill bg-white px-2 py-0.5 text-[11px] font-semibold text-meok shadow-sm group-hover:block group-focus-visible:block">
                 {point.name}

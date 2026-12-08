@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../dogam_icons.dart';
 import '../../theme.dart';
 
 /// 양조장 그림만(바탕 없이). [color] 로 선 색을 정합니다.
@@ -96,4 +97,29 @@ class _BreweryPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BreweryPainter old) => old.color != color;
+}
+
+/// 탐방 · 체험이 되는 양조장 표시 — 동백빛 동그라미 안의 흰 발자국. 양조장 그림 왼쪽 위에 살짝 겹쳐 둡니다(웹의 발자국 배지와 같음).
+class FootprintBadge extends StatelessWidget {
+  const FootprintBadge({super.key, this.size = 18});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: '탐방 · 체험 가능',
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: DogamColors.dongbaek,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+          boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 2, offset: Offset(0, 1))],
+        ),
+        child: DogamGlyph('footprints', size: size * 0.6, color: Colors.white),
+      ),
+    );
+  }
 }
