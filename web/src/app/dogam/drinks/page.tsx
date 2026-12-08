@@ -30,7 +30,7 @@ export default function DrinksPage() {
   const guide = useLocalGuide();
   return (
     <div className="mx-auto max-w-6xl space-y-8 md:space-y-10 px-4 py-10 md:py-14">
-      <ChapterHead as="h1" mark="04" title="찾기 · 제주 술 도감" line="섬의 곡식과 열매가 술이 되기까지" />
+      <ChapterHead as="h1" mark="04" title="제주술도감" line="섬의 곡식과 열매가 술이 되기까지" />
       {guide.loading && <Loading />}
       {guide.error && <ErrorBox message={guide.error} onRetry={guide.reload} />}
       {guide.data && <Drinks guide={guide.data} />}

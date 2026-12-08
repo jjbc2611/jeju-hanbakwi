@@ -23,7 +23,7 @@ class Dogam {
     DogamPage(DogamPageId.mine, '01', '나의 제주술', '색 · 맛 · 음식 · 전통으로 찾기'),
     DogamPage(DogamPageId.aragil, '02', '탐라아라길', '꽃술 3종 · 푸드페어링 4종'),
     DogamPage(DogamPageId.season, '03', '제주알기', '달마다 피는 꽃과 제철 특산품'),
-    DogamPage(DogamPageId.drinks, '04', '찾기', '제주 술 도감'),
+    DogamPage(DogamPageId.drinks, '04', '제주술도감', '제주 술 갈래별로 보기'),
     DogamPage(DogamPageId.breweries, '05', '경험하기', '양조장 찾아가기'),
     DogamPage(DogamPageId.table, '06', '즐기기', '축제 · 프로모션 · 온라인 구매'),
   ];

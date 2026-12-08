@@ -208,19 +208,19 @@ def test_local_drink_groups_hold_only_their_own():
 
 
 def test_local_sool_groups_one_menu():
-    """찾기 메뉴: 누구나 아는 술 갈래 여섯과 제주 꽃술(제주 막걸리 … 제주 기타). 술마다 분류 하나가 있고, 없는 분류를 가리키지 않습니다."""
+    """제주술도감 메뉴: 제주 이색주를 맨 앞에, 누구나 아는 술 갈래 여섯과 제주 꽃술(제주 이색주 · 제주 막걸리 … 제주 꽃술). 술마다 분류 하나가 있고, 없는 분류를 가리키지 않습니다."""
     data = load_data("topic_local.json")
     groups = data["sool_groups"]
     makers = [m for d in data["drinks"] for m in d["makers"]]
     ids = [g["id"] for g in groups]
-    assert ids == ["makgeolli", "yakju", "beer", "soju", "fruit", "flower", "etc"]
+    assert ids == ["etc", "makgeolli", "yakju", "beer", "soju", "fruit", "flower"]
     assert all(g["name"].startswith("제주 ") and g["icon"] for g in groups)
     assert all(m["type"] in ids for m in makers)
     assert all(any(m["type"] == i for m in makers) for i in ids)       # 빈 분류는 두지 않습니다
     assert next(m for m in makers if m["name"] == "고소리술")["type"] == "soju"
     assert next(m for m in makers if m["name"] == "오메기술")["type"] == "yakju"
     # 회사에 확인하지 않은 탐라아라길 술의 종류는 적지 않습니다
-    # 꽃술 3종만 제주 꽃술, 나머지는 기타
+    # 꽃술 3종만 제주 꽃술, 나머지는 이색주(etc)
     ours = {m["name"]: m["type"] for m in makers if m["brewery"] == data["company"]["name"]}
     assert all(t == ("flower" if name.endswith("꽃") else "etc") for name, t in ours.items())
 

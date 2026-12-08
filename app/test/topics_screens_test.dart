@@ -301,10 +301,10 @@ void main() {
       expect(find.text('3월의 꽃'), findsOneWidget);
     });
 
-    testWidgets('04 찾기: 술 카드(탐라아라길 맨 앞) · 빈 분류는 메뉴에 없음 · 분류 단추로 거른다', (tester) async {
+    testWidgets('04 제주술도감: 술 카드(탐라아라길 맨 앞) · 빈 분류는 메뉴에 없음 · 분류 단추로 거른다', (tester) async {
       await openTopicsTab(tester, FakeApi());
       await openCard(tester, 'local 샘플 기능');
-      await openPage(tester, '04  찾기');
+      await openPage(tester, '04  제주술도감');
 
       expect(find.text('제주 맥주'), findsNothing); // 술이 없는 분류는 단추를 만들지 않음
       expect(find.text('3종 가운데 1–3번째', findRichText: true), findsOneWidget);
