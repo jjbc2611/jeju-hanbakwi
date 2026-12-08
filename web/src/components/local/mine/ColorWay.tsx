@@ -1,13 +1,13 @@
 "use client";
 
-// 나의 제주술 · 색으로 찾기 — 왼쪽 한지 카드에 색고리와 계절 탭, 오른쪽 먹색 카드에 고른 빛의 술 · 음식, 아래 띠에 "오늘의 나의 제주술".
+// 나의 제주술 · 색으로 찾기 — 왼쪽 한지 카드에 색고리 · 계절 탭 · "지금, N월의 빛" 목록, 오른쪽 사진 카드에 고른 빛의 이야기 · 어울리는 술(도감으로 바로) · 곁들임.
 // 고리 · 계절 계산은 lib/mine.ts(순수 함수), 빛과 술의 짝은 서버(guide.colors)에서 옵니다. 짝은 지금 예시입니다.
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { ColorRing } from "@/components/local/mine/ColorRing";
-import { SoolFindCard } from "@/components/local/LocalParts";
-import { onePerGroup } from "@/lib/aragil";
-import { SEASONS, colorIdsInSeason, colorPhoto, colorsInMonth, drinksOfColor, seasonOfMonth } from "@/lib/mine";
+import { soolGroupHref } from "@/lib/aragil";
+import { SEASONS, colorIdsInSeason, colorPhoto, colorsInMonth, drinksOfColor, monthRange, seasonOfMonth } from "@/lib/mine";
 import type { LocalGuide } from "@/lib/types";
 
 export function ColorWay({ guide }: { guide: LocalGuide }) {
@@ -18,91 +18,163 @@ export function ColorWay({ guide }: { guide: LocalGuide }) {
   if (colors.length === 0) return <p className="text-sm text-muted">소개할 빛을 준비하고 있어요.</p>;
 
   const picked = colors.find((c) => c.id === pickId) ?? colors[0];
-  const drinks = drinksOfColor(picked, guide.drinks);
-  const best = drinks[0];
-  // 한 술만이 아니라 서로 다른 갈래의 술을 고루 — 갈래마다 찾기 바로가기 카드 하나씩
-  const picks = onePerGroup(drinks);
+  // 어울리는 술은 두 가지까지 — 카드마다 도감의 그 술 갈래로 바로 갑니다
+  const drinks = drinksOfColor(picked, guide.drinks).slice(0, 2);
   const focusIds = colorIdsInSeason(colors, season);
   const nowSeason = seasonOfMonth(guide.month);
+  const lines = picked.line.split(/,\s*/);
 
   return (
-    <div className="space-y-6">
-      <section className="grid gap-4 md:grid-cols-[1fr_1fr]">
-        <div className="space-y-4 rounded-card bg-hanji p-5 ring-1 ring-gold/30 md:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <b className="font-serif text-lg text-meok">제주의 빛 여덟 가지</b>
-            <div role="tablist" aria-label="계절" className="flex gap-1.5">
-              {SEASONS.map((s) => (
-                <button
-                  key={s.id || "all"}
-                  type="button"
-                  role="tab"
-                  aria-selected={season === s.id}
-                  onClick={() => setSeason(s.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-pill border px-3.5 py-1.5 text-xs transition-colors ${
-                    season === s.id ? "border-meok bg-meok font-bold text-gold-light" : "border-gold/50 bg-surface text-meok hover:border-gold"
-                  }`}
-                >
-                  {s.id && s.id === nowSeason && <i aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold" />}
-                  {s.id && s.id === nowSeason ? `${s.label} · 지금` : s.label}
-                </button>
-              ))}
-            </div>
+    <section className="grid gap-4 md:grid-cols-[1fr_1fr]">
+      <div
+        className="flex flex-col gap-1.5 rounded-card bg-hanji p-6 ring-1 ring-gold/30 md:p-7"
+        style={{ backgroundImage: `radial-gradient(circle at 50% 36%, ${picked.hex}1A, transparent 58%)` }}
+      >
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="mb-1 text-[11.5px] font-bold tracking-[0.16em] text-[#8f6d37]">JEJU · 8 COLORS</p>
+            <b className="font-serif text-2xl font-bold tracking-[-0.03em] text-meok">제주의 빛 여덟 가지</b>
           </div>
-          <div className="flex justify-center py-3">
-            <ColorRing colors={colors} pickId={picked.id} onPick={setPickId} focusIds={focusIds} className="h-72 w-72 md:h-80 md:w-80" />
+          <div role="tablist" aria-label="계절" className="flex gap-5">
+            {SEASONS.map((s) => (
+              <button
+                key={s.id || "all"}
+                type="button"
+                role="tab"
+                aria-selected={season === s.id}
+                onClick={() => setSeason(s.id)}
+                className={`border-b-2 pb-1.5 text-sm transition-colors ${
+                  season === s.id ? "border-gold font-extrabold text-meok" : "border-transparent text-[#5f5848] hover:text-meok"
+                }`}
+              >
+                {s.label}
+                {s.id && s.id === nowSeason && <em className="ml-1 text-[11px] font-bold not-italic text-[#8f6d37]">지금</em>}
+              </button>
+            ))}
           </div>
-          <p className="text-center text-xs text-muted">빛 조각을 눌러 보세요 · 고른 계절의 빛이 또렷하게 보여요</p>
         </div>
 
-        <article aria-live="polite" className="relative isolate flex flex-col gap-5 overflow-hidden rounded-card bg-meok p-6 text-hanji md:p-8">
-          <div aria-hidden="true" className="aragil-lattice absolute inset-0 -z-10 opacity-[0.07]" />
-          <p className="text-[11px] font-semibold tracking-[0.3em] text-gold-light">
-            No. {picked.no} · {picked.place}
-          </p>
-          <div className="flex items-center gap-4">
-            <span className="h-14 w-14 shrink-0 overflow-hidden rounded-full ring-2 ring-gold-light" style={{ backgroundColor: picked.hex }}>
-              {/* 사진은 분위기용(작은 동그라미). 출처는 아래에 적습니다 */}
-              <img src={colorPhoto(picked.id)} alt="" className="h-full w-full object-cover" />
-            </span>
-            <h2 className="font-serif text-3xl font-bold">{picked.name}</h2>
-          </div>
-          <p className="font-serif text-lg leading-relaxed text-hanji/85 [word-break:keep-all]">{picked.line}</p>
-          <ul className="flex flex-wrap gap-1.5" aria-label="맛 꼬리표">
-            {picked.notes.map((n) => (
-              <li key={n} className="rounded-pill bg-gold/20 px-3 py-1 text-xs font-semibold text-gold-light">
-                #{n}
-              </li>
-            ))}
-          </ul>
-          {picks.length > 0 && (
-            <div className="space-y-3 border-t border-hanji/15 pt-4">
-              <p className="text-[11px] font-semibold tracking-[0.3em] text-gold-light">이 색에 어울리는 술</p>
-              {picks.map((d) => (
-                <SoolFindCard key={d.id} name={d.name} kicker={`${d.name} · 같은 갈래`} drinks={guide.drinks} groups={guide.sool_groups} dark />
-              ))}
-            </div>
+        <div className="flex flex-col items-center py-3">
+          <ColorRing colors={colors} pickId={picked.id} onPick={setPickId} focusIds={focusIds} className="h-72 w-72 md:h-80 md:w-80" />
+          {nowColors.length > 0 && (
+            <p className="mt-1 inline-flex items-center gap-2 rounded-pill border border-gold/40 bg-surface px-4 py-1.5 text-[13px] font-semibold text-meok shadow-sm">
+              <i aria-hidden="true" className="h-2 w-2 rounded-full ring-4" style={{ backgroundColor: nowColors[0].hex, ["--tw-ring-color" as string]: `${nowColors[0].hex}26` }} />
+              {guide.month}월 · 지금 제철
+            </p>
           )}
-          <p className="text-xs text-hanji/60">곁들임 · {picked.food.join(" · ")}</p>
-          <p className="text-[10px] text-hanji/45">
-            사진 · {picked.credit.author} ({picked.credit.license})
-          </p>
-        </article>
-      </section>
+        </div>
 
-      {best && (
-        <section aria-label="오늘의 나의 제주술" className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-hanji px-5 py-4 ring-1 ring-gold/30">
-          <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.3em] text-gold">
-            <Sparkles size={14} aria-hidden="true" />
+        {nowColors.length > 0 && (
+          <div className="mt-2 flex flex-col gap-2">
+            <p className="text-[11.5px] font-bold tracking-[0.16em] text-[#8f6d37]">지금, {guide.month}월의 빛</p>
+            {nowColors.map((c) => {
+              const on = c.id === picked.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setPickId(c.id)}
+                  className={`flex items-center gap-3.5 rounded-2xl border px-4 py-3 text-left transition-all ${
+                    on ? "bg-surface shadow-md" : "border-gold/25 bg-surface/55 hover:bg-surface"
+                  }`}
+                  style={on ? { borderColor: c.hex } : undefined}
+                >
+                  <i aria-hidden="true" className="h-[30px] w-[30px] shrink-0 rounded-full ring-2 ring-offset-2 ring-offset-surface" style={{ backgroundColor: c.hex, ["--tw-ring-color" as string]: c.hex }} />
+                  <span className="min-w-0 flex-1">
+                    <b className="block font-serif text-[17px] font-bold tracking-[-0.02em] text-meok">{c.name}</b>
+                    <small className="text-[12.5px] text-[#5f5848]">
+                      {monthRange(c.months)} · {c.place}
+                    </small>
+                  </span>
+                  <span className="text-[12.5px] font-bold text-[#8f6d37]">{on ? "보는 중" : "→"}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <article aria-live="polite" className="relative isolate flex min-h-[31rem] flex-col justify-between gap-6 overflow-hidden rounded-card bg-[#120f0d] p-7 text-hanji md:p-8">
+        {/* 고른 빛의 사진이 카드 배경 — 위 · 아래를 어둡게 눌러 글자가 밝은 사진에서도 읽히게 합니다 */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-cover bg-center"
+          style={{ backgroundImage: `linear-gradient(180deg, rgba(18,15,13,.72) 0%, rgba(18,15,13,.68) 40%, rgba(18,15,13,.96) 78%), url(${colorPhoto(picked.id)})` }}
+        />
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-bold tracking-[0.14em] text-[#e6cd9a] [text-shadow:0_1px_8px_rgba(0,0,0,.7)]">
+            No. {picked.no} &nbsp;/&nbsp; {picked.place}
+          </p>
+          <span
+            aria-label="오늘의 나의 제주술"
+            className="inline-flex items-center gap-2 rounded-pill border border-hanji/25 bg-hanji/10 px-3.5 py-1.5 text-[12.5px] font-semibold backdrop-blur"
+          >
+            <i aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#e24b57] shadow-[0_0_8px_#e24b57]" />
             오늘의 나의 제주술
           </span>
-          <span className="flex items-center gap-2 font-serif text-lg font-bold text-meok">
-            <i aria-hidden="true" className="h-3 w-3 rounded-full" style={{ backgroundColor: picked.hex }} />
-            {picked.name} → {best.name}
-          </span>
-          <span className="text-sm text-muted">곁들임 {picked.food[0]}</span>
-        </section>
-      )}
-    </div>
+        </div>
+
+        <div className="[text-shadow:0_2px_16px_rgba(0,0,0,.65)]">
+          <h2 className="font-serif text-5xl font-bold leading-[1.15] tracking-[-0.04em]">{picked.name}</h2>
+          <p className="mb-4 mt-1 font-serif text-base italic tracking-[0.1em] text-[#e6cd9a]">{picked.en}</p>
+          <p className="font-serif text-[17px] font-medium leading-[1.75] tracking-[-0.02em] [word-break:keep-all]">
+            {lines.map((l, i) => (
+              <span key={l} className="block">
+                {l}
+                {i < lines.length - 1 ? "," : ""}
+              </span>
+            ))}
+          </p>
+        </div>
+
+        <div className="space-y-4">
+          {drinks.length > 0 && (
+            <ul className="flex flex-col gap-2" aria-label="이 빛에 어울리는 술">
+              {drinks.map((d, i) => (
+                <li key={d.id}>
+                  <Link
+                    href={soolGroupHref(d.sool_group ?? "")}
+                    aria-label={`도감에서 ${d.name} 보기`}
+                    className={`group flex items-center gap-4 rounded-[18px] border px-5 py-4 backdrop-blur-md transition-colors hover:bg-hanji/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
+                      i === 0 ? "border-gold-light/70 bg-hanji/15" : "border-hanji/20 bg-hanji/[0.08]"
+                    }`}
+                  >
+                    <u className="font-serif text-sm italic text-gold-light no-underline">{String(i + 1).padStart(2, "0")}</u>
+                    <span className="min-w-0 flex-1">
+                      <b className="block font-serif text-[23px] font-bold tracking-[-0.03em]">{d.name}</b>
+                      <small className="block truncate text-[13.5px] text-hanji/80">{d.taste || d.strength}</small>
+                    </span>
+                    <span className="text-[12.5px] font-bold tracking-[0.06em] text-hanji/85">도감</span>
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-transform group-hover:translate-x-0.5 ${
+                        i === 0 ? "border-hanji bg-hanji text-meok" : "border-hanji/40"
+                      }`}
+                    >
+                      <ArrowRight size={16} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-hanji/15 pt-3.5">
+            <span className="text-xs font-bold tracking-[0.14em] text-[#e6cd9a]">곁들임 안주</span>
+            <ul className="flex flex-wrap gap-2">
+              {picked.food.map((f) => (
+                <li key={f} className="rounded-pill border border-hanji/25 px-3.5 py-1.5 font-serif text-[15px] font-semibold">
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <small className="ml-auto text-[11.5px] text-hanji/60">
+              사진 · {picked.credit.author} ({picked.credit.license})
+            </small>
+          </div>
+        </div>
+      </article>
+    </section>
   );
 }

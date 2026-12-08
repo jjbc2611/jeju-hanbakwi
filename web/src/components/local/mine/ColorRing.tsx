@@ -37,7 +37,9 @@ export function ColorRing({
       {colors.map((c, i) => {
         const mid = -90 + i * step;
         const on = c.id === picked.id;
-        const dim = focusIds && focusIds.length > 0 && !focusIds.includes(c.id);
+        // 계절을 고르면(일부만 또렷) 제철 빛은 진하게, 나머지는 아주 옅게. 전체면 모두 같은 농도.
+        const partial = !!focusIds && focusIds.length > 0 && focusIds.length < colors.length;
+        const dim = partial && !focusIds.includes(c.id);
         const rad = (mid * Math.PI) / 180;
         const push = on ? 5 : 0;
         const d = arcPath(mid - step / 2 + 2.2, mid + step / 2 - 2.2, on ? 99 : 96, on ? 80 : 82, C + push * Math.cos(rad), C + push * Math.sin(rad));
@@ -46,7 +48,7 @@ export function ColorRing({
             key={c.id}
             d={d}
             fill={c.hex}
-            opacity={on ? 1 : dim ? 0.25 : 0.72}
+            opacity={on ? 1 : dim ? 0.16 : partial ? 0.95 : 0.72}
             className={onPick ? "cursor-pointer transition-opacity hover:opacity-100 focus:opacity-100 focus:outline-none" : undefined}
             {...(onPick
               ? {
