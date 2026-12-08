@@ -1,7 +1,7 @@
 "use client";
 
 // 탐라아라길 양조장 소개 · 홍보 화면 (학습용 샘플)
-// 첫 화면 다음에 회사가 다루는 술(꽃술 3종 · 푸드페어링 4종)을 놓고, 맨 아래에 양조장의 시간(내력)을 둡니다.
+// 첫 화면 바로 아래에 양조장의 시간(내력)을 두고, 그 뒤에 회사가 다루는 술(꽃술 3종 · 푸드페어링 4종)을 놓았습니다.
 // 술 이름 · 양조장 이야기는 서버(/topics/local 의 company)에서 받고, 맛 · 원료 같은 제품 정보는
 // 회사에 확인하라는 조건이 있어 아직 적지 않습니다. 그 자리는 "준비 중" 으로 비워 둡니다.
 // 술마다 구매 단추(가방 그림)를 붙였습니다. 공식 구매처를 받기 전에는 쇼핑 검색으로 잇습니다.
@@ -41,6 +41,7 @@ function Brand({ company }: { company: LocalCompany }) {
   return (
     <>
       <Hero company={company} />
+      <History company={company} />
       <Chapter chapter={CHAPTERS[0]} count={flowers.length}>
         <ul className="grid gap-4 sm:grid-cols-3">
           {flowers.map((name, i) => (
@@ -55,7 +56,6 @@ function Brand({ company }: { company: LocalCompany }) {
           ))}
         </ul>
       </Chapter>
-      <History company={company} />
     </>
   );
 }
@@ -167,13 +167,13 @@ function PairingCard({ company, name, tone }: { company: LocalCompany; name: str
   );
 }
 
-// 양조장의 시간 — 페이지 맨 아래의 맺음. 상자 없이 금빛 선 하나 아래에 가로 연표만 놓아 가볍게 둡니다.
+// 양조장의 시간 — 첫 화면과 꽃술 사이. 상자 없이 금빛 선 하나 아래에 가로 연표만 놓아 가볍게 둡니다.
 // 넓은 화면은 가로 연표(금빛 줄 위의 마름모 점 → 명조체 연도 → 한 줄 이야기), 좁은 화면은 세로 연표입니다.
 function History({ company }: { company: LocalCompany }) {
   const steps = company.history.map((line) => ({ line, mark: historyMark(line) }));
   const span = steps.length > 0 ? `${steps[0].mark} — ${steps[steps.length - 1].mark}` : "";
   return (
-    <section aria-labelledby="aragil-history" className="border-t border-gold/40 pt-8">
+    <section aria-labelledby="aragil-history" className="pb-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="aragil-history" className="flex items-baseline gap-3 font-serif text-xl font-bold tracking-[-0.02em] text-meok md:text-2xl">
           <span className="text-xs font-semibold tracking-[0.3em] text-[#8f6d37]">이야기</span>
