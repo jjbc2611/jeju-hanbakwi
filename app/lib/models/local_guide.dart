@@ -660,7 +660,7 @@ class LocalGuide {
   final LocalCompany company;
   final List<LocalFlower> flowers;
   final List<LocalDrink> drinks;
-  final List<SoolGroup> soolGroups; // 찾기 메뉴(제주 막걸리 … 제주 기타)
+  final List<SoolGroup> soolGroups; // 찾기 메뉴(제주 이색주 · 제주 막걸리 … 제주 과실주 / 와인)
   final List<LocalProduct> products;
   final List<LocalShop> shops;
   final List<Brewery> breweries;

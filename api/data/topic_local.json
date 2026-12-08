@@ -108,16 +108,16 @@
       "name": "꽃술",
       "kind": "꽃술",
       "icon": "flower",
-      "sool_group": "flower",
+      "sool_group": "etc",
       "strength": "술마다 다름",
       "story": "제주에 피는 꽃을 담은 술입니다. 탐라아라길 양조장이 동백꽃 · 유채꽃 · 메밀꽃으로 꽃술 세 가지를 빚습니다.",
       "taste": "꽃마다 다른 향",
       "pairing": [],
       "profile": {"strength": 2, "flavors": [], "foods": []},
       "makers": [
-        {"name": "동백꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "겨울 제주를 붉게 물들이는 동백꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "flower"},
-        {"name": "유채꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "봄 제주의 노란 유채꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "flower"},
-        {"name": "메밀꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "제주 메밀밭의 하얀 메밀꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "flower"}
+        {"name": "동백꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "겨울 제주를 붉게 물들이는 동백꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "etc"},
+        {"name": "유채꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "봄 제주의 노란 유채꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "etc"},
+        {"name": "메밀꽃", "brewery": "탐라아라길 양조장", "strength": "", "note": "제주 메밀밭의 하얀 메밀꽃을 담은 탐라아라길의 꽃술.", "image": "", "url": "/dogam/aragil", "type": "etc"}
       ]
     },
     {
@@ -220,8 +220,7 @@
     {"id": "yakju", "name": "제주 약주 · 청주", "icon": "glass", "note": "곡물로 빚어 맑게 걸러 낸 술입니다. 오메기떡으로 빚는 제주 전통 오메기술도 여기에 들어요."},
     {"id": "beer", "name": "제주 맥주", "icon": "beer", "note": "보리 · 밀로 빚은 맥주입니다. 감귤 껍질을 넣은 제주 밀맥주도 있어요."},
     {"id": "soju", "name": "제주 소주", "icon": "still", "note": "곡물로 빚은 술을 내려 받은 맑은 술입니다. 제주 전통 소주인 고소리술과 한라산 소주가 여기에 들어요."},
-    {"id": "fruit", "name": "제주 과실주 / 와인", "icon": "citrus", "note": "감귤 와인부터 천혜향 · 키위 · 레몬 · 백년초 술까지, 제주 과일로 빚은 술을 모았습니다."},
-    {"id": "flower", "name": "제주 꽃술", "icon": "flower", "note": "동백 · 유채 · 메밀꽃처럼 계절마다 피는 제주의 꽃을 담은 탐라아라길의 꽃술입니다."}
+    {"id": "fruit", "name": "제주 과실주 / 와인", "icon": "citrus", "note": "감귤 와인부터 천혜향 · 키위 · 레몬 · 백년초 술까지, 제주 과일로 빚은 술을 모았습니다."}
   ],
   "products": [
     {"id": "tangerine", "name": "노지 감귤", "kind": "과일", "area": "서귀포 · 남원", "months": [10, 11, 12, 1], "note": "밭에서 햇볕을 받고 자란 감귤. 늦가을부터 겨울이 제철입니다.",
