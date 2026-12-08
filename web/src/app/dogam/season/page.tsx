@@ -100,11 +100,11 @@ function MonthPicker({ month, onMonth }: { month: number; onMonth: (month: numbe
   );
 }
 
-// 꽃 카드. 이 꽃으로 빚은 술이 찾기에 있으면 그 술을 꼬리표로 이어 보입니다(누르면 찾기의 그 술로).
+// 꽃 카드. 이 꽃으로 빚은 술이 찾기에 있으면 그 술을 카드 맨 아래에 꼬리표로 이어 보입니다(누르면 찾기의 그 술로).
 // 찾기에는 없지만 탐라아라길 꽃술이 된 꽃(aragil)은 그 술의 이름만 작게 적습니다(구매 단추는 두지 않습니다).
 function FlowerCard({ flower, cards }: { flower: LocalFlower; cards: SoolCard[] }) {
   return (
-    <li className={`space-y-2 rounded-card border border-gold/30 bg-hanji p-5 transition-opacity ${flower.in_bloom ? "" : "opacity-50"}`}>
+    <li className={`flex flex-col gap-2 rounded-card border border-gold/30 bg-hanji p-5 transition-opacity ${flower.in_bloom ? "" : "opacity-50"}`}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-serif text-lg font-bold text-meok">{flower.name}</h3>
         {flower.in_bloom && <span className="rounded-pill bg-dongbaek px-2.5 py-0.5 text-xs font-semibold text-white">지금 피는 꽃</span>}
@@ -115,7 +115,7 @@ function FlowerCard({ flower, cards }: { flower: LocalFlower; cards: SoolCard[] 
         <MadeWith label="빚은 술" cards={cards} />
       ) : (
         flower.aragil && (
-          <p className="border-t border-gold/30 pt-3 text-xs">
+          <p className="mt-auto border-t border-gold/30 pt-3 text-xs">
             <span className="text-gold">탐라아라길 꽃술 · </span>
             <span className="font-serif font-bold text-meok">{flower.aragil}</span>
           </p>
@@ -130,7 +130,7 @@ function MadeWith({ label, cards, max = 2 }: { label: string; cards: SoolCard[];
   const uniq = cards.filter((c, i) => cards.findIndex((x) => x.maker.name === c.maker.name) === i);
   const shown = uniq.slice(0, max);
   return (
-    <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap border-t border-gold/30 pt-3 text-xs">
+    <div className="mt-auto flex items-center gap-2 overflow-hidden whitespace-nowrap border-t border-gold/30 pt-3 text-xs">
       <span className="shrink-0 font-bold tracking-[0.1em] text-[#8f6d37]">{label}</span>
       {shown.map(({ maker }) => (
         <Link
