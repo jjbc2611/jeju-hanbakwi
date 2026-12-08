@@ -41,6 +41,22 @@ class FakeRepo:
                 self.local[name].append(dict(row))
         return len(rows)
 
+    def add_local(self, name, row):
+        self.local[name].append(dict(row))
+        return dict(row)
+
+    def update_local(self, name, row_id, changes):
+        old = next((r for r in self.local[name] if r["id"] == row_id), None)
+        if old is None:
+            return None
+        old.update(changes)
+        return dict(old)
+
+    def delete_local(self, name, row_id):
+        before = len(self.local[name])
+        self.local[name] = [r for r in self.local[name] if r["id"] != row_id]
+        return len(self.local[name]) < before
+
     # ---------- 관광지 ----------
     def list_spots(self, q=None, theme=None, area=None, category=None, indoor=None,
                    after_id=None, size=20, include_hidden=False, hidden=None):
@@ -147,8 +163,19 @@ class FakeRepo:
             rows = [r for r in rows if r["user_id"] == user_id]
         return list(reversed(rows))[:limit]
 
-    def count_free_chats(self, user_id):
-        return len([r for r in self.ai_usage if r["user_id"] == user_id and r["mode"] == "chat" and r["key_source"] == "server"])
+    def count_free_chats(self, user_id, client_hash=None):
+        return len([
+            r for r in self.ai_usage
+            if r["mode"] == "chat" and r["key_source"] == "server"
+            and (r["user_id"] == user_id if user_id else (r["user_id"] is None and r.get("client_hash") == client_hash))
+        ])
+
+    def count_anonymous_chats_since(self, since):
+        return len([
+            r for r in self.ai_usage
+            if r["mode"] == "chat" and r["key_source"] == "server" and r["user_id"] is None
+            and datetime.fromisoformat(r["created_at"]) >= datetime.fromisoformat(since)
+        ])
 
     def profile_emails(self, user_ids):
         return {p["id"]: p["email"] for p in self.profiles if p["id"] in user_ids}
