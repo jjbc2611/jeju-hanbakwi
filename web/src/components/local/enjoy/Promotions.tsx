@@ -52,7 +52,7 @@ export function Promotions({ guide, promotions }: { guide: LocalGuide; promotion
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <div className="space-y-3">
         <div role="group" aria-label="갈래로 고르기" className="flex flex-wrap items-center gap-2">
           {kinds.map(({ key, label, count, icon: Icon }) => {
@@ -97,7 +97,6 @@ export function Promotions({ guide, promotions }: { guide: LocalGuide; promotion
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-xl">
       <JejuMap
         points={points}
         selected={picked}
@@ -107,16 +106,15 @@ export function Promotions({ guide, promotions }: { guide: LocalGuide; promotion
         label="제주 전통주 구매처와 프로모션을 하는 곳 지도"
         legend={<Legend />}
       />
-      </div>
 
-      <div className="space-y-6">
+      <div className="space-y-10">
         {promosByCity(promotions).map(({ city, list }) => {
           const shown = list.filter(fits);
           if ((drink || kind) && shown.length === 0) return null;
           return (
-            <section key={city} aria-labelledby={`promo-${city}`} className="space-y-3">
+            <section key={city} aria-labelledby={`promo-${city}`} className="space-y-4">
               <h4 id={`promo-${city}`} className="flex items-baseline gap-3 border-b border-gold/40 pb-2">
-                <span className="font-serif text-lg font-bold text-meok">{city}</span>
+                <span className="font-serif text-xl font-bold text-meok">{city}</span>
                 <span className="text-xs text-muted">{shown.length}곳</span>
               </h4>
               <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
