@@ -952,3 +952,14 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | DB `011_chat_usage.sql` — `ai_usage.mode` 에 `chat` 추가 | — | ⏳ 운영 · 로컬 DB 에 아직 실행하지 않음(사람이 SQL Editor 에서 실행). 실행 전에는 챗봇 사용량 기록이 실패해 무료 횟수가 줄지 않으므로 **실행 전에 배포하지 말 것** | ⏳ |
 | 로그인 없이 챗봇 (2026-12-08, 사용자 요청: 도감 홈페이지에는 로그인이 없음) | ✅ `pytest` 250건(기기별 무료 3번 · 하루 전체 한도 300번 · IP 미저장 포함), 웹 `npm test` 270건, 앱 `flutter test` 249건. 서버 `chat_limit.py`(접속 주소 해시), 웹 · 앱은 로그인 문 제거 | ⏳ 운영 DB 에 `012_chat_client.sql` 실행 필요(실행 전에는 로그인 없는 질문의 기록이 실패해 무료 횟수가 줄지 않음) · 개인정보 처리방침에 접속 주소 해시 저장 문구 추가 여부는 사용자 결정 | ⏳ |
 | 제주 술 도감 안내 챗봇 (2026-12-08, 사용자 요청: 챗봇이 이 홈페이지 내용을 안내해야 함) | ✅ `pytest` 255건(도감 도구가 실제 자료를 읽는지 · 링크는 답에 나온 것만 · 프롬프트 범위), 웹 `npm test` 270건 · tsc · lint, 앱 `flutter test` 251건 · analyze. 서버 `chat_dogam.py`(술 · 양조장 · 음식 짝 · 구매처/프로모션/축제 · 제철 · 탐라아라길을 도구로 읽음, 자료에 없으면 지어내지 않음, 예시 자료는 예시라고 밝힘), 요청의 `site` 로 구분, 답의 `links` 로 도감 장 링크. 웹 `/dogam` 챗봇은 자주 묻는 질문 5개 단추 | ✅ 로컬 `/dogam/table` 에서 도감용 인사말 · 질문 단추 · 입력칸 | ⏳ 운영 배포 후 실제 Gemini 로 도감 질문 확인 · 앱 실제 화면 |
+
+
+## 보안 점검 2단계 (2026-12-08, OWASP Top 10:2025 · Mobile Top 10:2024)
+
+| 항목 | 단위 테스트 | 확인 | 비고 |
+|---|---|---|---|
+| `/agent/plan` 비용 악용 막기 — 사람마다 1분 10번 · 서버 키 일정 하루 300번(넘으면 규칙으로) | ✅ `pytest` 268건(새 3건 + `/docs` 1건) | ✅ 로컬 pytest | ⏳ 운영 서버에서 실제 연타로 429 가 나는지는 배포 뒤 확인 |
+| 운영 `/docs` · `/openapi.json` 닫기(`ENABLE_DOCS`) | ✅ | ✅ 설정 계산 테스트 | ⏳ 배포 뒤 운영 `/docs` 404 확인 필요 |
+| 웹 보안 헤더(nosniff · Referrer-Policy · X-Frame-Options DENY, `/embed/*` 는 틀 허용) | ✅ lint · tsc · `npm test` 272건 · build | ✅ `next start` 에서 헤더 확인(`/dogam` 3개, `/embed/map3d` 는 DENY 없음) | ⏳ CSP 는 지도 · 외부 이미지가 깨질 수 있어 넣지 않음 |
+| 개발 의존성 취약점 — `npm audit fix` 로 cross-spawn · minimatch 올림 | ✅ | ✅ `npm audit` 0건 | |
+| `api/requirements.txt` 버전 고정(점검 때 설치된 버전) | ✅ `pip check` 이상 없음 | ✅ | ⏳ `pip-audit` 은 설치가 거부되어 못 돌림 · `flutter pub outdated` 미점검 |

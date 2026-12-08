@@ -172,6 +172,13 @@ class FakeRepo:
             and datetime.fromisoformat(r["created_at"]) >= datetime.fromisoformat(since)
         ])
 
+    def count_server_plans_since(self, since):
+        return len([
+            r for r in self.ai_usage
+            if r["mode"] in ("ai", "rule") and r["key_source"] == "server"
+            and datetime.fromisoformat(r["created_at"]) >= datetime.fromisoformat(since)
+        ])
+
     def profile_emails(self, user_ids):
         return {p["id"]: p["email"] for p in self.profiles if p["id"] in user_ids}
 

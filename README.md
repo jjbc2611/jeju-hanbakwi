@@ -5,7 +5,7 @@
 ## 목차
 
 1. [소개](#1-소개)  2. [화면](#2-화면)  3. [주소(웹 · 서버 · 영상 · 포트폴리오)](#3-주소)
-4. [구조 그림](#4-구조-그림)  5. [내가 바꾼 것](#5-내가-바꾼-것)  6. [배운 점](#6-배운-점)  7. [출처](#7-출처)
+4. [구조 그림](#4-구조-그림)  5. [내가 바꾼 것](#5-내가-바꾼-것)  6. [막혔던 것과 해결](#6-막혔던-것과-해결)  7. [배운 점](#7-배운-점)  8. [출처](#8-출처)
 
 부록: [처음 실행하기](#처음-실행하기-튜토리얼) · [매일 켜는 순서](#다시-열었을-때--매일-켜는-순서) · [검사 · 테스트](#검사--테스트) · [배포](#배포) · [문서](#문서) · [지키는 규칙](#지키는-규칙) · [쓰는 외부 서비스](#쓰는-외부-서비스)
 
@@ -39,9 +39,9 @@
 | 무엇 | 어디 |
 |---|---|
 | 웹 (Vercel) | <https://jeju-sool-dogam.vercel.app/dogam> |
-| 서버 (Vercel) | <https://jeju-hanbakwi-api-ten.vercel.app/docs> |
-| 기능 소개 영상 (1분 59초, 합성 음성 해설 · 자막) | [portfolio/tamra-aragil-intro.mp4](portfolio/tamra-aragil-intro.mp4) — 파일을 누른 뒤 "View raw" 로 내려받아 봅니다 |
-| 포트폴리오 (pptx 21장 · 같은 내용 pdf) | [portfolio/tamra-aragil.pptx](portfolio/tamra-aragil.pptx) · [portfolio/tamra-aragil.pdf](portfolio/tamra-aragil.pdf) |
+| 서버 (Vercel) | <https://jeju-hanbakwi-api-ten.vercel.app/health> (운영의 `/docs` 는 보안상 닫힘 — 필요하면 `ENABLE_DOCS=1`) |
+| 기능 소개 영상 (1분 59초, 합성 음성 해설 · 자막) | [portfolio/제주술도감_탐라아라길.mp4](portfolio/%EC%A0%9C%EC%A3%BC%EC%88%A0%EB%8F%84%EA%B0%90_%ED%83%90%EB%9D%BC%EC%95%84%EB%9D%BC%EA%B8%B8.mp4) — 파일을 누른 뒤 "View raw" 로 내려받아 봅니다 |
+| 포트폴리오 (pptx 21장 · 같은 내용 pdf) | [portfolio/제주술도감_탐라아라길.pptx](portfolio/%EC%A0%9C%EC%A3%BC%EC%88%A0%EB%8F%84%EA%B0%90_%ED%83%90%EB%9D%BC%EC%95%84%EB%9D%BC%EA%B8%B8.pptx) · 발표용 7장 [portfolio/제주술도감_발표7장.pptx](portfolio/%EC%A0%9C%EC%A3%BC%EC%88%A0%EB%8F%84%EA%B0%90_%EB%B0%9C%ED%91%9C7%EC%9E%A5.pptx) · [portfolio/tamra-aragil.pdf](portfolio/tamra-aragil.pdf) |
 | 배포 주소 QR 코드 | [docs/qr-vercel.png](docs/qr-vercel.png) — 휴대폰 카메라로 찍으면 도감 홈이 열립니다 |
 | GitHub 코드 | <https://github.com/jjbc2611/jeju-hanbakwi> (`my-jeju` 브랜치에서 작업 → `main` 에 합쳐 배포) |
 
@@ -78,14 +78,23 @@
 - **개인정보 동의**: 처음 로그인(회원 가입) 전에 [필수] 수집 · 이용 동의 · 만 19세 이상 · 처리방침 확인을 받고, 서버가 사용자별로 동의서 판을 기록(동의 전에는 찜 · 일정 저장을 막음). 처리방침은 웹 [`/privacy`](https://jeju-sool-dogam.vercel.app/privacy)
 - 디자인은 바꾸기 전에 예시본을 먼저 만들어 확인받고, 화면 변경은 웹과 앱에 함께 반영
 
-## 6. 배운 점
+## 6. 막혔던 것과 해결
+
+| 막힌 것 | 해결 |
+|---|---|
+| `main` 과 작업 브랜치를 한꺼번에 푸시했더니 운영 주소에 새 서버가 올라가지 않음 | `main` 만 따로 푸시 |
+| 여행지 사진이 같은 것을 반복(83묶음 · 318곳) | 관리자 화면에서 사진 · 출처를 바꾸게 하고 248곳 교체 |
+| 휴대폰 폭에서 "판타지" 단추 글자가 두 줄로 꺾임 | 단추 안쪽 여백 · 아이콘을 줄임 |
+| 로그인 뒤 흐름 · 실제 폰은 확인 못 함 | 확인 못 한 것은 ⏳ 로 남기고 ✅ 로 적지 않음 ([체크리스트](docs/CHECKLIST.md)) |
+
+## 7. 배운 점
 
 - **층을 나누면 바꾸기 쉽다** — 자료를 파일에서 DB 표로 옮길 때도 화면 코드는 그대로였습니다.
 - **예시본이 시간을 아낀다** — 시안 이미지를 먼저 보고 고르니 다시 만드는 일이 줄었습니다.
 - **확인한 것만 확인했다고 적는다** — 테스트 통과와 "배포 주소에서 실제로 보임"은 다릅니다. 배포 뒤 다시 열어 봅니다.
 - **사실과 예시를 나눈다** — 실제 행사와 지은 예시를 자료(`dummy`)와 화면(안내문)에서 구분해야 믿을 수 있는 도감이 됩니다.
 
-## 7. 출처
+## 8. 출처
 
 - 수업 샘플: 「제주 한 바퀴」 <https://github.com/lsy3709/jeju-hanbakwi>
 - 기업 과제: 탐라아라길 양조장의 과제 소개 영상(2026년 11월) — 회사 소개에 나온 것만 사용

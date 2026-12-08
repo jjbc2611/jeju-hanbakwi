@@ -37,3 +37,24 @@ def test_status_survives_a_broken_database(client):
     assert response.status_code == 200  # 고장 났을 때 보려고 만든 주소라, 스스로는 죽지 않아야 합니다
     assert response.json()["database"] == "error"
     assert response.json()["spots"] is None
+
+
+def test_docs_are_off_on_vercel_unless_enabled(monkeypatch):
+    """운영(Vercel)에서는 /docs · /openapi.json 을 닫고, ENABLE_DOCS=1 이면 엽니다."""
+    import importlib
+    import config
+
+    def docs_enabled(**env):
+        for name in ("VERCEL", "ENABLE_DOCS"):
+            monkeypatch.delenv(name, raising=False)
+        for name, value in env.items():
+            monkeypatch.setenv(name, value)
+        return importlib.reload(config).Settings.docs_enabled
+
+    try:
+        assert docs_enabled() is True
+        assert docs_enabled(VERCEL="1") is False
+        assert docs_enabled(VERCEL="1", ENABLE_DOCS="1") is True
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)

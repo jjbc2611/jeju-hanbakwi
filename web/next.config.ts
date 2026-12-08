@@ -13,6 +13,18 @@ const nextConfig: NextConfig = {
   // 제주 술 · 특산품 도감은 따로 서는 홈페이지(/dogam)로 옮겼습니다. 예전 주소로 와도 새 주소로 보냅니다.
   // (기업 주제 목록의 "탐라아라길" 카드도 /topics/local 로 이어져 여기서 /dogam 으로 넘어갑니다)
   // /topics/local/brand 는 처음 나눠 준 소개 주소라, 이 주소로 온 사람이 도감 홈부터 보도록 /dogam 으로 보냅니다.
+  // 보안 헤더: 다른 사이트가 우리 화면을 iframe 으로 덮어씌우는 것(클릭재킹) · 파일 종류 속이기 · 주소 새어 나가기를 막습니다.
+  // /embed/* 는 앱(Flutter 웹)이 iframe 으로 끼워 넣는 화면이라 틀 막기에서 뺍니다.
+  async headers() {
+    const common = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    ];
+    return [
+      { source: "/:path*", headers: common },
+      { source: "/((?!embed).*)", headers: [{ key: "X-Frame-Options", value: "DENY" }] },
+    ];
+  },
   async redirects() {
     return [
       { source: "/topics/local", destination: "/dogam", permanent: false },
