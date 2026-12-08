@@ -566,6 +566,11 @@ class _Closing extends StatelessWidget {
           AgeNote(company: company),
           const SizedBox(height: 16),
           const Text(Dogam.notice, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          const SizedBox(height: 14),
+          const Text('이용 문의', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: DogamColors.gold)),
+          const SizedBox(height: 4),
+          const Text('전화 ${Dogam.phone} · ${Dogam.contactHours}', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
+          const Text('이메일 ${Dogam.email}', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: AppColors.muted)),
         ],
       ),
     );
