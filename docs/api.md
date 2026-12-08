@@ -118,10 +118,9 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 | POST | `/admin/spots` | 관리자 | 여행지 추가 |
 | PATCH | `/admin/spots/{id}` | 관리자 | 여행지 수정 · 숨김 |
 | GET | `/admin/ai-usage` | 관리자 | 전체 AI 사용량(날짜별 · 사용자별) |
-| GET | `/admin/breweries` · `/admin/drinks` | 관리자 | 양조장 · 제주 술 목록 + 검색(`q`) |
+| GET | `/admin/breweries` · `/admin/drinks` | 관리자 | 양조장 · 제주 술 목록 + 검색(`q`) · 숨김 필터 · 나눠 받기 |
 | POST | `/admin/breweries` · `/admin/drinks` | 관리자 | 양조장 · 술 추가 |
-| PATCH | `/admin/breweries/{id}` · `/admin/drinks/{id}` | 관리자 | 양조장 · 술 수정 |
-| DELETE | `/admin/breweries/{id}` · `/admin/drinks/{id}` | 관리자 | 양조장 · 술 삭제(`204`) |
+| PATCH | `/admin/breweries/{id}` · `/admin/drinks/{id}` | 관리자 | 양조장 · 술 수정 · 숨김 |
 | GET | `/topics` | - | 기업 주제 세 가지와 샘플 기능 이름 |
 | GET | `/topics/coast` | - | 해안 명소 · 포구를 섬을 한 바퀴 도는 순서로 (트윈쉽스 · 관광) |
 | GET | `/topics/global` | - | 외국인용 제주 · 서귀포 소개 — `lang` = `en` · `zh-TW` · `zh` · `ja` (함께공 · 외국인) |
@@ -329,7 +328,7 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 
 ## 관리자 주소
 
-서버 환경변수 `ADMIN_EMAILS` 에 적힌 이메일로 로그인한 사람만 쓸 수 있습니다. 토큰이 없으면 `401`, 로그인은 했지만 관리자가 아니면 `403` 입니다. 사용자는 지우지 않고 정지하고, 여행지도 지우지 않고 숨깁니다(둘 다 되돌릴 수 있음). 양조장 · 술은 숨김 칸이 없어 삭제 주소가 있습니다.
+서버 환경변수 `ADMIN_EMAILS` 에 적힌 이메일로 로그인한 사람만 쓸 수 있습니다. 토큰이 없으면 `401`, 로그인은 했지만 관리자가 아니면 `403` 입니다. 사용자는 지우지 않고 정지하고, 여행지도 지우지 않고 숨깁니다(둘 다 되돌릴 수 있음). 양조장 · 술도 지우지 않고 숨깁니다(`hidden`).
 
 ### 사용자
 
@@ -358,11 +357,12 @@ GET /spots?size=20&cursor=60    → { "items": [61번 ~ 68번], "next_cursor": n
 
 `local_breweries` · `local_drinks` 표를 고칩니다. 사용자 화면(`GET /topics/local`)이 같은 표를 읽으므로 바로 반영됩니다.
 
-- `GET /admin/breweries?q=` · `GET /admin/drinks?q=` → `{ "items": [...], "total": 20 }`. 차례(`sort`) 순. `q` 는 이름 · 마을 · 술 이름 · 안주 일부(양조장), 이름 · 분류 · 맛 · 이야기 · 안주 일부(술).
+- `GET /admin/breweries?q=&hidden=&size=20&cursor=` · `GET /admin/drinks?…` → `{ "items": [...], "next_cursor": 20, "total": 20 }`. 차례(`sort`) 순이고 커서는 마지막 줄의 `sort` 입니다(끝이면 `null`). `size` 는 1~50. `hidden=true` 면 숨긴 것만, `false` 면 보이는 것만. `total` 은 검색 · 필터에 맞는 전체 수. `q` 는 이름 · 마을 · 술 이름 · 안주 일부(양조장), 이름 · 분류 · 맛 · 이야기 · 안주 일부(술).
 - `POST /admin/breweries` → `201`. 필수 `name`(40자), `area`(`제주시` · `서귀포시`), `lat` · `lng`(제주 근처). 선택 `town` · `drinks` · `products` · `note` · `address` · `phone` · `url`(`http(s)://`) · `visit` · `icon`. id 는 서버가 `brewery-…` 로 만들고 차례는 맨 뒤.
 - `POST /admin/drinks` → `201`. 필수 `name` · `kind`. 선택 `icon` · `sool_group` · `strength` · `story` · `taste` · `pairing`. id 는 `drink-…`. 취향 프로필(`profile`)과 만드는 곳 카드(`makers`)는 화면에서 고치지 않고 파일 자료로 관리합니다(수정해도 그대로 남음).
-- `PATCH …/{id}` → 고친 뒤의 줄. 보낸 칸만 고칩니다(`sort` 로 차례도 바꿀 수 있음). 없는 id `404`, 보낸 칸 없음 `400`, `null` 값 `422`.
-- `DELETE …/{id}` → `204`. 없는 id 면 `404`.
+- `PATCH …/{id}` → 고친 뒤의 줄. 보낸 칸만 고칩니다. 숨기려면 `{ "hidden": true }`, 다시 보이려면 `{ "hidden": false }`. 숨긴 줄은 `GET /topics/local` 에서 빠집니다. 없는 id `404`, 보낸 칸 없음 `400`, `null` 값 `422`.
+- 지우는 주소는 없습니다(술의 만드는 곳 카드와 양조장의 빚는 술이 이름으로 서로를 가리키기 때문). `DELETE` 는 `405`.
+- DB 에 `supabase/migrations/012_local_hidden.sql`(`hidden` 칸)이 먼저 실행돼 있어야 숨김이 됩니다.
 - 주의: `python -m tools.sync_local` 은 파일 자료로 이 표를 덮어씁니다. 화면에서 고친 것을 남기려면 다시 돌리지 마세요.
 
 ## 기업 주제 (2026-11-28 추가, 11-29 기업의 과제 조건 반영)

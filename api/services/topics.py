@@ -235,7 +235,8 @@ def local_lists(repo) -> dict[str, list[dict]]:
     if repo is None:
         data = load_data("topic_local.json")
         return {name: data[name] for name in LOCAL_TABLES}
-    return {name: repo.list_local(name) for name in LOCAL_TABLES}
+    # 관리자가 숨긴 줄(hidden)은 사용자 화면에 내보내지 않습니다. hidden 칸이 없는 표는 그대로.
+    return {name: [row for row in repo.list_local(name) if not row.get("hidden")] for name in LOCAL_TABLES}
 
 
 def local_guide(month: int, repo=None) -> dict:

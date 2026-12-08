@@ -139,9 +139,6 @@ class SupabaseRepo:
         result = self.db.table(LOCAL_TABLES[name]).update(changes).eq("id", row_id).execute()
         return result.data[0] if result.data else None
 
-    def delete_local(self, name: str, row_id: str) -> bool:
-        return bool(self.db.table(LOCAL_TABLES[name]).delete().eq("id", row_id).execute().data)
-
     # ---------- 찜 ----------
     def list_favorites(self, user_id: str, before_id=None, size=20):
         """최근에 찜한 순. → [(찜 번호, 관광지), ...]  before_id 는 커서(그 번호보다 먼저 찜한 것부터)."""

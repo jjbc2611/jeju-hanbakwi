@@ -52,11 +52,6 @@ class FakeRepo:
         old.update(changes)
         return dict(old)
 
-    def delete_local(self, name, row_id):
-        before = len(self.local[name])
-        self.local[name] = [r for r in self.local[name] if r["id"] != row_id]
-        return len(self.local[name]) < before
-
     # ---------- 관광지 ----------
     def list_spots(self, q=None, theme=None, area=None, category=None, indoor=None,
                    after_id=None, size=20, include_hidden=False, hidden=None):
