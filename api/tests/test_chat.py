@@ -3,6 +3,7 @@
 import pytest
 
 import main
+from auth import get_optional_user
 from config import settings
 from deps import get_chat_asker
 from services import chat_ai, chat_limit
@@ -30,6 +31,17 @@ def fresh_limit():
 
 
 @pytest.fixture
+def login(login):
+    """챗봇은 로그인이 선택이라 get_optional_user 도 같은 사람으로 바꿔 끼웁니다."""
+
+    def _login(user, **kw):
+        login(user, **kw)
+        main.app.dependency_overrides[get_optional_user] = lambda: user
+
+    return _login
+
+
+@pytest.fixture
 def ai(monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "server-secret")
     fake = FakeChat()
@@ -37,8 +49,35 @@ def ai(monkeypatch):
     return fake
 
 
-def test_needs_login(client):
-    assert client.post("/agent/chat", json=BODY).status_code == 401
+def test_anonymous_can_chat_and_is_counted_per_device(client, repo, ai):
+    res = client.post("/agent/chat", json=BODY, headers={"x-forwarded-for": "1.1.1.1"})
+    assert res.status_code == 200
+    assert res.json()["free_left"] == 2
+    row = repo.ai_usage[0]
+    assert row["user_id"] is None and row["client_hash"]
+    assert "1.1.1.1" not in str(row)   # IP 는 그대로 적지 않습니다
+    # 다른 기기는 따로 셉니다.
+    assert client.post("/agent/chat", json=BODY, headers={"x-forwarded-for": "2.2.2.2"}).json()["free_left"] == 2
+
+
+def test_anonymous_fourth_question_needs_own_key(client, ai):
+    ip = {"x-forwarded-for": "3.3.3.3"}
+    for _ in range(3):
+        assert client.post("/agent/chat", json=BODY, headers=ip).status_code == 200
+    assert client.post("/agent/chat", json=BODY, headers=ip).status_code == 402
+    assert client.get("/agent/chat/quota", headers=ip).json() == {"free_total": 3, "free_left": 0}
+    ok = client.post("/agent/chat", json=BODY, headers={**ip, "X-Gemini-Key": USER_KEY})
+    assert ok.status_code == 200 and ok.json()["free_left"] is None
+
+
+def test_anonymous_daily_cap(client, ai, monkeypatch):
+    monkeypatch.setattr(chat_limit, "ANON_DAILY_CAP", 2)
+    for i in range(2):
+        assert client.post("/agent/chat", json=BODY, headers={"x-forwarded-for": f"9.9.9.{i}"}).status_code == 200
+    res = client.post("/agent/chat", json=BODY, headers={"x-forwarded-for": "9.9.9.99"})
+    assert res.status_code == 503 and "내일" in res.json()["detail"]
+    # 내 키로 쓰는 것은 막지 않습니다.
+    assert client.post("/agent/chat", json=BODY, headers={"x-forwarded-for": "9.9.9.99", "X-Gemini-Key": USER_KEY}).status_code == 200
 
 
 def test_chat_answers_and_counts_free_use(client, login, repo, ai):
@@ -74,12 +113,11 @@ def test_own_key_works_after_free_uses_and_is_not_counted(client, login, repo, a
     assert res.json()["free_left"] is None
     assert ai.keys[-1] == USER_KEY
     assert repo.ai_usage[-1]["key_source"] == "user"
-    assert chat_limit.free_left(repo, ALICE.id) == 0
+    assert chat_limit.free_left(repo, chat_limit.Who(ALICE.id, None)) == 0
 
 
 def test_own_key_works_even_without_server_key(client, login, ai, monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "")
-    login(ALICE)
     assert client.post("/agent/chat", json=BODY, headers={"X-Gemini-Key": USER_KEY}).status_code == 200
     assert client.post("/agent/chat", json=BODY).status_code == 503   # 서버 키도 내 키도 없음
 
@@ -97,15 +135,14 @@ def test_ai_failure_is_not_counted_and_hides_keys(client, login, repo, ai, caplo
     login(ALICE)
     res = client.post("/agent/chat", json=BODY)
     assert res.status_code == 502
-    assert chat_limit.free_left(repo, ALICE.id) == 3
+    assert chat_limit.free_left(repo, chat_limit.Who(ALICE.id, None)) == 3
     res = client.post("/agent/chat", json=BODY, headers={"X-Gemini-Key": USER_KEY})
     assert res.status_code == 400
     assert USER_KEY not in res.text and USER_KEY not in caplog.text
     assert "server-secret" not in res.text and "server-secret" not in caplog.text
 
 
-def test_bad_input_is_rejected(client, login, ai):
-    login(ALICE)
+def test_bad_input_is_rejected(client, ai):
     assert client.post("/agent/chat", json={"messages": []}).status_code == 422
     assert client.post("/agent/chat", json={"messages": [{"role": "user", "content": "가" * 501}]}).status_code == 422
     assert client.post("/agent/chat", json={"messages": [{"role": "assistant", "content": "안녕"}]}).status_code == 422

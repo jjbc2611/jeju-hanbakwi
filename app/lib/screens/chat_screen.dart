@@ -31,7 +31,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_controller != null) return;
     final scope = AppScope.of(context);
     _controller = ChatController(api: scope.api);
-    if (scope.auth.loggedIn) _controller!.loadQuota();
+    _controller!.loadQuota();
   }
 
   @override
@@ -59,11 +59,9 @@ class _ChatScreenState extends State<ChatScreen> {
     return Scaffold(
       appBar: AppBar(
         title: ListenableBuilder(
-          listenable: Listenable.merge([c, scope.aiKey, scope.auth]),
+          listenable: Listenable.merge([c, scope.aiKey]),
           builder: (context, _) {
-            final sub = scope.auth.loggedIn
-                ? ChatText.freeLeftText(c.freeLeft, hasOwnKey: scope.aiKey.hasKey)
-                : '';
+            final sub = ChatText.freeLeftText(c.freeLeft, hasOwnKey: scope.aiKey.hasKey);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -76,31 +74,9 @@ class _ChatScreenState extends State<ChatScreen> {
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([scope.auth, scope.aiKey]),
-          builder: (context, _) => scope.auth.loggedIn ? _chat(context, scope) : _loginNeeded(context),
+          listenable: scope.aiKey,
+          builder: (context, _) => _chat(context, scope),
         ),
-      ),
-    );
-  }
-
-  Widget _loginNeeded(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.lock_outline, size: 36, color: AppColors.muted),
-          const SizedBox(height: 12),
-          Text(ChatText.loginNeeded, textAlign: TextAlign.center),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).popUntil((route) => route.isFirst);
-              AppScope.of(context).shell.goTab(4);
-            },
-            child: const Text('내 여행으로 가기'),
-          ),
-        ],
       ),
     );
   }

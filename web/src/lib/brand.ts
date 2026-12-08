@@ -21,8 +21,6 @@ export const CHAT = {
   placeholder: "제주 여행을 물어보세요",
   send: "보내기",
   thinking: "답을 찾고 있어요...",
-  loading: "로그인 상태를 확인하고 있어요...",
-  loginNeeded: "챗봇은 로그인한 뒤에 쓸 수 있어요. 처음에는 무료로 3번까지 물어볼 수 있어요.",
   noFree: "무료 3번을 모두 썼어요. 내 AI 키를 넣으면 계속 쓸 수 있어요.",
   goSettings: "설정에서 내 키 넣기",
 } as const;

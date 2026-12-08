@@ -9,8 +9,6 @@ import { useChat } from "@/hooks/useChat";
 import { useAiKey } from "@/hooks/useAiKey";
 import { CHAT } from "@/lib/brand";
 import { freeLeftText } from "@/lib/chat";
-import { useAuth } from "./AuthProvider";
-import { LoginPanel } from "./LoginPanel";
 import { btnPrimary } from "./ui";
 
 // variant: "dogam" 은 제주 술 도감(/dogam)용 — 먹색 · 금빛 바탕에, 아래 탭이 없으므로 더 아래에 붙고 인사말이 술 이야기입니다.
@@ -21,9 +19,8 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
   const bubbleBot = dogam ? "bg-hanji text-ink" : "bg-sand text-ink";
   const bottom0 = dogam ? "bottom-4 md:bottom-6" : "bottom-20 md:bottom-6";
   const [open, setOpen] = useState(false);
-  const { lines, sending, error, freeLeft, send, loggedIn } = useChat(open);
+  const { lines, sending, error, freeLeft, send } = useChat(open);
   const { hasKey } = useAiKey();
-  const { loading } = useAuth();
   const [draft, setDraft] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -63,20 +60,14 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
       <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
         <div>
           <h2 className="font-bold">{dogam ? CHAT.titleDogam : CHAT.title}</h2>
-          {loggedIn && <p className="text-xs text-muted">{freeLeftText(freeLeft, hasKey)}</p>}
+          <p className="text-xs text-muted">{freeLeftText(freeLeft, hasKey)}</p>
         </div>
         <button type="button" onClick={() => setOpen(false)} aria-label={CHAT.close} className="rounded-full p-1.5 text-muted hover:bg-sand">
           <X size={20} aria-hidden="true" />
         </button>
       </header>
 
-      {!loggedIn ? (
-        <div className="space-y-3 overflow-y-auto p-4 text-sm">
-          <p>{loading ? CHAT.loading : CHAT.loginNeeded}</p>
-          {!loading && <LoginPanel next="/" />}
-        </div>
-      ) : (
-        <>
+      <>
           <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
             {lines.length === 0 && <p className="rounded-card bg-sand p-3 text-muted">{dogam ? CHAT.helloDogam : CHAT.hello}</p>}
             {lines.map((line, i) => (
@@ -138,8 +129,7 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
               <Send size={18} aria-hidden="true" />
             </button>
           </form>
-        </>
-      )}
+      </>
     </section>
   );
 }

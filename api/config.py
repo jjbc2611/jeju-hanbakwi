@@ -25,6 +25,8 @@ class Settings:
     # AI (없으면 규칙으로 일정을 짭니다)
     gemini_api_key = _env("GEMINI_API_KEY")
     gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
+    # 로그인 없는 챗봇 이용자를 알아보는 해시에 섞는 소금. 비워 두어도 되지만, 바꾸면 무료 횟수가 새로 시작됩니다.
+    chat_salt = _env("CHAT_SALT", "jeju-hanbakwi-chat")
 
     # 한국관광공사 TourAPI (데이터 가져오기 도구에서만 씁니다)
     tour_api_key = _env("TOUR_API_KEY")
