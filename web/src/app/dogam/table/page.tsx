@@ -97,7 +97,7 @@ function Photo({ src, credit, className }: { src: string; credit: Credit; classN
 
 function SectionTitle({ icon: Icon, children }: { icon: typeof Store; children: string }) {
   return (
-    <h3 className="flex items-center gap-2 font-serif text-xl font-bold text-meok">
+    <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-meok">
       <Icon size={20} className="text-gold" aria-hidden="true" />
       {children}
     </h3>
@@ -109,21 +109,21 @@ function Festivals({ festivals }: { festivals: EnjoyFestival[] }) {
   const real = festivals.filter((f) => !f.dummy);
   const examples = festivals.filter((f) => f.dummy);
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <SectionTitle icon={CalendarDays}>축제 · 행사</SectionTitle>
       {real.map((f) => (
-        <article key={f.id} className="relative isolate grid overflow-hidden rounded-card bg-meok text-hanji md:grid-cols-[2fr_3fr]">
+        <article key={f.id} className="relative isolate grid overflow-hidden rounded-card bg-meok text-hanji md:grid-cols-[13rem_1fr]">
           <div aria-hidden="true" className="aragil-lattice absolute inset-0 -z-10 opacity-[0.07]" />
           {/* 공식 포스터는 글자가 많아 잘리면 안 되므로, 한지색 바탕 위에 통째로 보여 줍니다 */}
-          <Photo src={f.image} credit={f.credit} className="aspect-[4/5] md:aspect-auto md:h-full [&_img]:object-contain" />
-          <div className="space-y-5 p-6 md:p-10">
+          <Photo src={f.image} credit={f.credit} className="aspect-[4/5] max-h-72 w-full md:aspect-auto md:h-full md:max-h-none [&_img]:object-contain" />
+          <div className="space-y-3 p-5 md:p-6">
             <p className="flex flex-wrap items-center gap-2 text-xs">
               <span className="rounded-pill bg-gold px-2.5 py-0.5 font-bold text-meok">실제 행사</span>
               {f.status && <span className="rounded-pill border border-hanji/30 px-2.5 py-0.5 text-hanji/70">{f.status}</span>}
             </p>
-            <h4 className="font-serif text-2xl font-bold leading-snug [word-break:keep-all] md:text-3xl">{f.name}</h4>
-            <p className="font-serif leading-loose text-hanji/80 [word-break:keep-all]">{f.summary}</p>
-            <dl className="space-y-2 text-[15px]">
+            <h4 className="font-serif text-xl font-bold leading-snug [word-break:keep-all] md:text-2xl">{f.name}</h4>
+            <p className="font-serif text-sm leading-relaxed text-hanji/80 [word-break:keep-all]">{f.summary}</p>
+            <dl className="space-y-1 text-sm">
               <div className="flex gap-3">
                 <dt className="w-10 shrink-0 text-gold-light">언제</dt>
                 <dd>{f.when}</dd>
@@ -135,7 +135,7 @@ function Festivals({ festivals }: { festivals: EnjoyFestival[] }) {
             </dl>
             <ul className="flex flex-wrap gap-1.5" aria-label="프로그램">
               {f.programs.map((p) => (
-                <li key={p} className="rounded-pill bg-hanji/10 px-3 py-1 text-[13px]">
+                <li key={p} className="rounded-pill bg-hanji/10 px-2.5 py-0.5 text-xs">
                   {p}
                 </li>
               ))}
@@ -145,7 +145,7 @@ function Festivals({ festivals }: { festivals: EnjoyFestival[] }) {
                 href={f.source_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-pill bg-gold px-5 py-2.5 text-sm font-semibold text-meok transition-colors hover:bg-hanji"
+                className="inline-flex items-center gap-1.5 rounded-pill bg-gold px-4 py-2 text-[13px] font-semibold text-meok transition-colors hover:bg-hanji"
               >
                 {f.source}에서 자세히 보기
                 <ArrowUpRight size={16} aria-hidden="true" />
@@ -156,17 +156,17 @@ function Festivals({ festivals }: { festivals: EnjoyFestival[] }) {
         </article>
       ))}
       {examples.length > 0 && (
-        <ul className="grid gap-5 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2">
           {examples.map((f) => (
-            <li key={f.id} className="grid grid-cols-[7.5rem_1fr] overflow-hidden rounded-card bg-surface ring-1 ring-gold/30 sm:grid-cols-[10rem_1fr]">
-              <Photo src={f.image} credit={null} className="h-full min-h-36" />
-              <div className="space-y-2 p-5">
+            <li key={f.id} className="grid grid-cols-[6.5rem_1fr] overflow-hidden rounded-card bg-surface ring-1 ring-gold/30">
+              <Photo src={f.image} credit={null} className="h-full min-h-24" />
+              <div className="space-y-1 p-3">
                 <span className="rounded-pill bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-bam">예시</span>
-                <h4 className="font-serif text-lg font-bold leading-snug text-meok [word-break:keep-all]">{f.name}</h4>
-                <p className="text-[13px] text-muted">
+                <h4 className="font-serif text-[15px] font-bold leading-snug text-meok [word-break:keep-all]">{f.name}</h4>
+                <p className="text-xs text-muted">
                   {f.when} · {f.place}
                 </p>
-                <p className="text-sm leading-relaxed text-ink [word-break:keep-all]">{f.summary}</p>
+                <p className="line-clamp-2 text-[13px] leading-relaxed text-ink [word-break:keep-all]">{f.summary}</p>
               </div>
             </li>
           ))}
