@@ -260,9 +260,9 @@ class _RealFestival extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AspectRatio(aspectRatio: 4 / 5, child: _Photo(image: f.image, credit: f.credit, fit: BoxFit.contain)),
+          SizedBox(height: 240, child: _Photo(image: f.image, credit: f.credit, fit: BoxFit.contain)),
           Padding(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -271,9 +271,9 @@ class _RealFestival extends StatelessWidget {
                   if (f.status.isNotEmpty) Tag(f.status, bg: DogamColors.hanji.withValues(alpha: 0.12), fg: soft, bold: false),
                 ]),
                 const SizedBox(height: 12),
-                Text(f.name, style: serifStyle(fontSize: 22, fontWeight: FontWeight.w700, color: DogamColors.hanji, height: 1.35)),
+                Text(f.name, style: serifStyle(fontSize: 18, fontWeight: FontWeight.w700, color: DogamColors.hanji, height: 1.35)),
                 const SizedBox(height: 10),
-                Text(f.summary, style: serifStyle(fontSize: 15, color: soft, height: 1.7)),
+                Text(f.summary, style: serifStyle(fontSize: 13, color: soft, height: 1.6)),
                 const SizedBox(height: 16),
                 _row('언제', f.when, soft),
                 const SizedBox(height: 6),
@@ -302,8 +302,8 @@ class _RealFestival extends StatelessWidget {
   Widget _row(String label, String value, Color color) => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 40, child: Text(label, style: const TextStyle(fontSize: 14, color: DogamColors.goldLight))),
-          Expanded(child: Text(value, style: TextStyle(fontSize: 14, height: 1.45, color: color))),
+          SizedBox(width: 40, child: Text(label, style: const TextStyle(fontSize: 13, color: DogamColors.goldLight))),
+          Expanded(child: Text(value, style: TextStyle(fontSize: 13, height: 1.45, color: color))),
         ],
       );
 }
@@ -325,20 +325,20 @@ class _ExampleFestival extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(width: 110, child: _Photo(image: f.image)),
+              SizedBox(width: 96, child: _Photo(image: f.image)),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(11),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Tag('예시', bg: DogamColors.gold.withValues(alpha: 0.15), fg: DogamColors.bam),
                       const SizedBox(height: 6),
-                      Text(f.name, style: serifStyle(fontSize: 16, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                      Text(f.name, style: serifStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: DogamColors.meok)),
                       const SizedBox(height: 2),
                       Text('${f.when} · ${f.place}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                       const SizedBox(height: 8),
-                      Text(f.summary, style: const TextStyle(fontSize: 14, height: 1.55, color: AppColors.ink)),
+                      Text(f.summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, height: 1.5, color: AppColors.ink)),
                     ],
                   ),
                 ),
