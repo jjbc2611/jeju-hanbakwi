@@ -147,12 +147,15 @@ export function soolMakerHref(maker: Pick<DrinkMaker, "type" | "name">): string 
   return `/dogam/drinks?group=${encodeURIComponent(maker.type)}&maker=${encodeURIComponent(maker.name)}`;
 }
 
-/** 카드들의 양조장을 자료의 양조장(위치가 있는 것)으로. 같은 양조장은 한 번만, 카드 차례대로. */
-export function breweriesOfCards(cards: SoolCard[], breweries: Brewery[]): Brewery[] {
-  const out: Brewery[] = [];
+/** 카드들이 드는 찾기의 큰 주제(갈래) — 같은 갈래는 한 번만, 카드 차례대로, 그 갈래의 카드 수와 함께. 분류 표에 없는 갈래는 뺍니다. */
+export function topicsOfCards(cards: SoolCard[], groups: SoolGroup[]): { group: SoolGroup; count: number }[] {
+  const out: { group: SoolGroup; count: number }[] = [];
   for (const { maker } of cards) {
-    const b = breweries.find((x) => x.name === maker.brewery);
-    if (b && !out.includes(b)) out.push(b);
+    const group = groups.find((g) => g.id === maker.type);
+    if (!group) continue;
+    const found = out.find((o) => o.group.id === group.id);
+    if (found) found.count += 1;
+    else out.push({ group, count: 1 });
   }
   return out;
 }

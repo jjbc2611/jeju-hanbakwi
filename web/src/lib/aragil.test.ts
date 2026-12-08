@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  breweriesOfCards,
+  topicsOfCards,
   drinksMadeWith,
   pageOfMaker,
   relatedKeywords,
@@ -31,7 +31,7 @@ import {
   shoppingSearch,
   toneAt,
 } from "./aragil";
-import type { Brewery, LocalDrink, LocalShop } from "./types";
+import type { LocalDrink, LocalShop } from "./types";
 
 const company = {
   lineup: [
@@ -330,11 +330,15 @@ describe("꽃 · 특산품과 술 잇기", () => {
     expect(soolMakerHref({ type: "soju", name: "메밀 소주" })).toBe("/dogam/drinks?group=soju&maker=%EB%A9%94%EB%B0%80%20%EC%86%8C%EC%A3%BC");
   });
 
-  it("카드의 양조장을 자료의 양조장으로(같은 곳은 한 번)", () => {
-    const bs = [{ name: "시트러스" }, { name: "제주샘주" }] as unknown as Brewery[];
-    const cards = drinksMadeWith("감귤", drinks);
-    expect(breweriesOfCards(cards, bs).map((b) => b.name)).toEqual(["시트러스"]);
-    expect(breweriesOfCards(drinksMadeWith("메밀꽃", drinks), bs).map((b) => b.name)).toEqual(["제주샘주"]);
+  it("카드들이 드는 큰 주제(갈래) — 같은 갈래는 한 번, 수와 함께", () => {
+    const groups = [
+      { id: "fruit", name: "과실주", icon: "citrus", note: "" },
+      { id: "soju", name: "소주", icon: "still", note: "" },
+    ];
+    const cards = drinksMadeWith("메밀", drinks);
+    expect(topicsOfCards(cards, groups).map((t) => [t.group.id, t.count])).toEqual([["soju", 1]]);
+    expect(topicsOfCards(drinksMadeWith("감귤", drinks), groups).map((t) => [t.group.id, t.count])).toEqual([["fruit", 2]]);
+    expect(topicsOfCards(cards, [])).toEqual([]);
   });
 
   it("술 카드가 있는 쪽 번호(없으면 1쪽)", () => {
