@@ -11,10 +11,9 @@
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { MineStage } from "@/components/local/mine/MineStage";
-import { WAY_ICONS } from "@/components/local/mine/wayIcons";
 import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
 import { CamelliaGyul, Choga, Dolhareubang, JejuLandscape, Onggi } from "@/components/local/JejuScenes";
 import { AgeNote, BuyButton, FlowerSeal, IconBadge, LocalNotice, PairingSeal } from "@/components/local/LocalParts";
@@ -56,18 +55,17 @@ export default function DogamHome() {
   );
 }
 
-// 대문의 두 번째 단추 — 나의 제주술 네 갈래 중 하나를 무작위로 골라 바로 잇습니다(들를 때마다 달라짐).
-// 무작위 값은 서버와 브라우저가 달라 처음 그림이 어긋날 수 있으므로, 자료가 온 뒤(브라우저에서만)에 갈래를 보여 줍니다.
+// 대문의 두 번째 단추 "나의 제주술 찾기" — 글은 늘 같고, 눌렀을 때 가는 곳만 네 갈래(색 · 취향 · 음식 · 전통주) 중 무작위 하나입니다(들를 때마다 달라짐).
+// 무작위 값은 서버와 브라우저가 달라 처음 그림이 어긋날 수 있으므로, 자료가 온 뒤(브라우저에서만)에 갈래로 잇습니다.
 function TodayWay({ ready }: { ready: boolean }) {
   const [way] = useState(() => randomWay(Math.random()));
-  const Icon = WAY_ICONS[way.key];
   return (
     <Link
       href={ready ? `${MINE.href}?way=${way.key}` : MINE.href}
       className="inline-flex items-center gap-2 rounded-pill border border-gold/60 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
     >
-      {ready && <Icon size={16} aria-hidden="true" className="text-gold" />}
-      {ready ? `오늘은 ${way.label}` : "나의 제주술 찾기"}
+      <Sparkles size={16} aria-hidden="true" className="text-gold" />
+      나의 제주술 찾기
     </Link>
   );
 }

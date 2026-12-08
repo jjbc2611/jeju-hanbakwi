@@ -134,7 +134,7 @@ class _Hero extends StatelessWidget {
   }
 }
 
-// 대문의 둘째 단추 — "이 달의 꽃" 대신 나의 제주술 네 갈래 중 하나를 무작위로(웹 TodayWay 와 같음).
+// 대문의 둘째 단추 "나의 제주술 찾기" — 글은 늘 같고, 눌렀을 때 가는 곳만 네 갈래 중 무작위 하나(웹 TodayWay 와 같음).
 // 화면을 열 때 한 번만 고르고(initState), 다시 그려도 바뀌지 않게 합니다.
 class _TodayWay extends StatefulWidget {
   const _TodayWay();
@@ -154,8 +154,8 @@ class _TodayWayState extends State<_TodayWay> {
         side: BorderSide(color: DogamColors.gold.withValues(alpha: 0.6)),
       ),
       onPressed: () => openMine(context, _way.key),
-      icon: Icon(wayIcons[_way.key], size: 16, color: DogamColors.gold),
-      label: Text('오늘은 ${_way.label}'),
+      icon: const Icon(Icons.auto_awesome_outlined, size: 16, color: DogamColors.gold),
+      label: const Text('나의 제주술 찾기'),
     );
   }
 }
