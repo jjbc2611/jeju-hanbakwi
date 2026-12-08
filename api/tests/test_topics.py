@@ -473,10 +473,12 @@ def test_local_enjoy_marks_examples_and_uses_known_drinks():
     assert "예시" in enjoy["notice"]
     for f in enjoy["festivals"]:
         assert f["dummy"] or f["source_url"].startswith("https://")
-        assert f["credit"]["license"]
+        # 실제 행사는 사진 출처가 있고, 예시는 사진 없이 "이미지 준비중"
+        assert f["credit"]["license"] if f["image"] else f["dummy"]
     for p in enjoy["promotions"]:
         assert p["dummy"] and set(p["drinks"]) <= names and "(예시)" in p["name"]
         assert p["area"] in ("제주시", "서귀포시")
+        assert not p["image"] and p["detail"] and p["hours"]
     for o in enjoy["online"]:
         assert set(o["drinks"]) <= names
         assert o["dummy"] or o["url"].startswith("https://")
@@ -485,4 +487,4 @@ def test_local_enjoy_marks_examples_and_uses_known_drinks():
 def test_local_address_sends_enjoy(client):
     body = client.get("/topics/local").json()
     assert body["enjoy"]["festivals"][0]["name"].startswith("2026 제주한잔")
-    assert len(body["enjoy"]["promotions"]) == 5 and len(body["enjoy"]["online"]) == 4
+    assert len(body["enjoy"]["promotions"]) == 10 and len(body["enjoy"]["online"]) == 4

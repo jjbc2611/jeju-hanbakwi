@@ -4,8 +4,8 @@
 // 표시는 SVG 가 아니라 그 위에 올린 HTML 단추라, 키보드로 고르고 화면 읽기 프로그램으로 읽을 수 있습니다.
 // 이름표는 고른 표시와 마우스 · 키보드가 머문 표시의 위쪽에만 보입니다(표시 아래에 붙은 지역 이름을 가리지 않게). 이름은 지도 아래 목록에 모두 있습니다.
 // highlight 를 주면 그 지역만 금빛으로 칠해 "어디에서 나는지 · 어디에 있는지"를 보여 줍니다.
-import { useId, useMemo, type CSSProperties } from "react";
-import { Footprints, UtensilsCrossed } from "lucide-react";
+import { useId, useMemo, type CSSProperties, type ReactNode } from "react";
+import { Footprints, Store, UtensilsCrossed } from "lucide-react";
 import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { SulIcon } from "@/components/local/SulIcon";
 import { drinkIcon } from "@/lib/localIcons";
@@ -29,7 +29,17 @@ import {
 /** icon 을 주면(술 그림 이름: amphora · still …) 기본 표시 대신 그 술의 그림을 씁니다. */
 type MarkerKind = "brewery" | "sul" | "food";
 
-export type MapPoint = { id: string; name: string; lat: number; lng: number; icon?: string; /** 실제 탐방 · 체험이 되는 곳 — 표시 왼쪽 위에 발자국이 겹칩니다 */ visit?: boolean };
+export type MapPoint = {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  icon?: string;
+  /** 즐기기 지도 — shop(구매처: 금빛 상점) · promo(프로모션 음식점: 동백빛 수저). 주면 다른 표시보다 먼저입니다 */
+  kind?: "shop" | "promo";
+  /** 실제 탐방 · 체험이 되는 곳 — 표시 왼쪽 위에 발자국이 겹칩니다 */
+  visit?: boolean;
+};
 
 type Props = {
   points?: MapPoint[];
@@ -42,6 +52,8 @@ type Props = {
   highlight?: string[];
   /** 그림 지도를 설명하는 말(화면 읽기 프로그램용). */
   label?: string;
+  /** 지도 오른쪽 아래에 얹는 범례 */
+  legend?: ReactNode;
 };
 
 // 표시 사이의 가장 가까운 거리(그림 지도 단위, 가로 830 기준). 표시 지름보다 조금 크게.
@@ -73,7 +85,7 @@ const GAP_FILL = 2.2;
 // 이름 글자 둘레의 한지빛 테두리 — 경계선 · 한라산 위에 놓여도 글자가 또렷하게. 테두리를 글자 뒤에 그립니다(paint-order).
 const HALO = { stroke: "var(--color-hanji)", strokeWidth: 3, strokeLinejoin: "round", paintOrder: "stroke" } as const;
 
-export function JejuMap({ points = [], selected = null, dimmed, onPick, marker = "sul", highlight, label }: Props) {
+export function JejuMap({ points = [], selected = null, dimmed, onPick, marker = "sul", highlight, label, legend }: Props) {
   // 한 화면에 지도가 둘 이상 있어도 물결 무늬 · 섬 모양 자르기(clipPath)의 이름이 겹치지 않게 합니다
   const uid = `jeju-${useId().replace(/:/g, "")}`;
   const spots = useMemo(() => spreadPoints(points.map((p) => project(p.lng, p.lat)), MARKER_GAP), [points]);
@@ -161,7 +173,7 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
             } ${here ? "z-[4]" : "hover:z-20 focus-visible:z-20"}`}
           >
             <span className="relative flex">
-              <Marker icon={point.icon} marker={marker} here={here} />
+              <Marker icon={point.icon} kind={point.kind} marker={marker} here={here} />
               {point.visit && (
                 <span
                   title="탐방 · 체험 가능"
@@ -230,6 +242,8 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
           </span>
         ) : null,
       )}
+
+      {legend && <div className="absolute bottom-3 right-3 z-20">{legend}</div>}
     </div>
   );
 }
@@ -270,12 +284,23 @@ function Hallasan() {
  * 술 그림 이름이 있으면 그 술의 그림 · 색, 없으면 기본 표시(양조장은 옅은 노란 바탕에 먹색 양조 설비, 술병은 금빛, 수저는 동백빛).
  * 옅은 바탕이 지도 위에서 비쳐 보이지 않게 흰 동그라미 위에 한 겹 더 칠합니다.
  */
-function Marker({ icon, marker, here }: { icon?: string; marker: MarkerKind; here: boolean }) {
+function Marker({ icon, kind, marker, here }: { icon?: string; kind?: "shop" | "promo"; marker: MarkerKind; here: boolean }) {
   // 이름과 겹치는 면적을 줄이려고 조금 작게(폰 28px · 넓은 화면 36px). 고른 표시만 크게 키워 이름 층 위로 올라옵니다
   const size = here ? "h-11 w-11 scale-110 ring-4 ring-gold/50" : "h-7 w-7 md:h-9 md:w-9";
   const glyph = here ? "h-5 w-5" : "h-4 w-4 md:h-[18px] md:w-[18px]";
   const base = `flex items-center justify-center rounded-full border-2 border-white bg-white shadow-md transition-transform group-hover:scale-110 ${size}`;
   const inner = "flex h-full w-full items-center justify-center rounded-full";
+  if (kind) {
+    // 구매처 · 프로모션은 꽉 찬 색 동그라미에 흰 그림 — 지도 위에서 한눈에 구분됩니다
+    const Glyph = kind === "shop" ? Store : UtensilsCrossed;
+    return (
+      <span className={base}>
+        <span className={`${inner} text-white ${kind === "shop" ? "bg-gold" : "bg-dongbaek"}`}>
+          <Glyph className={glyph} strokeWidth={2.2} aria-hidden="true" />
+        </span>
+      </span>
+    );
+  }
   if (icon) {
     const entry = drinkIcon(icon);
     const Icon = entry.icon;

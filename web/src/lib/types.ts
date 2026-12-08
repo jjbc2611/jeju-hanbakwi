@@ -389,10 +389,10 @@ export type EnjoyFestival = {
   id: string; name: string; when: string; place: string; region: string; lat: number; lng: number;
   summary: string; programs: string[]; source: string; source_url: string; status: string; image: string; credit: Credit | null; dummy: boolean;
 };
-/** 즐기기 · 오프라인 프로모션을 하는 곳(지금은 예시). */
+/** 즐기기 · 오프라인 — 구매처(kind 가 "구매처") 또는 프로모션을 하는 음식점(술집 · 식당). 지금은 예시. image 가 비면 화면이 "이미지 준비중". */
 export type EnjoyPromotion = {
   id: string; name: string; kind: string; region: string; area: string; town: string; lat: number; lng: number;
-  offer: string; period: string; drinks: string[]; image: string; credit: Credit | null; dummy: boolean;
+  offer: string; period: string; hours: string; closed: string; detail: string; drinks: string[]; image: string; credit: Credit | null; dummy: boolean;
 };
 /** 즐기기 · 온라인 — 제주 술을 사거나 찾아보는 곳. url 이 비면 아직 잇지 않은 예시. */
 export type EnjoyOnline = { id: string; name: string; kind: string; url: string; note: string; drinks: string[]; dummy: boolean };

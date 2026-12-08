@@ -1,5 +1,6 @@
 // 06 즐기기 — 제주 술을 즐기는 두 갈래(웹의 /dogam/table).
-//   오프라인(위): 제주 전통주를 맛볼 수 있는 축제 · 행사, 프로모션을 하는 곳(술 단추 · 그림 지도 · 시 별 사진 카드)
+//   오프라인(위): 제주 전통주를 맛볼 수 있는 축제 · 행사, 구매처 · 프로모션을 하는 음식점(갈래 · 술 단추 · 그림 지도 · 시 별 작은 카드)
+//   카드를 누르면(지도 표시도 같음) 맨 아래 "자세히" 칸에 큰 사진 자리와 큰 글씨 설명이 펼쳐집니다. 사진이 없으면 "이미지 준비중".
 //   온라인(아래): 제주 술을 사거나 찾아보는 사이트
 // 술 곁들이는 음식점은 01 나의 제주술 · 음식으로 찾기 아래(TablePlacesView)로 옮겼습니다.
 // 실제 행사 하나 말고는 예시 자료라서, 화면은 enjoy.notice 를 늘 함께 보여 줍니다.
@@ -40,27 +41,44 @@ class TableScreen extends StatelessWidget {
         final examples = [for (final f in enjoy.festivals) if (f.dummy) f];
         final promos = c.places;
         final chosen = c.pickedPlace;
+        final counts = kindCounts(promos);
         return [
           Gutter(top: 16, child: DogamNotice(g.notice)),
           if (enjoy.notice.isNotEmpty) Gutter(top: 10, child: _ExampleNote(enjoy.notice)),
 
-          const Gutter(top: 48, child: _PartHead(mark: 'I', eyebrow: '오프라인', title: '가서 맛보기', line: '제주 전통주를 맛볼 수 있는 축제 · 행사와 프로모션')),
+          const Gutter(top: 48, child: _PartHead(mark: 'I', eyebrow: '오프라인', title: '가서 맛보기', line: '제주 전통주를 맛볼 수 있는 축제 · 행사와 구매처 · 프로모션')),
           if (enjoy.festivals.isNotEmpty) ...[
             const Gutter(top: 28, child: _SectionTitle(Icons.calendar_month_outlined, '축제 · 행사')),
             for (final f in real) Gutter(top: 14, child: _RealFestival(f)),
             for (final f in examples) Gutter(top: 12, child: _ExampleFestival(f)),
           ],
           if (promos.isNotEmpty) ...[
-            const Gutter(top: 44, child: _SectionTitle(Icons.local_offer_outlined, '제주 전통주 프로모션')),
+            const Gutter(top: 44, child: _SectionTitle(Icons.storefront_outlined, '제주 전통주 구매처 & 프로모션')),
             Gutter(
               top: 12,
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  PillButton(label: '모든 술', selected: c.drink.isEmpty, onTap: () => c.setDrink('')),
-                  for (final name in c.drinkNames)
+                  for (final k in PlaceKind.values)
                     PillButton(
+                      label: switch (k) { PlaceKind.all => '전체', PlaceKind.shop => '구매처', PlaceKind.promo => '프로모션' },
+                      count: switch (k) { PlaceKind.all => counts.all, PlaceKind.shop => counts.shop, PlaceKind.promo => counts.promo },
+                      selected: c.kind == k,
+                      onTap: () => c.setKind(k),
+                    ),
+                ],
+              ),
+            ),
+            Gutter(
+              top: 10,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _DrinkPill(label: '모든 술', selected: c.drink.isEmpty, onTap: () => c.setDrink('')),
+                  for (final name in c.drinkNames)
+                    _DrinkPill(
                       label: name,
                       icon: drinkIcon(g.drinks.firstWhere((d) => d.name == name).icon).glyph,
                       selected: c.drink == name,
@@ -72,26 +90,42 @@ class TableScreen extends StatelessWidget {
             Gutter(
               top: 16,
               child: JejuMapView(
-                points: [for (final p in promos) MapPoint(id: p.id, name: p.name, lat: p.lat, lng: p.lng)],
+                points: [
+                  for (final p in promos)
+                    MapPoint(id: p.id, name: p.name, lat: p.lat, lng: p.lng, kind: isShop(p) ? PlaceKind.shop : PlaceKind.promo),
+                ],
                 marker: MapMarker.sul,
                 selected: c.picked,
                 dimmed: (id) => !c.fits(promos.firstWhere((p) => p.id == id)),
                 onPick: c.pick,
                 highlight: chosen == null ? null : [chosen.region],
-                label: '제주 전통주 프로모션을 하는 곳 지도',
+                label: '제주 전통주 구매처와 프로모션을 하는 곳 지도',
+                legend: const _Legend(),
               ),
             ),
-            for (final group in promosByCity(promos)) ...[
-              Gutter(top: 32, child: cityHead(group.city, group.list.length)),
-              for (final p in group.list)
-                Gutter(
-                  top: 14,
-                  child: _PromoCard(promo: p, here: p.id == c.picked, faded: !c.fits(p), onTap: () => c.pick(p.id)),
-                ),
-            ],
+            for (final group in promosByCity(promos))
+              if ((c.drink.isEmpty && c.kind == PlaceKind.all) || group.list.any(c.fits)) ...[
+                Gutter(top: 28, child: cityHead(group.city, group.list.where(c.fits).length)),
+                for (final p in group.list.where(c.fits))
+                  Gutter(top: 10, child: _PromoCard(promo: p, here: p.id == c.picked, onTap: () => c.pick(p.id))),
+              ],
+            Gutter(
+              top: 24,
+              child: chosen == null
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppRadius.card),
+                        border: Border.all(color: DogamColors.gold.withValues(alpha: 0.4)),
+                      ),
+                      child: const Text('카드나 지도의 표시를 누르면, 이 자리에 큰 사진과 자세한 설명이 펼쳐져요.',
+                          textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                    )
+                  : _DetailHost(promo: chosen),
+            ),
             const Gutter(
               top: 10,
-              child: Text('표시는 마을 수준의 대략 위치예요. 지도의 술병이나 카드를 누르면 그 지역이 금빛으로 보여요.',
+              child: Text('표시는 마을 수준의 대략 위치예요. 지도의 표시나 카드를 누르면 그 지역이 금빛으로 보여요.',
                   style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ),
           ],
@@ -189,10 +223,13 @@ class _Photo extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ColoredBox(
-              color: DogamColors.hanji,
-              child: Image.asset(enjoyAsset(image), fit: fit, errorBuilder: (_, _, _) => const SizedBox.shrink()),
-            ),
+            if (image.isEmpty)
+              const _ImagePending(small: true)
+            else
+              ColoredBox(
+                color: DogamColors.hanji,
+                child: Image.asset(enjoyAsset(image), fit: fit, errorBuilder: (_, _, _) => const _ImagePending(small: true)),
+              ),
             if (credit != null)
               Positioned(
                 right: 8,
@@ -312,105 +349,167 @@ class _ExampleFestival extends StatelessWidget {
       );
 }
 
-// 프로모션 카드: 위에 사진(종류 · 예시 꼬리표와 이름을 얹음), 가운데 마을 · 혜택, 아래에 기간과 대상 술.
+// 사진이 없는 곳에 두는 "이미지 준비중" — 한지빛 바탕에 점선 상자.
+class _ImagePending extends StatelessWidget {
+  const _ImagePending({this.small = false});
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: '이미지 준비중',
+        child: ColoredBox(
+          color: DogamColors.hanji,
+          child: Center(
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: small ? 14 : 40, vertical: small ? 10 : 24),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(color: DogamColors.gold.withValues(alpha: 0.5)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.image_not_supported_outlined, size: small ? 22 : 34, color: DogamColors.gold.withValues(alpha: 0.8)),
+                  const SizedBox(height: 6),
+                  Text('이미지 준비중', style: TextStyle(fontSize: small ? 12 : 14, color: DogamColors.gold.withValues(alpha: 0.9))),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+// 술 단추(작게) — 갈래 단추보다 한 단계 옅게.
+class _DrinkPill extends StatelessWidget {
+  const _DrinkPill({required this.label, required this.selected, required this.onTap, this.icon});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final String? icon;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? DogamColors.gold.withValues(alpha: 0.15) : Colors.transparent,
+          shape: StadiumBorder(side: BorderSide(color: selected ? DogamColors.gold : DogamColors.goldFaint)),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (icon != null) ...[DogamGlyph(icon!, size: 14, color: DogamColors.gold), const SizedBox(width: 4)],
+                Text(label,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: selected ? DogamColors.meok : AppColors.muted)),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+/// 지도 오른쪽 아래 범례 — 구매처(금빛 상점) · 프로모션 음식점(동백빛 수저).
+class _Legend extends StatelessWidget {
+  const _Legend();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
+        decoration: BoxDecoration(
+          color: DogamColors.hanji.withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: DogamColors.goldLine),
+        ),
+        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+          _KindDot(shop: true, size: 22),
+          SizedBox(width: 5),
+          Text('구매처', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+          SizedBox(width: 10),
+          _KindDot(shop: false, size: 22),
+          SizedBox(width: 5),
+          Text('프로모션 음식점', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+        ]),
+      );
+}
+
+/// 갈래 그림 동그라미 — 금빛 상점 / 동백빛 수저(지도 표시 · 카드 · 자세히 칸 모두 같은 그림).
+class _KindDot extends StatelessWidget {
+  const _KindDot({required this.shop, required this.size});
+  final bool shop;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: shop ? DogamColors.gold : DogamColors.dongbaek,
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+        ),
+        child: Icon(shop ? Icons.storefront_outlined : Icons.restaurant, size: size * 0.5, color: Colors.white),
+      );
+}
+
+String _plain(String text) => text.replaceAll(' (예시)', '');
+
+// 작은 카드: 왼쪽 갈래 그림, 오른쪽에 갈래 · 이름 · 마을과 기간 · 혜택 한 줄. 사진은 자세히 칸에서만 보입니다.
 class _PromoCard extends StatelessWidget {
-  const _PromoCard({required this.promo, required this.here, required this.faded, required this.onTap});
+  const _PromoCard({required this.promo, required this.here, required this.onTap});
   final EnjoyPromotion promo;
   final bool here;
-  final bool faded;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: faded ? 0.4 : 1,
-      child: Semantics(
-        button: true,
-        selected: here,
-        child: Material(
-          color: AppColors.surface,
-          elevation: here ? 3 : 0,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            side: BorderSide(color: here ? DogamColors.meok : DogamColors.goldFaint, width: here ? 2 : 1),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    final shop = isShop(promo);
+    final accent = shop ? DogamColors.gold : DogamColors.dongbaek;
+    return Semantics(
+      button: true,
+      selected: here,
+      child: Material(
+        color: AppColors.surface,
+        elevation: here ? 3 : 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          side: BorderSide(color: here ? DogamColors.meok : DogamColors.goldFaint, width: here ? 2 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
               children: [
-                SizedBox(
-                  height: 160,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _Photo(image: promo.image, credit: null),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [Color(0xB31C1A17), Color(0x00000000)],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 12,
-                        top: 12,
-                        child: Wrap(spacing: 6, children: [
-                          Tag(promo.kind, bg: DogamColors.hanji.withValues(alpha: 0.9)),
-                          if (promo.dummy) Tag('예시', bg: DogamColors.meok.withValues(alpha: 0.7), fg: DogamColors.goldLight),
-                        ]),
-                      ),
-                      Positioned(
-                        left: 16,
-                        right: 16,
-                        bottom: 12,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(promo.region, style: const TextStyle(fontSize: 12, letterSpacing: 1, color: DogamColors.goldLight)),
-                            Text(promo.name, style: serifStyle(fontSize: 18, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
+                _KindDot(shop: shop, size: 44),
+                const SizedBox(width: 12),
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(promo.town, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.only(left: 10),
-                        decoration: const BoxDecoration(border: Border(left: BorderSide(color: DogamColors.dongbaek, width: 2))),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.only(top: 2),
-                              child: Icon(Icons.card_giftcard, size: 16, color: DogamColors.dongbaek),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(promo.offer,
-                                  style: serifStyle(fontSize: 15, fontWeight: FontWeight.w700, color: DogamColors.meok, height: 1.5)),
-                            ),
-                          ],
-                        ),
+                      Text.rich(
+                        TextSpan(children: [
+                          TextSpan(text: shop ? '구매처' : '프로모션', style: TextStyle(fontWeight: FontWeight.w700, color: accent)),
+                          if (promo.dummy) const TextSpan(text: '  예시', style: TextStyle(color: AppColors.muted)),
+                        ]),
+                        style: const TextStyle(fontSize: 11),
                       ),
-                      const Divider(color: DogamColors.goldFaint, height: 24),
-                      Row(children: [
-                        const Icon(Icons.calendar_month_outlined, size: 13, color: DogamColors.gold),
-                        const SizedBox(width: 4),
-                        Text(promo.period, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-                      ]),
-                      const SizedBox(height: 8),
-                      labeledTags('대상 술', [for (final d in promo.drinks) Tag(d, bg: DogamColors.meok, fg: DogamColors.gold)]),
+                      Text(_plain(promo.name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: serifStyle(fontSize: 15, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+                      Text('${promo.town} · ${_plain(promo.period)}',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.only(left: 8),
+                        decoration: BoxDecoration(border: Border(left: BorderSide(color: accent, width: 2))),
+                        child: Text(promo.offer,
+                            style: serifStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: DogamColors.meok, height: 1.4)),
+                      ),
                     ],
                   ),
                 ),
@@ -418,6 +517,112 @@ class _PromoCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// 자세히 칸 — 고른 곳이 바뀌면 화면이 그 칸까지 부드럽게 내려갑니다.
+class _DetailHost extends StatefulWidget {
+  const _DetailHost({required this.promo});
+  final EnjoyPromotion promo;
+
+  @override
+  State<_DetailHost> createState() => _DetailHostState();
+}
+
+class _DetailHostState extends State<_DetailHost> {
+  final _key = GlobalKey();
+
+  void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _key.currentContext;
+        if (ctx != null && ctx.mounted) {
+          Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 350), alignment: 0.1, curve: Curves.easeOut);
+        }
+      });
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_DetailHost old) {
+    super.didUpdateWidget(old);
+    if (old.promo.id != widget.promo.id) _reveal();
+  }
+
+  @override
+  Widget build(BuildContext context) => KeyedSubtree(key: _key, child: _PromoDetail(promo: widget.promo));
+}
+
+// 위에 큰 사진 자리(없으면 이미지 준비중), 아래에 큰 이름 · 혜택 · 설명 · 기간 · 시간 · 쉬는 날 · 대상 술.
+class _PromoDetail extends StatelessWidget {
+  const _PromoDetail({required this.promo});
+  final EnjoyPromotion promo;
+
+  @override
+  Widget build(BuildContext context) {
+    final shop = isShop(promo);
+    final accent = shop ? DogamColors.gold : DogamColors.dongbaek;
+    final facts = <(IconData, String)>[
+      (Icons.calendar_month_outlined, '기간 · ${_plain(promo.period)}'),
+      if (promo.hours.isNotEmpty) (Icons.schedule, '시간 · ${_plain(promo.hours)}'),
+      if (promo.closed.isNotEmpty) (Icons.event_busy_outlined, '쉬는 날 · ${_plain(promo.closed)}'),
+    ];
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: DogamColors.meok, width: 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AspectRatio(aspectRatio: 16 / 10, child: _Photo(image: promo.image, credit: promo.credit)),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  _KindDot(shop: shop, size: 36),
+                  const SizedBox(width: 10),
+                  Text(shop ? '구매처' : '프로모션 음식점', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: accent)),
+                  if (promo.dummy) const Text('   예시', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                ]),
+                const SizedBox(height: 14),
+                Text(_plain(promo.name), style: serifStyle(fontSize: 26, fontWeight: FontWeight.w700, color: DogamColors.meok, height: 1.3)),
+                const SizedBox(height: 4),
+                Text('${promo.town} · ${promo.region}', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.only(left: 12),
+                  decoration: BoxDecoration(border: Border(left: BorderSide(color: accent, width: 3))),
+                  child: Text(promo.offer, style: serifStyle(fontSize: 18, fontWeight: FontWeight.w700, color: DogamColors.meok, height: 1.5)),
+                ),
+                if (promo.detail.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  Text(promo.detail, style: const TextStyle(fontSize: 15, height: 1.8, color: AppColors.muted)),
+                ],
+                const Divider(color: DogamColors.goldFaint, height: 30),
+                for (final f in facts)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(children: [
+                      Icon(f.$1, size: 15, color: DogamColors.gold),
+                      const SizedBox(width: 6),
+                      Expanded(child: Text(f.$2, style: const TextStyle(fontSize: 14, color: DogamColors.meok))),
+                    ]),
+                  ),
+                const SizedBox(height: 6),
+                labeledTags('대상 술', [for (final d in promo.drinks) Tag(d, bg: DogamColors.meok, fg: DogamColors.gold)]),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -596,7 +596,7 @@ class EnjoyFestival(BaseModel):
 
 
 class EnjoyPromotion(BaseModel):
-    """즐기기 · 오프라인 — 제주 전통주 프로모션을 하는 곳(지금은 모두 예시)."""
+    """즐기기 · 오프라인 — 제주 전통주 구매처(kind 가 \"구매처\") · 프로모션을 하는 음식점(술집 · 식당). 지금은 모두 예시."""
     id: str
     name: str
     kind: str
@@ -607,8 +607,11 @@ class EnjoyPromotion(BaseModel):
     lng: float
     offer: str
     period: str
+    hours: str = ""  # 영업 시간 — 자세히 칸에서만 보임
+    closed: str = ""  # 쉬는 날
+    detail: str = ""  # 자세히 칸의 설명 문단
     drinks: list[str]
-    image: str = ""
+    image: str = ""  # 비면 화면이 "이미지 준비중"을 보임
     credit: LocalColorCredit | None = None
     dummy: bool = False
 
