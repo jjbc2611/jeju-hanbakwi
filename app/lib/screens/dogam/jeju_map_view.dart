@@ -39,7 +39,6 @@ class JejuMapView extends StatelessWidget {
     this.highlight,
     this.label = '제주 그림 지도',
     this.legend,
-    this.compact = false,
   });
 
   final List<MapPoint> points;
@@ -50,11 +49,6 @@ class JejuMapView extends StatelessWidget {
   final List<String>? highlight;
   final String label;
   final Widget? legend; // 지도 오른쪽 아래에 얹는 범례
-  final bool compact; // 세로를 줄여 위 · 아래 바다를 잘라 보여 줌(가로는 그대로)
-
-  // compact 일 때 잘라 내는 위 · 아래 바다의 비율(웹 JejuMap 의 30 · 70 / 580 과 같음)
-  static const _cropTop = 30 / 580;
-  static const _cropBottom = 70 / 580;
 
   // 표시 사이의 가장 가까운 거리(그림 지도 단위, 가로 830 기준).
   static const _gap = 48.0;
@@ -73,7 +67,7 @@ class JejuMapView extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: AspectRatio(
-          aspectRatio: mapWidth / (mapHeight * (compact ? 1 - _cropTop - _cropBottom : 1)),
+          aspectRatio: mapWidth / mapHeight,
           child: LayoutBuilder(
             builder: (context, box) {
               final w = box.maxWidth;
@@ -81,8 +75,7 @@ class JejuMapView extends StatelessWidget {
               final narrow = box.maxWidth < 640;
               // 표시 크기: 폰 28 · 넓은 화면 36, 고른 표시는 44(이름과 겹치는 면적을 줄이려고 조금 작게)
               final small = narrow ? 28.0 : 36.0;
-              final fullH = w * mapHeight / mapWidth;
-              final inner = Stack(
+              return Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Positioned.fill(child: CustomPaint(painter: _IslandPainter(highlight: highlight))),
@@ -94,12 +87,6 @@ class JejuMapView extends StatelessWidget {
                     child: IgnorePointer(child: CustomPaint(painter: _NamesPainter(highlight: highlight, narrow: narrow))),
                   ),
                   if (pickedIndex >= 0) _nameTag(points[pickedIndex].name, toView(spots[pickedIndex], w), 44),
-                ],
-              );
-              return Stack(
-                clipBehavior: compact ? Clip.hardEdge : Clip.none,
-                children: [
-                  Positioned(left: 0, width: w, height: fullH, top: compact ? -fullH * _cropTop : 0, child: inner),
                   if (legend != null) Positioned(right: 10, bottom: 10, child: legend!),
                 ],
               );

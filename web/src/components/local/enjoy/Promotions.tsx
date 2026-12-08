@@ -105,7 +105,6 @@ export function Promotions({ guide, promotions }: { guide: LocalGuide; promotion
         highlight={chosen ? [chosen.region] : undefined}
         label="제주 전통주 구매처와 프로모션을 하는 곳 지도"
         legend={<Legend />}
-        compact
       />
 
       <div className="space-y-10">
