@@ -15,7 +15,7 @@ import { btnPrimary } from "./ui";
 // variant: "dogam" 은 제주 술 도감(/dogam)용 — 먹색 · 금빛 바탕에, 아래 탭이 없으므로 더 아래에 붙고 인사말이 술 이야기입니다.
 export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" }) {
   const dogam = variant === "dogam";
-  const accent = dogam ? "bg-meok text-gold-light hover:bg-black border border-gold" : "bg-primary text-white hover:bg-primary-dark";
+  const accent = dogam ? "bg-gold-light text-meok hover:bg-gold border border-gold" : "bg-primary text-white hover:bg-primary-dark";
   const bubbleMine = dogam ? "bg-meok text-hanji" : "bg-primary text-white";
   const bubbleBot = dogam ? "bg-hanji text-ink" : "bg-sand text-ink";
   const bottom0 = dogam ? "bottom-4 md:bottom-6" : "bottom-20 md:bottom-6";
@@ -45,9 +45,10 @@ export function ChatWidget({ variant = "main" }: { variant?: "main" | "dogam" })
         type="button"
         onClick={() => setOpen(true)}
         aria-label={CHAT.open}
-        className={`fixed ${bottom0} right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-colors ${accent}`}
+        className={`fixed ${bottom0} right-4 z-40 flex h-14 items-center justify-center gap-2 rounded-full px-5 shadow-lg transition-colors ${accent}`}
       >
         <MessageCircle size={26} aria-hidden="true" />
+        <span className="text-sm font-bold">{CHAT.openLabel}</span>
       </button>
     );
   }

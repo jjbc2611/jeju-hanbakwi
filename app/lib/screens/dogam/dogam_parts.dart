@@ -84,13 +84,14 @@ class _DogamScaffoldState<C extends LocalController> extends State<DogamScaffold
     return Scaffold(
       backgroundColor: AppColors.sand,
       // 도감은 쌓인 화면이라 바깥 틀의 챗봇 단추가 가려집니다. 같은 단추를 먹색 · 금빛으로 한 번 더 둡니다.
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         heroTag: 'dogam-chat',
         tooltip: ChatText.open,
-        backgroundColor: DogamColors.meok,
-        foregroundColor: DogamColors.goldLight,
+        backgroundColor: DogamColors.goldLight,
+        foregroundColor: DogamColors.meok,
         onPressed: () => ChatScreen.open(context, site: 'dogam'),
-        child: const Icon(Icons.chat_bubble_outline),
+        icon: const Icon(Icons.chat_bubble_outline),
+        label: const Text(ChatText.openLabel, style: TextStyle(fontWeight: FontWeight.bold)),
       ),
       appBar: AppBar(
         backgroundColor: DogamColors.hanji,
