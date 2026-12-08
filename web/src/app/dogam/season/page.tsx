@@ -3,18 +3,22 @@
 // 03 제주알기 — 제주의 달마다 피는 꽃과 제철 특산품.
 // 달을 고르면 그 달에 피는 꽃과 제철 특산품이 또렷해지고(아닌 것은 흐리게 — "언제 오면 되는지" 보이도록),
 // 특산품을 고르면 아래에 그 특산품의 이야기가 펼쳐집니다:
-//   제철 띠(열두 달) · 나는 곳(그림 지도에 금빛으로) · 이렇게 즐겨요(음식 · 제품) · 다루는 곳(시장 · 음식점 거리 · 축제 …)
+//   제철 띠(열두 달) · 나는 곳(그림 지도에 금빛으로, 그 특산품으로 만든 술의 양조장은 표시로) · 이렇게 즐겨요(음식 · 제품) ·
+//   다루는 곳(시장 · 음식점 거리 · 축제 … 그리고 제주 술)
+// 꽃 · 특산품으로 빚은 술이 찾기에 있으면 이어 보이고, 누르면 찾기의 그 술 카드로 갑니다(lib/aragil.ts 의 drinksMadeWith).
 // 처음에는 맨 앞(이 달에 제철인) 특산품이 펼쳐져 있어, 누르지 않아도 무엇이 나오는지 보입니다.
 import { useEffect, useRef, useState } from "react";
-import { MapPin, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, MapPin, X } from "lucide-react";
 import { JejuMap } from "@/components/local/JejuMap";
 import { ChapterHead, IconBadge, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
-import { bloomFirst } from "@/lib/aragil";
+import { bloomFirst, breweriesOfCards, drinksMadeWith, soolGroupHref, soolMakerHref, type SoolCard } from "@/lib/aragil";
 import { REGIONS, UDO } from "@/lib/jejuMap";
-import { placeIcon, productIcon } from "@/lib/localIcons";
+import { drinkIcon, placeIcon, productIcon } from "@/lib/localIcons";
 import { seasonText } from "@/lib/topics";
-import type { LocalFlower, LocalGuide, LocalProduct } from "@/lib/types";
+import type { LocalFlower, LocalGuide, LocalProduct, SoolGroup } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -50,7 +54,7 @@ function Season({ guide, onMonth }: { guide: LocalGuide; onMonth: (month: number
         <h2 className="font-serif text-xl font-bold text-meok">{guide.month}월의 꽃</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {bloomFirst(guide.flowers).map((flower) => (
-            <FlowerCard key={flower.id} flower={flower} />
+            <FlowerCard key={flower.id} flower={flower} cards={drinksMadeWith(flower.name, guide.drinks, guide.company.name)} groups={guide.sool_groups} />
           ))}
         </ul>
       </section>
@@ -69,7 +73,7 @@ function Season({ guide, onMonth }: { guide: LocalGuide; onMonth: (month: number
             ))}
           </ul>
         )}
-        {product && <ProductStory product={product} month={guide.month} onClose={() => setPicked(null)} />}
+        {product && <ProductStory product={product} month={guide.month} guide={guide} onClose={() => setPicked(null)} />}
       </section>
     </div>
   );
@@ -97,8 +101,9 @@ function MonthPicker({ month, onMonth }: { month: number; onMonth: (month: numbe
   );
 }
 
-// 꽃 카드. 탐라아라길 꽃술이 된 꽃(aragil)은 그 술의 이름을 작은 꼬리표로 붙입니다(구매 단추는 두지 않습니다).
-function FlowerCard({ flower }: { flower: LocalFlower }) {
+// 꽃 카드. 이 꽃으로 빚은 술이 찾기에 있으면 그 술을 꼬리표로 이어 보입니다(누르면 찾기의 그 술로).
+// 찾기에는 없지만 탐라아라길 꽃술이 된 꽃(aragil)은 그 술의 이름만 작게 적습니다(구매 단추는 두지 않습니다).
+function FlowerCard({ flower, cards, groups }: { flower: LocalFlower; cards: SoolCard[]; groups: SoolGroup[] }) {
   return (
     <li className={`space-y-2 rounded-card border border-gold/30 bg-hanji p-5 transition-opacity ${flower.in_bloom ? "" : "opacity-50"}`}>
       <div className="flex flex-wrap items-center gap-2">
@@ -107,13 +112,55 @@ function FlowerCard({ flower }: { flower: LocalFlower }) {
         <span className="ml-auto text-xs font-semibold text-gold">{seasonText(flower.months)}</span>
       </div>
       <p className="text-sm leading-relaxed text-muted">{flower.story}</p>
-      {flower.aragil && (
-        <p className="border-t border-gold/30 pt-3 text-xs">
-          <span className="text-gold">탐라아라길 꽃술 · </span>
-          <span className="font-serif font-bold text-meok">{flower.aragil}</span>
-        </p>
+      {cards.length > 0 ? (
+        <MadeWith label="이 꽃으로 빚은 술" cards={cards} groups={groups} />
+      ) : (
+        flower.aragil && (
+          <p className="border-t border-gold/30 pt-3 text-xs">
+            <span className="text-gold">탐라아라길 꽃술 · </span>
+            <span className="font-serif font-bold text-meok">{flower.aragil}</span>
+          </p>
+        )
       )}
     </li>
+  );
+}
+
+// 이 꽃 · 특산품으로 빚은 술 꼬리표들 — 같은 이름은 한 번만, 앞의 몇 가지와 "외 N종". 누르면 찾기의 그 술 카드로 갑니다.
+function MadeWith({ label, cards, groups, max = 3 }: { label: string; cards: SoolCard[]; groups: SoolGroup[]; max?: number }) {
+  const uniq = cards.filter((c, i) => cards.findIndex((x) => x.maker.name === c.maker.name) === i);
+  const shown = uniq.slice(0, max);
+  return (
+    <div className="space-y-2 border-t border-gold/30 pt-3">
+      <p className="text-[11.5px] font-bold tracking-[0.16em] text-[#8f6d37]">{label}</p>
+      <ul className="flex flex-wrap gap-1.5">
+        {shown.map(({ maker }) => {
+          const entry = drinkIcon(groups.find((g) => g.id === maker.type)?.icon ?? "");
+          return (
+            <li key={maker.name}>
+              <Link
+                href={soolMakerHref(maker)}
+                title={`찾기에서 ${maker.name} 보기`}
+                className="group inline-flex items-center gap-1.5 rounded-pill border border-gold/50 bg-surface py-1 pl-1 pr-2.5 text-xs font-semibold text-meok transition-colors hover:border-gold hover:bg-gold/10"
+              >
+                <span className={`flex h-5 w-5 items-center justify-center rounded-full ${entry.tone.soft} ${entry.tone.ink}`}>
+                  <entry.icon size={12} strokeWidth={2} aria-hidden="true" />
+                </span>
+                {maker.name}
+                <ArrowRight size={12} aria-hidden="true" className="text-gold transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          );
+        })}
+        {uniq.length > shown.length && (
+          <li>
+            <Link href={soolGroupHref("")} className="inline-flex items-center gap-1 px-1.5 py-1 text-xs font-semibold text-gold hover:underline">
+              외 {uniq.length - shown.length}종 · 찾기에서 더 보기
+            </Link>
+          </li>
+        )}
+      </ul>
+    </div>
   );
 }
 
@@ -145,7 +192,7 @@ function ProductButton({ product, selected, onPick }: { product: LocalProduct; s
 }
 
 // 고른 특산품의 이야기. 위는 먹색 머리(이름 · 제철 띠), 아래는 한지 바탕에 지도 · 즐기는 법 · 다루는 곳.
-function ProductStory({ product, month, onClose }: { product: LocalProduct; month: number; onClose: () => void }) {
+function ProductStory({ product, month, guide, onClose }: { product: LocalProduct; month: number; guide: LocalGuide; onClose: () => void }) {
   // 고르면 그쪽으로 부드럽게 내려 보여 줍니다. 처음 열려 있는 것은 움직이지 않습니다.
   const ref = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -158,6 +205,15 @@ function ProductStory({ product, month, onClose }: { product: LocalProduct; mont
   }, [product.id]);
   const entry = productIcon(product.kind);
   const everywhere = product.regions.length === 0;
+  // 이 특산품으로 만든 술과 그 양조장 — 지도에 표시로 올리고, "다루는 곳"에 술로 이어 줍니다
+  const router = useRouter();
+  const cards = drinksMadeWith(product.name, guide.drinks, guide.company.name);
+  const breweries = breweriesOfCards(cards, guide.breweries);
+  const points = breweries.map((b) => ({ id: b.name, name: b.name, lat: b.lat, lng: b.lng, icon: b.icon }));
+  const goBrewery = (id: string) => {
+    const card = cards.find((c) => c.maker.brewery === id);
+    if (card) router.push(soolMakerHref(card.maker));
+  };
 
   return (
     <article ref={ref} aria-live="polite" aria-label={`${product.name} 이야기`} className="scroll-mt-24 overflow-hidden rounded-card border border-gold/40">
@@ -183,6 +239,9 @@ function ProductStory({ product, month, onClose }: { product: LocalProduct; mont
         <section aria-label="나는 곳" className="space-y-4">
           <Label>나는 곳</Label>
           <JejuMap
+            points={points}
+            marker="brewery"
+            onPick={points.length > 0 ? goBrewery : undefined}
             highlight={everywhere ? ALL_REGIONS : product.regions}
             label={`${product.name}이(가) 나는 곳: ${everywhere ? "제주 전역" : product.regions.join(", ")}`}
           />
@@ -198,6 +257,9 @@ function ProductStory({ product, month, onClose }: { product: LocalProduct; mont
               ))
             )}
           </p>
+          {points.length > 0 && (
+            <p className="text-xs text-muted">지도의 양조장 표시는 이 특산품으로 만든 술을 빚는 곳이에요. 누르면 찾기의 그 술로 가요.</p>
+          )}
         </section>
 
         <div className="space-y-8">
@@ -220,7 +282,7 @@ function ProductStory({ product, month, onClose }: { product: LocalProduct; mont
 
           <section aria-label="다루는 곳" className="space-y-4">
             <Label>다루는 곳</Label>
-            {product.places.length === 0 ? (
+            {product.places.length === 0 && cards.length === 0 ? (
               <p className="text-sm text-muted">소개할 곳을 고르고 있어요.</p>
             ) : (
               <ul className="space-y-3">
@@ -242,6 +304,7 @@ function ProductStory({ product, month, onClose }: { product: LocalProduct; mont
                 })}
               </ul>
             )}
+            {cards.length > 0 && <MadeWith label="이 특산품으로 만든 제주 술" cards={cards} groups={guide.sool_groups} max={4} />}
           </section>
         </div>
       </div>
