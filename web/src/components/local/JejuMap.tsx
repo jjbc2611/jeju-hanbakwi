@@ -54,8 +54,6 @@ type Props = {
   label?: string;
   /** 지도 오른쪽 아래에 얹는 범례 */
   legend?: ReactNode;
-  /** 세로를 줄여 바다 가장자리를 잘라 보여 줍니다(가로는 그대로). */
-  compact?: boolean;
 };
 
 // 표시 사이의 가장 가까운 거리(그림 지도 단위, 가로 830 기준). 표시 지름보다 조금 크게.
@@ -85,13 +83,9 @@ const NONE: Tint = { className: GOLD, opacity: 0 };
 const GAP_FILL = 2.2;
 
 // 이름 글자 둘레의 한지빛 테두리 — 경계선 · 한라산 위에 놓여도 글자가 또렷하게. 테두리를 글자 뒤에 그립니다(paint-order).
-// compact 일 때 위 · 아래에서 잘라 내는 바다(지도 단위) — 섬과 작은 섬 이름은 남깁니다.
-const CROP_TOP = 30;
-const CROP_BOTTOM = 70;
-
 const HALO = { stroke: "var(--color-hanji)", strokeWidth: 3, strokeLinejoin: "round", paintOrder: "stroke" } as const;
 
-export function JejuMap({ points = [], selected = null, dimmed, onPick, marker = "sul", highlight, label, legend, compact }: Props) {
+export function JejuMap({ points = [], selected = null, dimmed, onPick, marker = "sul", highlight, label, legend }: Props) {
   // 한 화면에 지도가 둘 이상 있어도 물결 무늬 · 섬 모양 자르기(clipPath)의 이름이 겹치지 않게 합니다
   const uid = `jeju-${useId().replace(/:/g, "")}`;
   const spots = useMemo(() => spreadPoints(points.map((p) => project(p.lng, p.lat)), MARKER_GAP), [points]);
@@ -107,11 +101,7 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
   };
 
   return (
-    <div
-      className="relative w-full overflow-hidden rounded-card border border-gold/40 bg-bada/10"
-      style={compact ? { aspectRatio: `${VIEW.w} / ${VIEW.h - CROP_TOP - CROP_BOTTOM}` } : undefined}
-    >
-      <div className="relative" style={compact ? { marginTop: `-${(CROP_TOP / VIEW.w) * 100}%` } : undefined}>
+    <div className="relative w-full overflow-hidden rounded-card border border-gold/40 bg-bada/10">
       <svg viewBox={VIEW_BOX} className="block h-auto w-full" role="img" aria-label={label ?? DEFAULT_LABEL}>
         <defs>
           {/* 물결 무늬 — 바다 */}
@@ -252,8 +242,6 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
           </span>
         ) : null,
       )}
-
-      </div>
 
       {legend && <div className="absolute bottom-3 right-3 z-20">{legend}</div>}
     </div>

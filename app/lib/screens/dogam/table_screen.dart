@@ -101,7 +101,6 @@ class TableScreen extends StatelessWidget {
                 highlight: chosen == null ? null : [chosen.region],
                 label: '제주 전통주 구매처와 프로모션을 하는 곳 지도',
                 legend: const _Legend(),
-                compact: true,
               ),
             ),
             for (final group in promosByCity(promos))
