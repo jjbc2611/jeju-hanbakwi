@@ -35,6 +35,16 @@ export function colorsInMonth(colors: LocalColor[], month: number): LocalColor[]
   return colors.filter((c) => c.months.includes(month));
 }
 
+/** 제철 달들을 "11월 – 3월" 처럼 한 줄로(연말을 넘어도 이어서). 12달 모두면 "사계절", 비면 "". */
+export function monthRange(months: number[]): string {
+  if (months.length === 0) return "";
+  if (new Set(months).size >= 12) return "사계절";
+  const has = new Set(months);
+  const start = months.find((m) => !has.has(m === 1 ? 12 : m - 1)) ?? months[0];
+  const end = months.find((m) => !has.has(m === 12 ? 1 : m + 1)) ?? months[months.length - 1];
+  return start === end ? `${start}월` : `${start}월 – ${end}월`;
+}
+
 /** 계절 탭에 맞는 빛의 id. 전체(빈 글자)면 모든 빛. 겹치는 달이 하나라도 있으면 그 계절의 빛입니다. */
 export function colorIdsInSeason(colors: LocalColor[], season: string): string[] {
   const months = SEASONS.find((s) => s.id === season)?.months ?? [];
