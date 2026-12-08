@@ -690,7 +690,8 @@ OPT_URL = r"^(https?://.*)?$"
 
 
 class AdminBrewery(Brewery):
-    sort: int = 0       # 화면에 보일 차례(작은 수가 앞)
+    sort: int = 0           # 화면에 보일 차례(작은 수가 앞). 이 값이 목록의 커서입니다
+    hidden: bool = False    # 숨김: 사용자 화면에서만 빠지고 관리자 목록에는 남습니다
 
 
 class BreweryCreate(BaseModel):
@@ -724,16 +725,18 @@ class BreweryPatch(BaseModel):
     url: str | None = Field(default=None, max_length=300, pattern=OPT_URL)
     products: list[str] | None = Field(default=None, max_length=20)
     visit: str | None = Field(default=None, max_length=300)
-    sort: int | None = Field(default=None, ge=0, le=9999)
+    hidden: bool | None = None
 
 
 class AdminBreweryPage(BaseModel):
     items: list[AdminBrewery]
+    next_cursor: int | None = None
     total: int
 
 
 class AdminDrink(LocalDrink):
     sort: int = 0
+    hidden: bool = False
 
 
 class DrinkCreate(BaseModel):
@@ -757,9 +760,10 @@ class DrinkPatch(BaseModel):
     story: str | None = Field(default=None, max_length=500)
     taste: str | None = Field(default=None, max_length=200)
     pairing: list[str] | None = Field(default=None, max_length=20)
-    sort: int | None = Field(default=None, ge=0, le=9999)
+    hidden: bool | None = None
 
 
 class AdminDrinkPage(BaseModel):
     items: list[AdminDrink]
+    next_cursor: int | None = None
     total: int

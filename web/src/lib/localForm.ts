@@ -44,7 +44,10 @@ const DRINK_FIELDS: FieldDef[] = [
 
 export const FIELDS: Record<LocalKind, FieldDef[]> = { breweries: BREWERY_FIELDS, drinks: DRINK_FIELDS };
 
-export type LocalRow = { id: string; sort: number; name: string } & Record<string, unknown>;
+export type LocalRow = { id: string; sort: number; name: string; hidden?: boolean } & Record<string, unknown>;
+
+/** GET /admin/breweries · /admin/drinks 의 한 묶음. 보기 필터: "" = 전체, "false" = 보이는 것, "true" = 숨긴 것 */
+export type LocalHiddenFilter = "" | "true" | "false";
 export type LocalValues = Record<string, string>;
 
 const toText = (value: unknown): string => {

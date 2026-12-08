@@ -166,14 +166,12 @@ export const getAdminSpots = (token: string, params: AdminSpotsParams = {}) =>
   request<AdminSpotPage>(`/admin/spots${buildQuery(params)}`, { token });
 export const createAdminSpot = (token: string, body: SpotCreate) =>
   request<AdminSpot>("/admin/spots", { method: "POST", body, token });
-// 양조장 · 제주 술(도감 표) 관리. 지우는 주소가 있습니다(여행지와 달리 숨김 칸이 없어서).
-export const getAdminLocal = (token: string, kind: LocalKind, q?: string) =>
-  request<{ items: LocalRow[]; total: number }>(`/admin/${kind}${buildQuery({ q })}`, { token });
+// 양조장 · 제주 술(도감 표) 관리. 지우는 주소는 없고 숨깁니다. 목록은 다른 목록과 같은 커서 방식입니다.
+export const getAdminLocal = (token: string, kind: LocalKind, params: CursorParams & { q?: string; hidden?: boolean } = {}) =>
+  request<CursorPage<LocalRow> & { total: number }>(`/admin/${kind}${buildQuery(params)}`, { token });
 export const createAdminLocal = (token: string, kind: LocalKind, body: Record<string, unknown>) =>
   request<LocalRow>(`/admin/${kind}`, { method: "POST", body, token });
 export const updateAdminLocal = (token: string, kind: LocalKind, id: string, changes: Record<string, unknown>) =>
   request<LocalRow>(`/admin/${kind}/${encodeURIComponent(id)}`, { method: "PATCH", body: changes, token });
-export const deleteAdminLocal = (token: string, kind: LocalKind, id: string) =>
-  request<void>(`/admin/${kind}/${encodeURIComponent(id)}`, { method: "DELETE", token });
 export const updateAdminSpot = (token: string, id: number, changes: SpotPatch) =>
   request<AdminSpot>(`/admin/spots/${id}`, { method: "PATCH", body: changes, token });
