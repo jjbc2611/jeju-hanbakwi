@@ -158,7 +158,7 @@ export function breweriesOfCards(cards: SoolCard[], breweries: Brewery[]): Brewe
 }
 
 /** 카드 목록에서 maker 이름의 카드가 있는 쪽(1부터). 없으면 1. */
-export function pageOfMaker(cards: Pick<SoolCard, "maker">[], makerName: string, size = SOOL_PAGE_SIZE): number {
+export function pageOfMaker(cards: { maker: Pick<DrinkMaker, "name"> }[], makerName: string, size = SOOL_PAGE_SIZE): number {
   const i = cards.findIndex((c) => c.maker.name === makerName);
   return i < 0 ? 1 : Math.floor(i / size) + 1;
 }

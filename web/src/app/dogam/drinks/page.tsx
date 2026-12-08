@@ -8,12 +8,13 @@
 // 분류는 누구나 아는 술 갈래(제주 막걸리 · 소주 · 맥주 …) 하나로 나눕니다(서버의 sool_groups).
 // "전체"일 때는 분류마다의 그림 바로가기를, 분류를 고르면 그 분류의 짧은 소개를 위에 보여 줍니다.
 // 주소에 ?group=<id> 가 있으면 그 분류를 고른 채로 엽니다(홈 · 경험하기 · 나의 제주술 등이 이 주소로 잇습니다).
-import { useRef, useState } from "react";
+// 거기에 &maker=<술 이름> 도 있으면(제주알기의 꽃 · 특산품 술) 그 술이 있는 쪽을 열고, 그 카드를 금빛 테로 눈에 띄게 합니다.
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { ChapterHead, FlowerSeal, IconBadge, LocalNotice } from "@/components/local/LocalParts";
 import { Empty, ErrorBox, Loading } from "@/components/States";
-import { filledGroups, flowerSealTone, pageOf, photoCredit, SOOL_PAGE_SIZE, soolCards, soolLink, type SoolCard } from "@/lib/aragil";
+import { filledGroups, flowerSealTone, pageOf, pageOfMaker, photoCredit, SOOL_PAGE_SIZE, soolCards, soolLink, type SoolCard } from "@/lib/aragil";
 import { drinkIcon } from "@/lib/localIcons";
 import type { Brewery, LocalGuide, SoolGroup } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
@@ -37,10 +38,20 @@ export default function DrinksPage() {
   );
 }
 
+/** 주소의 &maker= 술 이름. 없으면 "". */
+function startMaker(): string {
+  if (typeof window === "undefined") return "";
+  return new URLSearchParams(window.location.search).get("maker") ?? "";
+}
+
 function Drinks({ guide }: { guide: LocalGuide }) {
   // 다른 메뉴에서 "?group=soju" 로 들어오면 그 갈래를 고른 채로 엽니다(자료를 받은 뒤 그리므로 브라우저에서만 읽힘)
   const [group, setGroup] = useState(() => startGroup(guide.sool_groups));
-  const [page, setPage] = useState(1);
+  // 가리킨 술이 있는 쪽을 처음부터 엽니다(분류 안에서 12장씩 나눈 쪽)
+  const [hot] = useState(startMaker);
+  const [page, setPage] = useState(() =>
+    pageOfMaker(soolCards(guide.drinks, startGroup(guide.sool_groups), guide.company.name), startMaker()),
+  );
   const listTop = useRef<HTMLDivElement>(null);
   // 술 카드가 하나도 없는 분류는 단추를 만들지 않습니다
   const groups = filledGroups(guide.sool_groups, guide.drinks);
@@ -96,6 +107,7 @@ function Drinks({ guide }: { guide: LocalGuide }) {
                 card={card}
                 group={find(card.maker.type)}
                 ours={card.maker.brewery === guide.company.name}
+                hot={!!hot && card.maker.name === hot}
                 breweries={guide.breweries}
               />
             ))}
@@ -189,7 +201,7 @@ function GroupIntro({ group, count }: { group: SoolGroup; count: number }) {
 
 // 술 카드 한 장 — 사진(없으면 분류 그림과 "이미지 준비 중") · 분류 알약 · 이름 · 양조장 · 도수 · 짧은 소개.
 // 카드 전체가 상세 페이지 링크입니다. 바깥 사이트는 새 창으로, 우리 사이트 안(탐라아라길 소개)은 그대로 엽니다.
-function SoolItem({ card, group, ours, breweries }: { card: SoolCard; group?: SoolGroup; ours: boolean; breweries: Brewery[] }) {
+function SoolItem({ card, group, ours, hot, breweries }: { card: SoolCard; group?: SoolGroup; ours: boolean; hot: boolean; breweries: Brewery[] }) {
   const { maker } = card;
   const entry = drinkIcon(group?.icon ?? "");
   const Icon = entry.icon;
@@ -202,8 +214,14 @@ function SoolItem({ card, group, ours, breweries }: { card: SoolCard; group?: So
   const photo = maker.image && !broken ? maker.image : "";
   const credit = photoCredit(photo);
   const inside = link.href.startsWith("/");
-  const cardClass =
-    "group flex h-full flex-col overflow-hidden rounded-card border border-gold/30 bg-surface transition-all hover:-translate-y-0.5 hover:border-gold hover:shadow-md";
+  // 다른 화면에서 이 술을 가리키며 왔으면 가운데로 내려 보이고 금빛 테를 두릅니다
+  const ref = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (hot) ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [hot]);
+  const cardClass = `group flex h-full flex-col overflow-hidden rounded-card border bg-surface transition-all hover:-translate-y-0.5 hover:border-gold hover:shadow-md ${
+    hot ? "border-gold shadow-lg ring-2 ring-gold" : "border-gold/30"
+  }`;
   const body = (
     <>
         <span className={`relative block aspect-[4/3] overflow-hidden ${photo ? "bg-white" : "bg-hanji"}`}>
@@ -253,7 +271,7 @@ function SoolItem({ card, group, ours, breweries }: { card: SoolCard; group?: So
     </>
   );
   return (
-    <li>
+    <li ref={ref}>
       {inside ? (
         <Link href={link.href} className={cardClass}>
           {body}
