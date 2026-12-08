@@ -39,6 +39,10 @@ class Dogam {
   static const String seal = '술'; // 로고 도장에 새긴 글자
   static const String tagline = '제주의 계절을, 한 잔에.';
   static const String notice = '학습용 결과물입니다. 공식 안내가 아닙니다. 술은 만 19세부터 살 수 있고, 마신 날에는 운전하지 않습니다.';
+  // 이용 문의 — 학습용으로 지어낸 가상의 연락처입니다(실제로 연결되지 않습니다). 웹(brand.ts)도 같은 값.
+  static const String phone = '064-700-1234';
+  static const String email = 'hello@tamra-aragil.example';
+  static const String contactHours = '평일 10:00 ~ 17:00';
 
   /// 도감의 여섯 장. [mark] 는 장 머리에 크게 쓰는 차례 번호입니다(한자 대신 숫자).
   static const List<DogamPage> pages = [

@@ -17,6 +17,22 @@ export function DogamFooter() {
           </p>
           <p className="max-w-md font-serif leading-relaxed text-hanji/70">{DOGAM.tagline}</p>
           <p className="max-w-md text-xs leading-relaxed text-hanji/50">{DOGAM.notice}</p>
+          <div className="space-y-1 border-t border-gold/20 pt-4 text-xs text-hanji/60">
+            <p className="font-semibold text-gold/80">이용 문의</p>
+            <p>
+              전화{" "}
+              <a href={`tel:${DOGAM.contact.phone.replace(/-/g, "")}`} className="hover:text-hanji hover:underline">
+                {DOGAM.contact.phone}
+              </a>{" "}
+              · {DOGAM.contact.hours}
+            </p>
+            <p>
+              이메일{" "}
+              <a href={`mailto:${DOGAM.contact.email}`} className="hover:text-hanji hover:underline">
+                {DOGAM.contact.email}
+              </a>
+            </p>
+          </div>
         </div>
         <nav aria-label="도감 메뉴(바닥글)">
           <ul className="grid grid-cols-2 gap-x-6 gap-y-4">
