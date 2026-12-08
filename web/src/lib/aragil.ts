@@ -118,6 +118,51 @@ export function soolCards(drinks: LocalDrink[], group: string, first = ""): Sool
   return [...cards.filter((c) => c.maker.brewery === first), ...cards.filter((c) => c.maker.brewery !== first)];
 }
 
+/** 이름만으로 열쇠말을 못 잡는 특산품의 열쇠말. */
+const KEYWORD_OVERRIDES: Record<string, string[]> = { 오메기떡: ["오메기"] };
+
+/**
+ * 꽃 · 특산품 이름에서 술 소개글에서 찾을 열쇠말. ("메밀꽃" → 메밀, "노지 감귤" → 감귤, "녹차 (햇차)" → 녹차)
+ * 괄호 안 설명을 빼고 마지막 낱말을 쓰며, 꽃 이름 끝의 "꽃"은 뗍니다. 두 글자 미만이면 맞는 술을 찾지 않습니다.
+ */
+export function relatedKeywords(name: string): string[] {
+  if (KEYWORD_OVERRIDES[name]) return KEYWORD_OVERRIDES[name];
+  const last = name.replace(/\(.*?\)/g, "").trim().split(/\s+/).pop() ?? "";
+  const key = last.length > 2 && last.endsWith("꽃") ? last.slice(0, -1) : last;
+  return key.length >= 2 ? [key] : [];
+}
+
+/**
+ * 이 꽃 · 특산품을 쓴 술 카드. 양조장이 적은 술 이름 · 소개글(maker.name · note)과 술 갈래 이름에 열쇠말이 든 것만 고릅니다.
+ * first 에 양조장 이름을 주면 그 양조장의 술을 앞에 둡니다. 맞는 술이 없으면 빈 목록입니다.
+ */
+export function drinksMadeWith(name: string, drinks: LocalDrink[], first = ""): SoolCard[] {
+  const keys = relatedKeywords(name);
+  if (keys.length === 0) return [];
+  return soolCards(drinks, "", first).filter(({ maker, drink }) => keys.some((k) => `${maker.name} ${maker.note} ${drink.name}`.includes(k)));
+}
+
+/** 찾기에서 이 술 카드를 바로 보여 주는 주소 — 그 술의 분류를 열고, 카드가 있는 쪽으로 넘겨 눈에 띄게 합니다. */
+export function soolMakerHref(maker: Pick<DrinkMaker, "type" | "name">): string {
+  return `/dogam/drinks?group=${encodeURIComponent(maker.type)}&maker=${encodeURIComponent(maker.name)}`;
+}
+
+/** 카드들의 양조장을 자료의 양조장(위치가 있는 것)으로. 같은 양조장은 한 번만, 카드 차례대로. */
+export function breweriesOfCards(cards: SoolCard[], breweries: Brewery[]): Brewery[] {
+  const out: Brewery[] = [];
+  for (const { maker } of cards) {
+    const b = breweries.find((x) => x.name === maker.brewery);
+    if (b && !out.includes(b)) out.push(b);
+  }
+  return out;
+}
+
+/** 카드 목록에서 maker 이름의 카드가 있는 쪽(1부터). 없으면 1. */
+export function pageOfMaker(cards: Pick<SoolCard, "maker">[], makerName: string, size = SOOL_PAGE_SIZE): number {
+  const i = cards.findIndex((c) => c.maker.name === makerName);
+  return i < 0 ? 1 : Math.floor(i / size) + 1;
+}
+
 /** 분류 가운데 술이 하나라도 있는 것만(서버가 준 차례대로). 빈 분류는 메뉴에 두지 않습니다. */
 export function filledGroups(groups: SoolGroup[], drinks: LocalDrink[]): SoolGroup[] {
   return groups.filter((g) => soolCards(drinks, g.id).length > 0);
