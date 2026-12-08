@@ -408,8 +408,8 @@ class _Drinks extends StatelessWidget {
   }
 }
 
-// 05 — 양조장 지도. 표시를 누르면 양조장 찾아가기 화면으로 갑니다.
-// 스무 곳을 다 늘어놓지 않고, 바로 가 볼 수 있는(탐방 · 체험이 되는) 양조장만 짧게 보여 준 뒤 "모두 보기"로 잇습니다(웹과 같음).
+// 05 — 양조장 지도. 지도 가운데에 큰 양조장 그림 하나를 두고, 지도나 아래 카드 어디를 눌러도 양조장 찾아가기 화면으로 갑니다(웹과 같음).
+// 스무 곳을 다 늘어놓지 않고, 바로 가 볼 수 있는(탐방 · 체험이 되는) 양조장만 짧게 보여 줍니다.
 class _Breweries extends StatelessWidget {
   const _Breweries({required this.guide});
   final LocalGuide guide;
@@ -424,14 +424,44 @@ class _Breweries extends StatelessWidget {
       children: [
         const _SectionHead(id: DogamPageId.breweries, title: '양조장 찾아가기', line: '술이 익어 가는 마을로'),
         const SizedBox(height: 12),
-        JejuMapView(
-          points: [for (final b in all) MapPoint(id: b.id, name: b.name, lat: b.lat, lng: b.lng, visit: b.visit.isNotEmpty)],
-          marker: MapMarker.brewery,
-          onPick: (_) => openDogamPage(context, DogamPageId.breweries),
-          label: '양조장 지도',
+        GestureDetector(
+          onTap: () => openDogamPage(context, DogamPageId.breweries),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const JejuMapView(label: '양조장 지도'),
+              Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                  width: 84,
+                  height: 84,
+                  decoration: BoxDecoration(
+                    color: BreweryMark.soft,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 4),
+                    boxShadow: [
+                      BoxShadow(color: DogamColors.gold.withValues(alpha: 0.4), spreadRadius: 4),
+                      const BoxShadow(color: Color(0x40000000), blurRadius: 10, offset: Offset(0, 4)),
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: const BreweryGlyph(size: 46),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(color: DogamColors.meok, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                  child: Text('양조장 ${all.length}곳 찾아가기',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
+                ),
+              ]),
+            ],
+          ),
         ),
         const SizedBox(height: 14),
-        Container(
+        InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          onTap: () => openDogamPage(context, DogamPageId.breweries),
+          child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -477,15 +507,16 @@ class _Breweries extends StatelessWidget {
                   ),
               ],
               const SizedBox(height: 8),
-              SizedBox(
+              Container(
                 width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: DogamColors.meok, foregroundColor: DogamColors.hanji, shape: const StadiumBorder()),
-                  onPressed: () => openDogamPage(context, DogamPageId.breweries),
-                  child: Text('양조장 ${all.length}곳 모두 보기 →'),
-                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(color: DogamColors.meok, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                alignment: Alignment.center,
+                child: Text('양조장 ${all.length}곳 모두 보기 →',
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: DogamColors.hanji)),
               ),
             ],
+          ),
           ),
         ),
       ],

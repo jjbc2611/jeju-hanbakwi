@@ -8,13 +8,12 @@
 // 숫자 요약(술 몇 가지 · 양조장 몇 곳)은 자료가 아직 다 모이지 않아 보여 주지 않습니다. 한자도 쓰지 않습니다.
 // 도수 · 원료 같은 제품 정보는 회사에 확인하라는 조건이 있어, 탐라아라길의 술은 이름과 구매 단추만 둡니다.
 // 제주다움은 직접 그린 그림(JejuScenes — 한라산 · 오름 · 동백 · 초가 · 돌하르방)으로 냅니다. 사진이 아니라 저작권 걱정이 없습니다.
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Footprints, Sparkles } from "lucide-react";
 import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { MineStage } from "@/components/local/mine/MineStage";
-import { JejuMap, type MapPoint } from "@/components/local/JejuMap";
+import { JejuMap } from "@/components/local/JejuMap";
 import { CamelliaGyul, Choga, Dolhareubang, JejuLandscape, Onggi } from "@/components/local/JejuScenes";
 import { AgeNote, BuyButton, FlowerSeal, IconBadge, LocalNotice, PairingSeal } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
@@ -258,22 +257,28 @@ function Drinks({ guide }: { guide: LocalGuide }) {
   );
 }
 
-// 05 — 양조장 지도. 그림을 누르면 양조장 찾아가기 화면으로 갑니다.
-// 오른쪽은 스무 곳을 다 늘어놓지 않고, 바로 가 볼 수 있는(탐방 · 체험이 되는) 양조장만 짧게 보여 준 뒤 "모두 보기"로 잇습니다.
+// 05 — 양조장 지도. 지도 가운데에 큰 양조장 그림 하나를 두고, 지도나 오른쪽 칸 어디를 눌러도 양조장 찾아가기 화면으로 갑니다.
+// 오른쪽은 스무 곳을 다 늘어놓지 않고, 바로 가 볼 수 있는(탐방 · 체험이 되는) 양조장만 짧게 보여 줍니다.
 function Breweries({ guide }: { guide: LocalGuide }) {
-  const router = useRouter();
-  const points: MapPoint[] = useMemo(
-    () => guide.breweries.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng, visit: !!b.visit })),
-    [guide.breweries],
-  );
   const visitable = guide.breweries.filter((b) => b.visit);
   const cities = ["제주시", "서귀포시"].map((c) => `${c} ${guide.breweries.filter((b) => b.area === c).length}`);
   return (
     <section className="space-y-8">
       <SectionHead page={BREWERIES} title="양조장 찾아가기" line="술이 익어 가는 마을로" art={<Choga className="h-16 w-auto" />} />
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-        <JejuMap points={points} marker="brewery" selected={null} dimmed={() => false} onPick={() => router.push(BREWERIES.href)} />
-        <div className="space-y-5 rounded-card bg-hanji p-6 ring-1 ring-gold/30">
+        <Link href={BREWERIES.href} aria-label="양조장 찾아가기로 가기" className="group relative block">
+          <JejuMap label="양조장 지도" />
+          <span className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3">
+            <span className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-yuchae/25 text-meok shadow-lg ring-4 ring-gold/40 transition-transform group-hover:scale-105">
+              <BreweryIcon size={60} />
+            </span>
+            <span className="rounded-pill bg-meok px-4 py-1.5 text-sm font-semibold text-hanji shadow-md">양조장 {guide.breweries.length}곳 찾아가기</span>
+          </span>
+        </Link>
+        <Link
+          href={BREWERIES.href}
+          className="block space-y-5 rounded-card bg-hanji p-6 ring-1 ring-gold/30 transition-shadow hover:shadow-md hover:ring-gold/60"
+        >
           <div>
             <p className="font-serif text-4xl font-bold text-meok">
               {guide.breweries.length}
@@ -304,14 +309,11 @@ function Breweries({ guide }: { guide: LocalGuide }) {
               </ul>
             </div>
           )}
-          <Link
-            href={BREWERIES.href}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-pill bg-meok px-5 py-2.5 text-sm font-semibold text-hanji transition-colors hover:bg-bam"
-          >
+          <span className="flex w-full items-center justify-center gap-2 rounded-pill bg-meok px-5 py-2.5 text-sm font-semibold text-hanji">
             양조장 {guide.breweries.length}곳 모두 보기
             <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
+          </span>
+        </Link>
       </div>
     </section>
   );
