@@ -45,7 +45,7 @@ keytool -genkey -v -keystore $env:USERPROFILE\upload-keystore.jks -keyalg RSA -k
 
 ```powershell
 cd app
-flutter build appbundle --release --dart-define=API_URL=https://jeju-hanbakwi-api-ten.vercel.app --dart-define=WEB_URL=https://jeju-hanbakwi-sand.vercel.app --dart-define=SUPABASE_URL=<공개 주소> --dart-define=SUPABASE_ANON_KEY=<공개 anon 키>
+flutter build appbundle --release --dart-define=API_URL=https://jeju-hanbakwi-api-ten.vercel.app --dart-define=WEB_URL=https://jeju-sool-dogam.vercel.app --dart-define=SUPABASE_URL=<공개 주소> --dart-define=SUPABASE_ANON_KEY=<공개 anon 키>
 ```
 
 결과: `app/build/app/outputs/bundle/release/app-release.aab`

@@ -38,7 +38,7 @@
 
 | 무엇 | 어디 |
 |---|---|
-| 웹 (Vercel) | <https://jeju-hanbakwi-sand.vercel.app/dogam> |
+| 웹 (Vercel) | <https://jeju-sool-dogam.vercel.app/dogam> |
 | 서버 (Vercel) | <https://jeju-hanbakwi-api-ten.vercel.app/docs> |
 | 기능 소개 영상 (1분 59초, 합성 음성 해설 · 자막) | [portfolio/tamra-aragil-intro.mp4](portfolio/tamra-aragil-intro.mp4) — 파일을 누른 뒤 "View raw" 로 내려받아 봅니다 |
 | 포트폴리오 (pptx 21장 · 같은 내용 pdf) | [portfolio/tamra-aragil.pptx](portfolio/tamra-aragil.pptx) · [portfolio/tamra-aragil.pdf](portfolio/tamra-aragil.pdf) |
@@ -75,7 +75,7 @@
 - **서버**: 도감 자료를 DB 표(`local_*`, 마이그레이션 005 · 006)로 옮기고, 특산품 산지 · 쓰임 · 다루는 곳, 술 취향 정보, 음식 × 술 20쌍, 제주의 빛 8가지, 즐기기 자료를 `GET /topics/local` 하나로 내줌
 - **웹**: `/dogam` 을 따로 서는 홈페이지로(사이트 첫 화면도 도감 홈), 직접 그린 섬 풍경 · 읍면 그림 지도 · 술 그림, 01 나의 제주술 네 갈래, 06 즐기기 오프라인 · 온라인
 - **앱**: 첫 화면을 도감 홈으로, 웹의 화면을 앱으로 옮기고 그림 · 글꼴(Noto Serif KR)을 웹과 같게, Flutter 3.50 에 맞춘 안드로이드 빌드
-- **개인정보 동의**: 처음 로그인(회원 가입) 전에 [필수] 수집 · 이용 동의 · 만 19세 이상 · 처리방침 확인을 받고, 서버가 사용자별로 동의서 판을 기록(동의 전에는 찜 · 일정 저장을 막음). 처리방침은 웹 [`/privacy`](https://jeju-hanbakwi-sand.vercel.app/privacy)
+- **개인정보 동의**: 처음 로그인(회원 가입) 전에 [필수] 수집 · 이용 동의 · 만 19세 이상 · 처리방침 확인을 받고, 서버가 사용자별로 동의서 판을 기록(동의 전에는 찜 · 일정 저장을 막음). 처리방침은 웹 [`/privacy`](https://jeju-sool-dogam.vercel.app/privacy)
 - 디자인은 바꾸기 전에 예시본을 먼저 만들어 확인받고, 화면 변경은 웹과 앱에 함께 반영
 
 ## 6. 배운 점
@@ -204,7 +204,7 @@ cd app; flutter analyze; flutter test
 
 | 조각 | Vercel 프로젝트 | 주소 |
 |---|---|---|
-| 웹 (`web/`) | 웹 프로젝트 | <https://jeju-hanbakwi-sand.vercel.app/> |
+| 웹 (`web/`) | 웹 프로젝트 | <https://jeju-sool-dogam.vercel.app/> |
 | 서버 (`api/`) | `jeju-hanbakwi-api` | <https://jeju-hanbakwi-api-ten.vercel.app/> |
 
 처음 올리는 순서는 [배포 안내](docs/deploy.md).

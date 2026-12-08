@@ -11,7 +11,7 @@
 
 | 항목 | 상태 |
 |---|---|
-| 배포 웹 | https://jeju-hanbakwi-sand.vercel.app/dogam — `main` 에 합치면 Vercel 이 자동 배포 |
+| 배포 웹 | https://jeju-sool-dogam.vercel.app/dogam — `main` 에 합치면 Vercel 이 자동 배포 |
 | 배포 서버 | https://jeju-hanbakwi-api-ten.vercel.app (`/topics/local` 이 도감 자료) |
 | DB | Supabase 프로젝트 myjeju2. 마이그레이션 `supabase/migrations/` 의 009 · 010 은 배포 DB 에 실행 확인(그 앞 번호는 체크리스트의 각 칸 참고) |
 | 작업 브랜치 | `my-jeju` (여기서 작업 → PR → `main` 에 합침) |
