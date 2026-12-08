@@ -7,11 +7,11 @@ import { useAuth } from "@/components/AuthProvider";
 import { loadKey } from "@/lib/aiKey";
 import { ApiError, askChat, errorMessage, getChatQuota } from "@/lib/api";
 import { buildRequest, failureKind, type FailureKind } from "@/lib/chat";
-import type { Spot } from "@/lib/types";
+import type { ChatLink, ChatSite, Spot } from "@/lib/types";
 
-export type ChatLine = { role: "user" | "assistant"; content: string; sources?: Spot[] };
+export type ChatLine = { role: "user" | "assistant"; content: string; sources?: Spot[]; links?: ChatLink[] };
 
-export function useChat(open: boolean) {
+export function useChat(open: boolean, site: ChatSite = "main") {
   const { token } = useAuth();
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [sending, setSending] = useState(false);
@@ -40,8 +40,8 @@ export function useChat(open: boolean) {
       setSending(true);
       setError(null);
       try {
-        const result = await askChat(token, buildRequest(history, question), loadKey(window.localStorage));
-        setLines((prev) => [...prev, { role: "assistant", content: result.reply, sources: result.sources }]);
+        const result = await askChat(token, buildRequest(history, question), loadKey(window.localStorage), site);
+        setLines((prev) => [...prev, { role: "assistant", content: result.reply, sources: result.sources, links: result.links }]);
         setFreeLeft(result.free_left);
       } catch (e) {
         setError({ kind: e instanceof ApiError ? failureKind(e.status) : "other", message: errorMessage(e) });
@@ -50,7 +50,7 @@ export function useChat(open: boolean) {
         setSending(false);
       }
     },
-    [lines, sending, token],
+    [lines, sending, token, site],
   );
 
   return { lines, sending, error, freeLeft, send };

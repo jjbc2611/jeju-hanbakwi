@@ -12,6 +12,7 @@ import type {
   AdminUser,
   AdminUsersParams,
   ChatQuota,
+  ChatSite,
   ChatResponse,
   ChatTurn,
   CursorPage,
@@ -117,8 +118,8 @@ export const getLocalGuide = (month?: number | null) => request<LocalGuide>(`/to
 export const planTrip = (body: PlanRequest, options: { aiKey?: string | null; token?: string | null } = {}) =>
   request<PlanResponse>("/agent/plan", { method: "POST", body, ...options });
 // 챗봇은 로그인 없이도 씁니다(token 은 있으면 보냄). aiKey 가 있으면 무료 횟수를 쓰지 않고 내 키로 답합니다.
-export const askChat = (token: string | null, messages: ChatTurn[], aiKey?: string | null) =>
-  request<ChatResponse>("/agent/chat", { method: "POST", body: { messages }, token, aiKey });
+export const askChat = (token: string | null, messages: ChatTurn[], aiKey?: string | null, site: ChatSite = "main") =>
+  request<ChatResponse>("/agent/chat", { method: "POST", body: { messages, site }, token, aiKey });
 export const getChatQuota = (token: string | null) => request<ChatQuota>("/agent/chat/quota", { token });
 
 /** 내 AI 키가 쓸 수 있는 키인지 서버에 묻습니다. */

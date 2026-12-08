@@ -9,7 +9,7 @@ FastAPI 의 Depends(...) 에 넣는 함수입니다. 주소는 "무엇이 필요
   AI 에게 묻기 → 아래 get_ai_asker · get_key_checker
 """
 
-from services import chat_ai, plan_ai, weather
+from services import chat_ai, chat_dogam, plan_ai, weather
 
 
 def get_weather_service():
@@ -30,3 +30,8 @@ def get_key_checker():
 def get_chat_asker():
     """AI 챗봇에게 묻는 함수를 돌려줍니다. (테스트에서는 가짜 AI 로 바꿉니다)"""
     return chat_ai.ask_chat
+
+
+def get_dogam_chat_asker():
+    """제주 술 도감 안내 챗봇에게 묻는 함수를 돌려줍니다. (테스트에서는 가짜 AI 로 바꿉니다)"""
+    return chat_dogam.ask_dogam

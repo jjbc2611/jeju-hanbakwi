@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from auth import get_optional_user
 from config import settings
-from deps import get_chat_asker, get_weather_service
+from deps import get_chat_asker, get_dogam_chat_asker, get_weather_service
 from repo import get_repo
 from routers.agent import UserKey
 from schemas import ChatQuota, ChatRequest, ChatResponse, User
@@ -52,6 +52,7 @@ def chat(
     repo=Depends(get_repo),
     get_weather_fn=Depends(get_weather_service),
     ask_chat=Depends(get_chat_asker),
+    ask_dogam=Depends(get_dogam_chat_asker),
 ):
     if body.messages[-1].role != "user":
         raise HTTPException(status_code=422, detail="마지막 메시지는 사용자의 질문이어야 합니다.")
@@ -72,9 +73,8 @@ def chat(
 
         started = time.monotonic()
         try:
-            reply, sources, used = ask_chat(
-                [m.model_dump() for m in body.messages], repo, get_weather_fn, api_key=user_key
-            )
+            ask = ask_dogam if body.site == "dogam" else ask_chat
+            reply, cards, used = ask([m.model_dump() for m in body.messages], repo, get_weather_fn, api_key=user_key)
         except Exception as error:
             # 실패한 시도는 무료 횟수에 넣지 않습니다. 키가 오류 글에 섞여 와도 로그에 남기지 않습니다.
             log.warning("챗봇 답변 실패: %s", hide_key(str(error), user_key or settings.gemini_api_key))
@@ -85,7 +85,9 @@ def chat(
         record_usage(repo, who, source, used, int((time.monotonic() - started) * 1000))
         return {
             "reply": reply,
-            "sources": with_photo_addresses(sources, request),
+            # 일반 안내는 관광지 카드(sources), 도감 안내는 도감 링크(links)를 돌려줍니다.
+            "sources": with_photo_addresses([c for c in cards if "href" not in c], request),
+            "links": [c for c in cards if "href" in c],
             "free_left": None if user_key else chat_limit.free_left(repo, who),
         }
     finally:

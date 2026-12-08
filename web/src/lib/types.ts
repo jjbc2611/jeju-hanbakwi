@@ -435,10 +435,18 @@ export type LocalPairing = {
 // ---------- AI 챗봇 ----------
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 
+/** 도감 챗봇이 답에 붙이는 링크(도감의 어느 장으로 가는지) */
+export type ChatLink = { title: string; href: string };
+
+/** 챗봇이 어느 홈페이지용인지. main: 제주 한 바퀴(관광지) · dogam: 제주 술 도감 */
+export type ChatSite = "main" | "dogam";
+
 export type ChatResponse = {
   reply: string;
   /** 답에 이름이 나온 관광지(서버가 DB 에서 찾은 것만) */
   sources: Spot[];
+  /** 답에 이름이 나온 도감 항목으로 가는 링크(도감 챗봇만) */
+  links?: ChatLink[];
   /** 남은 무료 횟수. 내 AI 키로 물었으면 null */
   free_left: number | null;
 };

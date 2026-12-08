@@ -17,9 +17,10 @@ ChatFailure chatFailureOf(int? status) => switch (status) {
 /// 챗봇 화면의 상태: 대화 · 보내는 중 · 남은 무료 횟수 · 오류.
 /// 서버(api/schemas.py 의 ChatRequest)와 같은 한도를 지켜, 넘기면 422 가 되는 요청을 아예 보내지 않습니다.
 class ChatController extends ChangeNotifier with SafeNotifier {
-  ChatController({required this.api});
+  ChatController({required this.api, this.site = 'main'});
 
   final ApiClient api;
+  final String site; // 'main' | 'dogam'
 
   static const maxTurns = 10;
   static const maxLength = 500;
@@ -62,9 +63,9 @@ class ChatController extends ChangeNotifier with SafeNotifier {
     failure = null;
     notifyListeners();
     try {
-      final reply = await api.askChat(request);
+      final reply = await api.askChat(request, site: site);
       if (isDisposed) return;
-      lines.add(ChatLine(role: 'assistant', content: reply.reply, sources: reply.sources));
+      lines.add(ChatLine(role: 'assistant', content: reply.reply, sources: reply.sources, links: reply.links));
       freeLeft = reply.freeLeft;
     } on ApiException catch (e) {
       if (isDisposed) return;
