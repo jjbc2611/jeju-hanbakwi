@@ -141,10 +141,10 @@ export function Promotions({ guide, promotions }: { guide: LocalGuide; promotion
   );
 }
 
-/** 지도 오른쪽 아래 범례 — 두 그림의 뜻. */
+/** 지도 오른쪽 아래 범례 — 두 그림의 뜻(세로로). */
 function Legend() {
   return (
-    <ul className="flex items-center gap-4 rounded-pill border border-gold/40 bg-hanji/95 py-1.5 pl-2 pr-4 text-xs font-semibold text-meok shadow-sm">
+    <ul className="space-y-1.5 rounded-card border border-gold/40 bg-hanji/95 py-2 pl-2 pr-4 text-xs font-semibold text-meok shadow-sm">
       {(["shop", "promo"] as const).map((k) => {
         const { icon: Icon, label, dot } = KIND[k];
         return (

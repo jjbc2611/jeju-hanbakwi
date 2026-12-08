@@ -411,26 +411,30 @@ class _DrinkPill extends StatelessWidget {
       );
 }
 
-/// 지도 오른쪽 아래 범례 — 구매처(금빛 상점) · 프로모션 음식점(동백빛 수저).
+/// 지도 오른쪽 아래 범례(세로로) — 구매처(금빛 상점) · 프로모션 음식점(동백빛 수저).
 class _Legend extends StatelessWidget {
   const _Legend();
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(6, 5, 12, 5),
+        padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
         decoration: BoxDecoration(
           color: DogamColors.hanji.withValues(alpha: 0.95),
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(color: DogamColors.goldLine),
         ),
-        child: const Row(mainAxisSize: MainAxisSize.min, children: [
-          _KindDot(shop: true, size: 22),
-          SizedBox(width: 5),
-          Text('구매처', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: DogamColors.meok)),
-          SizedBox(width: 10),
-          _KindDot(shop: false, size: 22),
-          SizedBox(width: 5),
-          Text('프로모션 음식점', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+        child: const Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            _KindDot(shop: true, size: 22),
+            SizedBox(width: 5),
+            Text('구매처', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+          ]),
+          SizedBox(height: 5),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            _KindDot(shop: false, size: 22),
+            SizedBox(width: 5),
+            Text('프로모션 음식점', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+          ]),
         ]),
       );
 }
