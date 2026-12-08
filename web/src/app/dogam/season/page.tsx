@@ -46,7 +46,6 @@ function Season({ guide, onMonth }: { guide: LocalGuide; onMonth: (month: number
   const product = guide.products.find((p) => p.id === openId) ?? null;
   return (
     <div className="space-y-12">
-      <LocalNotice text={guide.notice} />
       <MonthPicker month={guide.month} onMonth={onMonth} />
 
       <section className="space-y-4">
@@ -74,6 +73,7 @@ function Season({ guide, onMonth }: { guide: LocalGuide; onMonth: (month: number
         )}
         {product && <ProductStory product={product} month={guide.month} guide={guide} onClose={() => setPicked(null)} />}
       </section>
+      <LocalNotice text={guide.notice} />
     </div>
   );
 }

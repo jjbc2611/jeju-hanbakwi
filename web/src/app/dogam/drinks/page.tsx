@@ -72,7 +72,6 @@ function Drinks({ guide }: { guide: LocalGuide }) {
   const find = (id: string) => guide.sool_groups.find((g) => g.id === id);
   return (
     <div className="space-y-6">
-      <LocalNotice text={guide.notice} />
       <div role="group" aria-label="술 분류" className="flex flex-wrap gap-2">
         {[{ id: "", name: "전체" }, ...groups].map((g) => (
           <button
@@ -119,6 +118,7 @@ function Drinks({ guide }: { guide: LocalGuide }) {
       <p className="text-xs text-muted">
         술 사진 출처: <a href="https://thesool.com" target="_blank" rel="noopener noreferrer" className="underline">더술닷컴(thesool.com)</a> · 공공누리 제1유형(출처표시) 조건에 따라 씁니다.
       </p>
+      <LocalNotice text={guide.notice} />
     </div>
   );
 }

@@ -15,7 +15,7 @@ import { BreweryIcon } from "@/components/local/BreweryIcon";
 import { MineStage } from "@/components/local/mine/MineStage";
 import { JejuMap } from "@/components/local/JejuMap";
 import { CamelliaGyul, Choga, Dolhareubang, JejuLandscape, Onggi } from "@/components/local/JejuScenes";
-import { AgeNote, BuyButton, FlowerSeal, IconBadge, LocalNotice, PairingSeal } from "@/components/local/LocalParts";
+import { AgeNote, BuyButton, FlowerSeal, IconBadge, PairingSeal } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
 import { FLOWER_TONES, PAIRING_TONES, bloomFirst, filledGroups, sealChar, soolCards, soolGroupHref, toneAt } from "@/lib/aragil";
 import { DOGAM, DOGAM_PAGES } from "@/lib/brand";
@@ -39,7 +39,6 @@ export default function DogamHome() {
           <>
             {/* 안내문은 바로 아래 01 장의 머리말처럼 붙여 둡니다(다른 장 사이 간격보다 좁게) */}
             <div className="space-y-12 md:space-y-16">
-              <LocalNotice text={guide.data.notice} />
               <Mine guide={guide.data} />
             </div>
             <Aragil company={guide.data.company} />

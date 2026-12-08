@@ -35,6 +35,8 @@ class DogamScaffold<C extends LocalController> extends StatefulWidget {
     required this.builder,
     this.header = const [],
     this.current,
+    this.notes,
+    this.showNotice = true,
   });
 
   final String title;
@@ -48,6 +50,12 @@ class DogamScaffold<C extends LocalController> extends StatefulWidget {
 
   /// 메뉴에서 지금 화면을 표시하려고 받습니다(홈이면 null).
   final DogamPageId? current;
+
+  /// 맨 아래 학습용 표시 밑에 작게 덧붙이는 "예시 자료" 안내(없으면 null).
+  final List<String> Function(LocalGuide guide)? notes;
+
+  /// 맨 아래 학습용 표시(홈은 이미 맨 아래 안내가 있어 끕니다).
+  final bool showNotice;
 
   @override
   State<DogamScaffold<C>> createState() => _DogamScaffoldState<C>();
@@ -120,6 +128,14 @@ class _DogamScaffoldState<C extends LocalController> extends State<DogamScaffold
                     if (c.error != null)
                       Padding(padding: const EdgeInsets.all(16), child: ErrorView(message: c.error!, onRetry: c.load)),
                     ...widget.builder(context, c, g),
+                    if (widget.showNotice)
+                      Gutter(
+                        top: 40,
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          DogamNotice(g.notice),
+                          for (final n in widget.notes?.call(g) ?? const <String>[]) DogamExampleNote(n),
+                        ]),
+                      ),
                   ],
                 ],
               ),
@@ -168,7 +184,7 @@ class Gutter extends StatelessWidget {
       Padding(padding: EdgeInsets.fromLTRB(16, top, 16, bottom), child: child);
 }
 
-/// 학습용 표시 · 음주 나이 안내. 도감의 모든 화면 맨 위에 둡니다(숨기지 않습니다).
+/// 학습용 표시 · 음주 나이 안내. 눈에 띄지 않게 작은 글씨로, 도감 각 화면 맨 아래에 둡니다(숨기지 않습니다).
 class DogamNotice extends StatelessWidget {
   const DogamNotice(this.text, {super.key});
   final String text;
@@ -177,15 +193,29 @@ class DogamNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: DogamColors.hanji,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Text(text, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+      padding: const EdgeInsets.only(top: 14),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: DogamColors.goldFaint))),
+      child: Text(text, style: TextStyle(fontSize: 11.5, height: 1.5, color: AppColors.muted.withValues(alpha: 0.85))),
     );
   }
+}
+
+/// "예시 자료" 안내 — 학습용 표시 바로 아래, 같은 작은 글씨로.
+class DogamExampleNote extends StatelessWidget {
+  const DogamExampleNote(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: Text.rich(
+          TextSpan(children: [
+            const TextSpan(text: '예시 자료', style: TextStyle(fontWeight: FontWeight.w700, color: DogamColors.dongbaek)),
+            TextSpan(text: ' · $text'),
+          ]),
+          style: TextStyle(fontSize: 11.5, height: 1.5, color: AppColors.muted.withValues(alpha: 0.85)),
+        ),
+      );
 }
 
 /// 장 머리: 큰 차례 번호 · 제목 · 한 줄, 아래 금빛 선.

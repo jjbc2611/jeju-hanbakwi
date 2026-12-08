@@ -8,7 +8,7 @@
 import { ArrowUpRight, CalendarDays, Globe, Store } from "lucide-react";
 import { ImagePending } from "@/components/local/enjoy/ImagePending";
 import { Promotions } from "@/components/local/enjoy/Promotions";
-import { AgeNote, BuyButton, ChapterHead, LocalNotice } from "@/components/local/LocalParts";
+import { AgeNote, BuyButton, ChapterHead, ExampleNote, LocalNotice } from "@/components/local/LocalParts";
 import { ErrorBox, Loading } from "@/components/States";
 import type { EnjoyFestival, EnjoyOnline, LocalGuide } from "@/lib/types";
 import { useLocalGuide } from "@/hooks/useLocalGuide";
@@ -32,16 +32,6 @@ function Enjoy({ guide }: { guide: LocalGuide }) {
   }
   return (
     <div className="space-y-20 md:space-y-28">
-      <div className="space-y-3">
-        <LocalNotice text={guide.notice} />
-        {enjoy.notice && (
-          <p role="note" className="rounded-card border border-dashed border-gold/60 bg-gold/10 px-4 py-3 text-sm text-bam">
-            <span className="font-semibold text-dongbaek">예시 자료 · </span>
-            {enjoy.notice}
-          </p>
-        )}
-      </div>
-
       <section aria-labelledby="enjoy-offline" className="space-y-12 md:space-y-16">
         <PartHead id="enjoy-offline" mark="I" eyebrow="오프라인" title="가서 맛보기" line="제주 전통주를 맛볼 수 있는 축제 · 행사와 구매처 · 프로모션" />
         {enjoy.festivals.length > 0 && <Festivals festivals={enjoy.festivals} />}
@@ -57,6 +47,11 @@ function Enjoy({ guide }: { guide: LocalGuide }) {
         <PartHead id="enjoy-online" mark="II" eyebrow="온라인" title="집에서 받아 보기" line="제주 술을 사거나 찾아보는 곳" />
         <Online guide={guide} sites={enjoy.online} />
       </section>
+
+      <div className="space-y-1.5">
+        <LocalNotice text={guide.notice} />
+        {enjoy.notice && <ExampleNote text={enjoy.notice} />}
+      </div>
     </div>
   );
 }

@@ -26,7 +26,6 @@ class AragilScreen extends StatelessWidget {
         final flowers = lineupItems(g.company, '꽃술');
         final pairings = lineupItems(g.company, '푸드페어링');
         return [
-          Gutter(top: 16, child: DogamNotice(g.notice)),
           Gutter(top: 16, child: _Hero(company: g.company)),
           Gutter(top: 24, child: _History(company: g.company)),
           Gutter(

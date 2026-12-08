@@ -38,7 +38,6 @@ class BreweriesScreen extends StatelessWidget {
         }
         final chosen = c.pickedBrewery;
         return [
-          Gutter(top: 16, child: DogamNotice(g.notice)),
           Gutter(
             top: 16,
             child: JejuMapView(
