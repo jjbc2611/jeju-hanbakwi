@@ -5,6 +5,7 @@
 // 그 밖의 주소는 제주 한 바퀴의 머리와 본문 틀을 씁니다.
 import { usePathname } from "next/navigation";
 import { isDogamPath } from "@/lib/aragil";
+import { ChatWidget } from "./ChatWidget";
 import { Header } from "./Header";
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
@@ -15,6 +16,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <Header />
       {/* 아래 pb-24 는 좁은 화면에서 하단 탭에 내용이 가리지 않게 하는 여백 */}
       <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 md:pb-12">{children}</main>
+      <ChatWidget />
     </>
   );
 }

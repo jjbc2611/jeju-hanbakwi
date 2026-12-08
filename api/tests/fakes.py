@@ -147,6 +147,9 @@ class FakeRepo:
             rows = [r for r in rows if r["user_id"] == user_id]
         return list(reversed(rows))[:limit]
 
+    def count_free_chats(self, user_id):
+        return len([r for r in self.ai_usage if r["user_id"] == user_id and r["mode"] == "chat" and r["key_source"] == "server"])
+
     def profile_emails(self, user_ids):
         return {p["id"]: p["email"] for p in self.profiles if p["id"] in user_ids}
 

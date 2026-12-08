@@ -10,6 +10,26 @@ class Brand {
   static const String loginNotReady = '로그인 설정이 아직 없어요';
 }
 
+/// AI 챗봇 문구(웹의 CHAT 과 같은 글).
+class ChatText {
+  static const String title = '제주 안내 챗봇';
+  static const String open = 'AI 챗봇 열기';
+  static const String hello = '안녕하세요! 제주 여행에 대해 무엇이든 물어보세요. 비 오는 날 갈 곳, 동쪽 바다 코스 같은 것도 좋아요.';
+  static const String placeholder = '제주 여행을 물어보세요';
+  static const String thinking = '답을 찾고 있어요...';
+  static const String loginNeeded = '챗봇은 로그인한 뒤에 쓸 수 있어요. 처음에는 무료로 3번까지 물어볼 수 있어요.\n"내 여행" 탭에서 구글로 로그인해 주세요.';
+  static const String noFree = '무료 3번을 모두 썼어요. 내 AI 키를 넣으면 계속 쓸 수 있어요.';
+  static const String goSettings = '설정에서 내 키 넣기';
+  static const String usingOwnKey = '내 AI 키로 이용 중';
+
+  /// 남은 무료 횟수를 보여 줄 글.
+  static String freeLeftText(int? freeLeft, {required bool hasOwnKey}) {
+    if (hasOwnKey) return usingOwnKey;
+    if (freeLeft == null) return '';
+    return freeLeft > 0 ? '무료 $freeLeft번 남았어요' : '무료 횟수를 모두 썼어요';
+  }
+}
+
 /// 제주 술 · 특산품 도감. 기업 주제 탭 안에 있지만 따로 서는 작은 홈페이지처럼 꾸밉니다(웹의 /dogam 과 같은 문구).
 class Dogam {
   static const String name = '제주 술 도감 · 탐라아라길';
