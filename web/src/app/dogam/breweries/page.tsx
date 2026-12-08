@@ -4,7 +4,7 @@
 // 섬을 읍 · 면과 시내, 열세 지역으로 나눈 그림 지도 위에 양조장을 양조 설비 그림으로 올렸습니다.
 // 지도 밑 "술 종류로 보기" 단추(찾기 메뉴와 같은 갈래)로 고르면, 그 갈래 술을 빚지 않는 양조장은 지도에서 흐려지고 목록에서 빠집니다.
 // 표시나 목록을 누르면 그 양조장이 짧게 펼쳐지며 지도에 그 지역이 금빛으로 칠해집니다.
-// 아래 목록은 제주시(왼쪽) · 서귀포시(오른쪽) 두 줄로 나누고, 양조장마다 오른쪽에 빚는 술의 갈래를 짧은 꼬리표(그림 · 갈래 · 몇 종)로 적되 둘을 넘으면 "외 N종"으로 줄입니다.
+// 아래 목록은 제주시(왼쪽) · 서귀포시(오른쪽) 두 줄로 나누고, 양조장마다 오른쪽에 빚는 술의 갈래를 짧은 꼬리표(그림 · 갈래 · 몇 종)로 적되(숫자 없이) 셋 넘게 빚으면 둘째 꼬리표에 "외 N종"을 붙입니다.
 // 방문 · 체험이 되는 양조장은 그림 왼쪽 위에 발자국을 겹쳐 지도와 목록에 같이 보입니다.
 // 펼친 칸에는 공개 자료로 모은 주소 · 전화 · 누리집 · 방문 안내 · 대표 술을 적고, 모르는 칸은 숨깁니다.
 import { useMemo, useState, type ReactNode } from "react";
@@ -150,7 +150,7 @@ function BreweryBadge({ size = "sm", visit = false }: { size?: "sm" | "lg"; visi
       {visit && (
         <span
           title="탐방 · 체험 가능"
-          className="absolute -left-1 -top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-dongbaek text-white shadow-sm"
+          className="absolute -left-1 -top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-meok text-gold-light shadow-sm"
         >
           <Footprints size={11} strokeWidth={2.4} aria-hidden="true" />
         </span>
@@ -176,7 +176,7 @@ function BreweryRow({
   here: boolean;
   onClick: () => void;
 }) {
-  // 꼬리표는 둘까지만 — 고른 갈래는 늘 앞에 두고, 나머지는 "외 N종"
+  // 꼬리표는 둘까지 — 고른 갈래는 늘 앞에 두고, 셋 넘게 빚으면 둘째 꼬리표에 "외 (전체 − 2)종"을 붙입니다
   const ordered = [...tags].sort((a, b) => Number(b.group.id === chosen) - Number(a.group.id === chosen));
   const shown = ordered.slice(0, MAX_TAGS);
   const rest = ordered.length - shown.length;
@@ -199,17 +199,16 @@ function BreweryRow({
         </span>
       </span>
       <span className="flex flex-wrap items-center gap-2 sm:justify-end">
-        {shown.map(({ group, count }) => (
-          <GroupTag key={group.id} group={group} count={count} lit={chosen === group.id} />
+        {shown.map(({ group }, i) => (
+          <GroupTag key={group.id} group={group} lit={chosen === group.id} more={i === shown.length - 1 ? rest : 0} />
         ))}
-        {rest > 0 && <span className={`text-xs font-semibold ${here ? "text-hanji/80" : "text-muted"}`}>외 {rest}종</span>}
       </span>
     </button>
   );
 }
 
-/** 빚는 술의 갈래 꼬리표 — 갈래 그림 · 짧은 갈래 이름("제주 " 뗌) · 그 양조장의 몇 종. */
-function GroupTag({ group, count, lit }: { group: SoolGroup; count: number; lit: boolean }) {
+/** 빚는 술의 갈래 꼬리표 — 갈래 그림 · 짧은 갈래 이름("제주 " 뗌). 더 있으면 같은 상자에 "외 N종". */
+function GroupTag({ group, lit, more }: { group: SoolGroup; lit: boolean; more: number }) {
   const entry = drinkIcon(group.icon);
   const Icon = entry.icon;
   return (
@@ -222,7 +221,7 @@ function GroupTag({ group, count, lit }: { group: SoolGroup; count: number; lit:
         <Icon size={14} strokeWidth={2} aria-hidden="true" />
       </span>
       <span className="font-bold text-meok">{shortDrinkName(group.name)}</span>
-      <span className="text-xs text-muted">{count}</span>
+      {more > 0 && <span className="text-xs font-semibold text-muted">외 {more}종</span>}
     </span>
   );
 }

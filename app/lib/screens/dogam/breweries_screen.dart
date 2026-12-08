@@ -2,7 +2,7 @@
 // 섬을 열세 지역으로 나눈 그림 지도 위에 양조장을 양조 설비 그림으로 올렸습니다.
 // 지도 밑 "술 종류로 보기" 단추로 고르면, 그 술을 빚지 않는 양조장은 지도에서 흐려지고 목록에서 빠집니다.
 // 아래 목록은 제주시(왼쪽) · 서귀포시(오른쪽) 두 줄로 나누고(좁은 폰은 위아래), 양조장마다 빚는 술을 짧은 꼬리표(그림 · 이름 · 종류)로 적되
-// 둘을 넘으면 "외 N종"으로 줄입니다. 방문 · 체험이 되는 양조장은 그림 왼쪽 위에 발자국을 겹칩니다.
+// 셋 넘게 빚으면 둘째 꼬리표에 "외 N종"을 붙입니다. 방문 · 체험이 되는 양조장은 그림 왼쪽 위에 발자국을 겹칩니다.
 
 import 'package:flutter/material.dart';
 
@@ -269,7 +269,7 @@ class _BreweryRow extends StatelessWidget {
         ),
       ],
     );
-    // 꼬리표는 둘까지만 — 고른 술은 늘 앞에 두고, 나머지는 "외 N종"
+    // 꼬리표는 둘까지 — 고른 술은 늘 앞에 두고, 나머지는 둘째 꼬리표 안의 "외 N종"
     final ordered = [...brewery.drinks]..sort((a, b) => (chosen == b ? 1 : 0) - (chosen == a ? 1 : 0));
     final shown = ordered.take(2).toList();
     final tags = Wrap(
@@ -277,12 +277,13 @@ class _BreweryRow extends StatelessWidget {
       runSpacing: 6,
       alignment: WrapAlignment.end,
       children: [
-        for (final name in shown) _DrinkTag(name: name, drink: _drink(name), lit: chosen == name),
-        if (brewery.drinks.length > shown.length)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text('외 ${brewery.drinks.length - shown.length}종',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: here ? DogamColors.hanji.withValues(alpha: 0.8) : AppColors.muted)),
+        for (var i = 0; i < shown.length; i++)
+          _DrinkTag(
+            name: shown[i],
+            drink: _drink(shown[i]),
+            lit: chosen == shown[i],
+            // 셋 넘게 빚으면 둘째 꼬리표 안에 "외 (전체 − 2)종"
+            more: i == shown.length - 1 ? brewery.drinks.length - shown.length : 0,
           ),
       ],
     );
@@ -324,10 +325,11 @@ class _BreweryRow extends StatelessWidget {
 
 /// 빚는 술 꼬리표 — 술 그림 · 짧은 이름 · 종류 한 낱말. 도감에 없는 술이면 이름만. 고른 술은 금빛 테두리.
 class _DrinkTag extends StatelessWidget {
-  const _DrinkTag({required this.name, required this.drink, required this.lit});
+  const _DrinkTag({required this.name, required this.drink, required this.lit, this.more = 0});
   final String name;
   final LocalDrink? drink;
   final bool lit;
+  final int more; // 이 양조장이 더 빚는 술 수 — 0 이면 적지 않음
 
   @override
   Widget build(BuildContext context) {
@@ -347,6 +349,10 @@ class _DrinkTag extends StatelessWidget {
           if (drink != null) ...[
             const SizedBox(width: 5),
             Text(kindWord(drink!.kind), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+          ],
+          if (more > 0) ...[
+            const SizedBox(width: 6),
+            Text('외 $more종', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
           ],
         ],
       ),
