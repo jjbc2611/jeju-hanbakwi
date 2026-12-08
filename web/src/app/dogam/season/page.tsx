@@ -4,7 +4,7 @@
 // 달을 고르면 그 달에 피는 꽃과 제철 특산품이 또렷해지고(아닌 것은 흐리게 — "언제 오면 되는지" 보이도록),
 // 특산품을 고르면 아래에 그 특산품의 이야기가 펼쳐집니다:
 //   제철 띠(열두 달) · 나는 곳(그림 지도에 금빛으로) · 이렇게 즐겨요(음식 · 제품) ·
-//   다루는 곳(시장 · 음식점 거리 · 축제 … 그리고 그 특산품으로 만든 술의 큰 주제 — 같은 모양의 카드로, 누르면 찾기의 그 갈래로)
+//   다루는 곳(시장 · 음식점 거리 · 축제 … 작은 카드, 그 아래에 그 특산품으로 만든 술의 큰 주제 — 두 개씩, 누르면 찾기의 그 갈래로)
 // 꽃으로 빚은 술은 꽃 카드에 한 줄로 이어 보이고, 누르면 찾기의 그 술 카드로 갑니다(lib/aragil.ts 의 drinksMadeWith).
 // 처음에는 맨 앞(이 달에 제철인) 특산품이 펼쳐져 있어, 누르지 않아도 무엇이 나오는지 보입니다.
 import { useEffect, useRef, useState } from "react";
@@ -191,7 +191,7 @@ function ProductStory({ product, month, guide, onClose }: { product: LocalProduc
   }, [product.id]);
   const entry = productIcon(product.kind);
   const everywhere = product.regions.length === 0;
-  // 이 특산품으로 만든 술은 술 하나하나가 아니라 찾기의 큰 주제(갈래)로 이어, "다루는 곳"에 같은 모양의 카드로 둡니다
+  // 이 특산품으로 만든 술은 술 하나하나가 아니라 찾기의 큰 주제(갈래)로 이어, "다루는 곳" 아래에 둡니다
   const topics = topicsOfCards(drinksMadeWith(product.name, guide.drinks, guide.company.name), guide.sool_groups);
 
   return (
@@ -253,50 +253,59 @@ function ProductStory({ product, month, guide, onClose }: { product: LocalProduc
             </ol>
           </section>
 
-          <section aria-label="다루는 곳" className="space-y-4">
+          <section aria-label="다루는 곳" className="space-y-3">
             <Label>다루는 곳</Label>
             {product.places.length === 0 && topics.length === 0 ? (
               <p className="text-sm text-muted">소개할 곳을 고르고 있어요.</p>
             ) : (
-              <ul className="space-y-3">
-                {product.places.map((place) => {
-                  const kind = placeIcon(place.kind);
-                  return (
-                    <li key={place.name} className="flex gap-3 rounded-card bg-surface p-4 ring-1 ring-gold/20">
-                      <IconBadge icon={kind.icon} tone={kind.tone} label={kind.label} size="sm" />
-                      <div className="min-w-0 space-y-1">
-                        <p className="flex flex-wrap items-center gap-2">
-                          <span className="font-serif font-bold text-meok">{place.name}</span>
-                          <span className={`rounded-pill px-2 py-0.5 text-[11px] font-semibold ${kind.tone.soft} ${kind.tone.ink}`}>{place.kind}</span>
-                        </p>
-                        <p className="text-xs text-muted">{place.town}</p>
-                        <p className="text-sm leading-relaxed text-muted">{place.note}</p>
-                      </div>
-                    </li>
-                  );
-                })}
-                {topics.map(({ group, count }) => {
-                  const kind = drinkIcon(group.icon);
-                  return (
-                    <li key={group.id}>
-                      <Link
-                        href={soolGroupHref(group.id)}
-                        className="flex gap-3 rounded-card bg-surface p-4 ring-1 ring-gold/20 transition-shadow hover:ring-gold"
-                      >
+              <>
+                {/* 시장 · 체험 카드는 작게 — 한 줄 제목 + 한 줄 설명 */}
+                <ul className="space-y-2">
+                  {product.places.map((place) => {
+                    const kind = placeIcon(place.kind);
+                    return (
+                      <li key={place.name} className="flex items-start gap-3 rounded-2xl bg-surface px-3.5 py-3 ring-1 ring-gold/20">
                         <IconBadge icon={kind.icon} tone={kind.tone} label={kind.label} size="sm" />
-                        <div className="min-w-0 space-y-1">
-                          <p className="flex flex-wrap items-center gap-2">
-                            <span className="font-serif font-bold text-meok">{group.name}</span>
-                            <span className={`rounded-pill px-2 py-0.5 text-[11px] font-semibold ${kind.tone.soft} ${kind.tone.ink}`}>제주 술</span>
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span className="font-serif text-[15px] font-bold text-meok">{place.name}</span>
+                            <span className={`rounded-pill px-2 py-px text-[11px] font-semibold ${kind.tone.soft} ${kind.tone.ink}`}>{place.kind}</span>
+                            <span className="text-[11px] text-muted">{place.town}</span>
                           </p>
-                          <p className="text-xs text-muted">찾기 · {count}종</p>
-                          <p className="text-sm leading-relaxed text-muted">이 특산품으로 빚은 술을 찾기에서 볼 수 있어요.</p>
+                          <p className="text-[13px] leading-snug text-muted">{place.note}</p>
                         </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {/* 이 특산품으로 만든 술 — 술 하나하나가 아니라 큰 주제(갈래)로, 두 개씩 나란히. 누르면 찾기의 그 갈래로 */}
+                {topics.length > 0 && (
+                  <div className="space-y-2 pt-1">
+                    <p className="text-[11.5px] font-bold tracking-[0.16em] text-[#8f6d37]">이 특산품으로 만든 제주 술</p>
+                    <ul className="grid grid-cols-2 gap-2">
+                      {topics.map(({ group, count }) => {
+                        const kind = drinkIcon(group.icon);
+                        return (
+                          <li key={group.id}>
+                            <Link
+                              href={soolGroupHref(group.id)}
+                              className="flex h-full items-center gap-3 rounded-2xl bg-surface py-2 pl-2 pr-3 ring-1 ring-gold/25 transition-shadow hover:ring-gold"
+                            >
+                              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${kind.tone.soft} ${kind.tone.ink}`}>
+                                <kind.icon size={22} strokeWidth={1.8} aria-hidden="true" />
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block font-serif text-sm font-bold leading-tight text-meok [word-break:keep-all]">{group.name}</span>
+                                <span className="text-[11px] text-muted">{count}종</span>
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </>
             )}
           </section>
         </div>
