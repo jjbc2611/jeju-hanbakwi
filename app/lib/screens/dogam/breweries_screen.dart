@@ -49,6 +49,7 @@ class BreweriesScreen extends StatelessWidget {
               onPick: c.pick,
               highlight: chosen == null ? null : [regionOf(chosen.town, chosen.area)],
               label: '양조장 지도',
+              legend: const _VisitLegend(),
             ),
           ),
           if (chosen != null) Gutter(top: 12, child: _Detail(brewery: chosen)),
@@ -115,6 +116,29 @@ class BreweriesScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// 지도 오른쪽 아래 범례 — 양조장 그림에 발자국이 겹친 모습과 뜻(탐방 · 체험이 되는 양조장).
+class _VisitLegend extends StatelessWidget {
+  const _VisitLegend();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
+        decoration: BoxDecoration(
+          color: DogamColors.hanji.withValues(alpha: 0.95),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          border: Border.all(color: DogamColors.goldLine),
+        ),
+        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+          Stack(clipBehavior: Clip.none, children: [
+            BreweryMark(size: 28),
+            Positioned(left: -6, top: -6, child: FootprintBadge(size: 16)),
+          ]),
+          SizedBox(width: 10),
+          Text('탐방 · 체험 가능 양조장', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: DogamColors.meok)),
+        ]),
+      );
 }
 
 /// 술 종류 단추 — 술 그림(그 술 색) · 짧은 이름 · 빚는 양조장 수.

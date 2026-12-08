@@ -70,6 +70,7 @@ function Breweries({ guide }: { guide: LocalGuide }) {
         onPick={pick}
         highlight={brewery ? [regionOf(brewery.town, brewery.area)] : undefined}
         label="양조장 지도"
+        legend={<VisitLegend />}
       />
 
       {brewery && <Detail brewery={brewery} />}
@@ -114,6 +115,21 @@ function Breweries({ guide }: { guide: LocalGuide }) {
       })}
       </div>
     </div>
+  );
+}
+
+/** 지도 오른쪽 아래 범례 — 양조장 그림에 발자국이 겹친 모습과 뜻(탐방 · 체험이 되는 양조장). */
+function VisitLegend() {
+  return (
+    <p className="flex items-center gap-2.5 rounded-card border border-gold/40 bg-hanji/95 py-2 pl-3 pr-4 text-xs font-semibold text-meok shadow-sm">
+      <span className="relative flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-yuchae/20 text-meok shadow-sm">
+        <BreweryIcon size={14} />
+        <span className="absolute -left-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-dongbaek text-white">
+          <Footprints size={9} strokeWidth={2.4} aria-hidden="true" />
+        </span>
+      </span>
+      탐방 · 체험 가능 양조장
+    </p>
   );
 }
 
