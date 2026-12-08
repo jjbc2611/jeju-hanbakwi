@@ -99,7 +99,7 @@ class _BreweryPainter extends CustomPainter {
   bool shouldRepaint(_BreweryPainter old) => old.color != color;
 }
 
-/// 탐방 · 체험이 되는 양조장 표시 — 먹색 동그라미 안의 금빛 발자국. 양조장 그림 왼쪽 위에 살짝 겹쳐 둡니다(웹의 발자국 배지와 같음).
+/// 탐방 · 체험이 되는 양조장 표시 — 동백빛 동그라미 안의 흰 발자국. 양조장 그림 왼쪽 위에 살짝 겹쳐 둡니다(웹의 발자국 배지와 같음).
 class FootprintBadge extends StatelessWidget {
   const FootprintBadge({super.key, this.size = 18});
   final double size;
@@ -113,12 +113,12 @@ class FootprintBadge extends StatelessWidget {
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: DogamColors.meok,
+          color: DogamColors.dongbaek,
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 2),
           boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 2, offset: Offset(0, 1))],
         ),
-        child: DogamGlyph('footprints', size: size * 0.6, color: DogamColors.goldLight),
+        child: DogamGlyph('footprints', size: size * 0.6, color: Colors.white),
       ),
     );
   }

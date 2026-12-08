@@ -165,7 +165,7 @@ export function JejuMap({ points = [], selected = null, dimmed, onPick, marker =
               {point.visit && (
                 <span
                   title="탐방 · 체험 가능"
-                  className="absolute -left-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-meok text-gold-light shadow-sm md:h-5 md:w-5"
+                  className="absolute -left-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-dongbaek text-white shadow-sm md:h-5 md:w-5"
                 >
                   <Footprints className="h-2.5 w-2.5 md:h-3 md:w-3" strokeWidth={2.4} aria-hidden="true" />
                 </span>

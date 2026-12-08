@@ -150,7 +150,7 @@ function BreweryBadge({ size = "sm", visit = false }: { size?: "sm" | "lg"; visi
       {visit && (
         <span
           title="탐방 · 체험 가능"
-          className="absolute -left-1 -top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-meok text-gold-light shadow-sm"
+          className="absolute -left-1 -top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-dongbaek text-white shadow-sm"
         >
           <Footprints size={11} strokeWidth={2.4} aria-hidden="true" />
         </span>
