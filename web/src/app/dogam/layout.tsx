@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ChatWidget } from "@/components/ChatWidget";
 import { DogamFooter } from "@/components/local/DogamFooter";
 import { DogamHeader } from "@/components/local/DogamHeader";
 import { DOGAM } from "@/lib/brand";
@@ -19,6 +20,7 @@ export default function DogamLayout({ children }: { children: React.ReactNode })
       <DogamHeader />
       <main className="flex-1">{children}</main>
       <DogamFooter />
+      <ChatWidget variant="dogam" />
     </div>
   );
 }

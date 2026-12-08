@@ -1,6 +1,6 @@
 "use client";
 
-// 이 파일이 하는 일: 관리자 화면 조립. 로그인 · 관리자 여부를 확인한 뒤 "사용자" / "여행지" / "AI 사용량" 탭을 보여 줍니다.
+// 이 파일이 하는 일: 관리자 화면 조립. 로그인 · 관리자 여부를 확인한 뒤 "사용자" / "여행지" / "양조장" / "제주 술" / "AI 사용량" 탭을 보여 줍니다.
 // 화면에서 막는 것은 안내일 뿐이고, 진짜로 막는 일은 서버가 합니다(관리자가 아니면 /admin 주소가 403).
 // 데이터는 hooks/useAdminUsers.ts · useAdminSpots.ts, 표와 폼은 components/admin/ 에 있습니다.
 import { useState } from "react";
@@ -11,6 +11,7 @@ import { MoreButton } from "@/components/MoreButton";
 import { SearchBar } from "@/components/SearchBar";
 import { UsageView } from "@/components/UsageView";
 import { Empty, ErrorBox, Loading } from "@/components/States";
+import { AdminLocalTab } from "@/components/admin/AdminLocalTab";
 import { AdminSpotTable } from "@/components/admin/AdminSpotTable";
 import { AdminUserTable } from "@/components/admin/AdminUserTable";
 import { SpotForm } from "@/components/admin/SpotForm";
@@ -52,17 +53,23 @@ function Notice({ title, text, children }: { title: string; text: string; childr
 }
 
 function AdminContent({ token, myId }: { token: string; myId: string }) {
-  const [tab, setTab] = useState<"users" | "spots" | "usage">("users");
+  const [tab, setTab] = useState<"users" | "spots" | "breweries" | "drinks" | "usage">("users");
 
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">관리자</h1>
-      <div className="flex gap-2" role="tablist" aria-label="관리자 보기">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="관리자 보기">
         <button type="button" role="tab" aria-selected={tab === "users"} onClick={() => setTab("users")} className={chip(tab === "users")}>
           사용자
         </button>
         <button type="button" role="tab" aria-selected={tab === "spots"} onClick={() => setTab("spots")} className={chip(tab === "spots")}>
           여행지
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "breweries"} onClick={() => setTab("breweries")} className={chip(tab === "breweries")}>
+          양조장
+        </button>
+        <button type="button" role="tab" aria-selected={tab === "drinks"} onClick={() => setTab("drinks")} className={chip(tab === "drinks")}>
+          제주 술
         </button>
         <button type="button" role="tab" aria-selected={tab === "usage"} onClick={() => setTab("usage")} className={chip(tab === "usage")}>
           AI 사용량
@@ -73,6 +80,8 @@ function AdminContent({ token, myId }: { token: string; myId: string }) {
         <UsersTab token={token} myId={myId} />
       ) : tab === "spots" ? (
         <SpotsTab token={token} />
+      ) : tab === "breweries" || tab === "drinks" ? (
+        <AdminLocalTab key={tab} token={token} kind={tab} />
       ) : (
         <section aria-label="AI 사용량">
           <UsageView scope="admin" token={token} />

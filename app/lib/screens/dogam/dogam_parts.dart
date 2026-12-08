@@ -10,6 +10,7 @@ import '../../brand.dart';
 import '../../controllers/topics_controllers.dart';
 import '../../dogam.dart';
 import '../../dogam_icons.dart';
+import '../chat_screen.dart';
 import '../../models/local_guide.dart';
 import '../../theme.dart';
 import '../../widgets/state_views.dart';
@@ -74,6 +75,15 @@ class _DogamScaffoldState<C extends LocalController> extends State<DogamScaffold
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.sand,
+      // 도감은 쌓인 화면이라 바깥 틀의 챗봇 단추가 가려집니다. 같은 단추를 먹색 · 금빛으로 한 번 더 둡니다.
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'dogam-chat',
+        tooltip: ChatText.open,
+        backgroundColor: DogamColors.meok,
+        foregroundColor: DogamColors.goldLight,
+        onPressed: () => ChatScreen.open(context),
+        child: const Icon(Icons.chat_bubble_outline),
+      ),
       appBar: AppBar(
         backgroundColor: DogamColors.hanji,
         title: Row(
