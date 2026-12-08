@@ -943,7 +943,7 @@ lsy3709/jeju-hanbakwi 의 step-2/api 방식(마이그레이션 → 시드 → `r
 | 앱 챗봇(모든 탭의 오른쪽 아래 단추 → 대화 화면) | ✅ `flutter test` 249건(챗봇 컨트롤러 8건) · analyze 새 경고 없음 | ⏳ 앱 실제 화면은 못 봄 | ⏳ |
 | 서버 `/admin/breweries` · `/admin/drinks` — 목록 · 검색 · 숨김 필터 · 커서 나눠 받기(size 1~50) · 추가 · 수정 · 숨김(관리자 전용, 삭제 주소 없음), 숨긴 줄은 `/topics/local` 에서 빠짐, 술의 profile · makers 는 수정해도 유지 | ✅ `pytest` 258건(관리자 도감 8건: 403 · 삭제 405 · 겹침/빠짐 없음 · 검색+필터 · 숨김↔보이기) | ⏳ 진짜 Supabase 로는 못 돌림 — 운영 관리자 로그인이 필요 | ⏳ |
 | 웹 관리자 "양조장" · "제주 술" 탭(검색 · 보기 필터 · 더 보기 · 추가 · 수정 · 숨김 · 상태 표시) | ✅ `npm test` 270건(새 5건) · tsc · lint · build | ⏳ 로그인한 관리자 화면은 못 봄(구글 로그인 필요) | ⏳ 앱에는 관리자 화면이 원래 없음(웹 전용) |
-| DB `012_local_hidden.sql` — 양조장 · 술에 `hidden` 칸 | — | ⏳ 운영 · 로컬 DB 에 아직 실행하지 않음(사람이 SQL Editor 에서 실행). 실행 전에는 관리자의 숨김 단추가 오류 | ⏳ |
+| DB `012_local_hidden.sql` — 양조장 · 술에 `hidden` 칸 | — | ✅ 운영 DB(myjeju2 · PRODUCTION)에서 SQL Editor 로 실행, "Success. No rows returned" (2026-12-08). ⏳ 로컬 DB 는 아직 | ⏳ |
 | 고객용 [admin-guide.md](admin-guide.md) 관리자 사용법 한 장 | — | — | ✅ |
 | DB `011_chat_usage.sql` — `ai_usage.mode` 에 `chat` 추가 | — | ⏳ 운영 · 로컬 DB 에 아직 실행하지 않음(사람이 SQL Editor 에서 실행). 실행 전에는 챗봇 사용량 기록이 실패해 무료 횟수가 줄지 않으므로 **실행 전에 배포하지 말 것** | ⏳ |
 | 로그인 없이 챗봇 (2026-12-08, 사용자 요청: 도감 홈페이지에는 로그인이 없음) | ✅ `pytest` 250건(기기별 무료 3번 · 하루 전체 한도 300번 · IP 미저장 포함), 웹 `npm test` 270건, 앱 `flutter test` 249건. 서버 `chat_limit.py`(접속 주소 해시), 웹 · 앱은 로그인 문 제거 | ⏳ 운영 DB 에 `012_chat_client.sql` 실행 필요(실행 전에는 로그인 없는 질문의 기록이 실패해 무료 횟수가 줄지 않음) · 개인정보 처리방침에 접속 주소 해시 저장 문구 추가 여부는 사용자 결정 | ⏳ |
