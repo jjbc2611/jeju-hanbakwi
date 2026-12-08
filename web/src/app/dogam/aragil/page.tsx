@@ -121,12 +121,15 @@ function Chapter({
 }
 
 // 꽃술: 세 장 모두 같은 한지 카드. 꽃 무늬와 이름 첫 글자를 새긴 도장으로 꾸미고, 오른쪽 위에 구매 단추.
-// 흰 꽃(메밀꽃)은 글자 · 무늬를 은은한 보랏빛 회색(memil)으로 칠하고, 도장은 금빛 테로 한지와 구별합니다.
+// 흰 꽃(메밀꽃)은 꽃무늬를 흰색으로 칠하고(옅은 그림자로 한지와 구별), 이름은 먹색, 도장은 금빛 테로 한지와 구별합니다.
 function FlowerCard({ company, name, tone }: { company: LocalCompany; name: string; tone: Tone }) {
-  const accent = tone.night ? "text-memil" : tone.accent;
+  const white = tone.night ?? false;
+  const accent = white ? "text-meok" : tone.accent;
   return (
     <li className="relative flex min-h-72 flex-col overflow-hidden rounded-card border border-gold/30 bg-hanji p-6">
-      <FlowerMark className={`absolute -right-8 -top-8 h-40 w-40 opacity-15 ${accent}`} />
+      <FlowerMark
+        className={`absolute -right-8 -top-8 h-40 w-40 ${white ? "text-white opacity-90 drop-shadow-[0_2px_8px_rgba(168,131,74,0.35)]" : `opacity-15 ${accent}`}`}
+      />
       <div className="relative flex items-start justify-between">
         <Seal char={sealChar(name)} tone={tone} />
         <BuyButton company={company} name={name} compact />
