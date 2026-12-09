@@ -7,7 +7,7 @@
 1. [소개](#1-소개)  2. [화면](#2-화면)  3. [주소(웹 · 서버 · 영상 · 포트폴리오)](#3-주소)
 4. [구조 그림](#4-구조-그림)  5. [내가 바꾼 것](#5-내가-바꾼-것)  6. [막혔던 것과 해결](#6-막혔던-것과-해결)  7. [배운 점](#7-배운-점)  8. [출처](#8-출처)
 
-부록: [처음 실행하기](#처음-실행하기-튜토리얼) · [매일 켜는 순서](#다시-열었을-때--매일-켜는-순서) · [검사 · 테스트](#검사--테스트) · [배포](#배포) · [문서](#문서) · [지키는 규칙](#지키는-규칙) · [쓰는 외부 서비스](#쓰는-외부-서비스)
+부록: [처음 실행하기](#처음-실행하기-튜토리얼) · [매일 켜는 순서](#다시-열었을-때--매일-켜는-순서) · [VS Code](#vs-code-에서-작업하기) · [실측 점검](#실측-점검--서버와-db-가-정말-연결됐는지) · [데이터 가져오기](#데이터-가져오기) · [내 주제로 바꾸기](#내-주제로-바꾸기--세-가지만) · [일차별 브랜치](#일차별-브랜치) · [검사 · 테스트](#검사--테스트) · [배포](#배포) · [문서](#문서) · [지키는 규칙](#지키는-규칙) · [쓰는 외부 서비스](#쓰는-외부-서비스)
 
 ## 1. 소개
 
@@ -67,6 +67,8 @@
 | `portfolio/` | 제출물 (포트폴리오 · 소개 영상) |
 
 화면(web, app)은 데이터를 **반드시 서버(api)를 거쳐** 받습니다. 자세한 것은 [구조와 설계](docs/architecture.md).
+
+**쓴 기술**: Next.js 16 · React · Tailwind (웹) / Flutter (앱) / FastAPI · Python (서버) / Supabase PostgreSQL (DB · 구글 로그인) / Vercel (배포) / Google Gemini (AI 일정) / pytest · Jest · flutter test (테스트)
 
 ## 5. 내가 바꾼 것
 
@@ -194,6 +196,53 @@ Google Cloud 에서 OAuth 클라이언트를 만들어 Supabase > Authentication
 4. (앱) 터미널 3: `cd app` → `flutter run -d chrome --dart-define-from-file=env.json`
 
 끌 때는 각 터미널에서 `Ctrl+C`. 더 자세한 상황별 순서는 [시작하는 방법](docs/start.md).
+
+## VS Code 에서 작업하기
+
+1. 저장소 폴더를 VS Code 로 열고, 오른쪽 아래 "권장 확장 설치" 를 누릅니다.
+2. `Ctrl+Shift+P` → `Tasks: Run Task` 에서 아래 작업을 고릅니다. (설정은 [.vscode/tasks.json](.vscode/tasks.json))
+
+| 작업 | 하는 일 |
+|---|---|
+| 서버 + 웹 함께 실행 | 서버(8000)와 웹(3000)을 켬 |
+| 앱 실행 — 크롬 · 에뮬레이터 | Flutter 앱 켜기 (서버를 먼저 켜 둠) |
+| 검사: pytest · 웹 · 앱 | 아래 "검사 · 테스트"의 명령을 한 번에 |
+| 검사: 실측 점검 | 켜져 있는 서버 + DB 연결 확인 |
+| 데이터: 샘플 관광지 넣기 | `sync_spots --sample` |
+
+## 실측 점검 — 서버와 DB 가 정말 연결됐는지
+
+단위 테스트(`pytest`)는 가짜 DB 로 논리를 보고, 이 도구는 **진짜 서버 · 진짜 DB** 로 연결을 봅니다. 서버를 먼저 켠 뒤 `api/` 에서 실행합니다.
+
+```powershell
+python -m tools.check_live                                   # 로그인 없이 볼 수 있는 것만
+python -m tools.check_live --api https://jeju-hanbakwi-api-ten.vercel.app   # 배포한 서버 점검
+python -m tools.check_live --skip-ai                         # AI 일정은 건너뛰기 (호출 한도 아낌)
+```
+
+## 데이터 가져오기
+
+`api/` 에서 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.
+
+```powershell
+python -m tools.sync_local --dry-run   # 제주 술 · 특산품 도감 자료 — DB 에 넣지 않고 줄 수만 보기
+python -m tools.sync_local             # api/data/topic_local.json 을 DB 의 local_* 표에 넣기
+python -m tools.sync_spots --sample    # 샘플 관광지 68건 (수업 샘플의 기능용)
+```
+
+> 도감 자료는 `api/data/topic_local.json` 이 원본입니다. 사진 출처는 [사진 출처](docs/photo-credits.md). 분류가 틀린 곳은 규칙을 늘리지 말고 `api/transform.py` 의 `CORRECTIONS` 표에 한 줄 더합니다.
+
+## 내 주제로 바꾸기 — 세 가지만
+
+| 바꿀 것 | 어디를 | 이 프로젝트에서는 |
+|---|---|---|
+| 데이터 | `api/data/topic_local.json` → `tools.sync_local` | 제주의 술 · 꽃 · 특산품 · 양조장 · 음식 짝 |
+| 브랜드 | `web/src/lib/brand.ts` · `app/lib/brand.dart` | 이름 · 문구 (웹 도감 화면은 `web/src/app/dogam/`) |
+| 디자인 | `web/src/app/globals.css` · `app/lib/theme.dart` | 토큰은 [화면 · 디자인 기준](docs/design.md) |
+
+## 일차별 브랜치
+
+수업은 강사 저장소 <https://github.com/lsy3709/jeju-hanbakwi> 의 `step-1` ~ `step-7` 브랜치를 따라 진행했고, 내 작업은 `my-jeju` 브랜치에 쌓았습니다. 막히면 해당 일차 브랜치와 비교해 봅니다.
 
 ## 검사 · 테스트
 
