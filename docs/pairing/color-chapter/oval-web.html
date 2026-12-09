@@ -1,0 +1,69 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="mockup.css">
+<!-- 예시 화면(더미) — 타원 둘레의 다섯 빛. 하나만 눌러도, 둘을 눌러도 추천 -->
+<style>
+.wrap{width:1280px;margin:0 auto;padding:40px 64px 56px}
+nav{display:flex;align-items:center;gap:28px;padding:16px 64px;background:var(--meok);color:var(--hanji);font-size:14px}
+nav b{font-family:"Noto Serif KR",serif;color:var(--gold);font-size:18px;margin-right:auto}
+nav span.on{color:var(--gold);border-bottom:1px solid var(--gold);padding-bottom:2px}
+.box{display:grid;grid-template-columns:600px 1fr;gap:36px;align-items:center;background:var(--hanji);border:1px solid rgba(168,131,74,.3);border-radius:24px;padding:28px 36px}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--muted);margin-top:6px;justify-content:center}
+.legend b{color:var(--gold);font-weight:600;letter-spacing:.2em}
+.dc{background:#fff;border-radius:16px;border:1px solid rgba(168,131,74,.3);padding:18px;margin-top:12px}
+.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;background:#fff;border:1px solid var(--line);color:#4b5563;margin-right:4px}
+.step{display:flex;gap:8px;align-items:center;font-size:13px;color:#4b5563}
+.step i{font-style:normal;width:22px;height:22px;border-radius:999px;background:var(--meok);color:var(--gold);display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.mini{border-radius:14px;border:1px solid rgba(168,131,74,.3);background:var(--hanji);padding:12px 14px;display:flex;align-items:center;gap:10px}
+.mini.on{background:#fff;outline:2px solid var(--meok);outline-offset:2px}
+.mini i{width:24px;height:24px;border-radius:999px;display:block;flex:none}
+</style><script src="oval.js"></script></head><body>
+<nav><b>제주 술 · 특산품 도감</b><span>01 탐라아라길</span><span>02 알기</span><span>03 찾기</span><span>04 경험하기</span><span>05 즐기기</span><span>06 취향 찾기</span><span class="on">07 물들기</span></nav>
+<div class="wrap">
+  <div class="mark">柒 · 07</div>
+  <h1 class="serif" style="font-size:40px;color:var(--meok);margin-top:6px">물들기 · 제주의 빛으로 고르는 술</h1>
+  <p class="muted" style="margin-top:8px;font-size:16px">타원 둘레의 빛 하나를 누르면 그 빛의 술을, 하나 더 누르면 두 빛을 섞은 조합을 건넵니다</p>
+  <div style="display:flex;gap:22px;margin-top:16px">
+    <span class="step"><i>1</i>빛 하나 누르기 → 한 빛 추천</span>
+    <span class="step"><i>2</i>하나 더 누르기 → 두 빛 조합</span>
+    <span class="step"><i>↺</i>다시 누르면 빼기</span>
+  </div>
+  <div class="gold-line" style="margin:24px 0"></div>
+
+  <div class="box">
+    <div>
+      <div id="o1"></div>
+      <div class="legend"><span><b>위</b> 자연의 빛 · 바다 · 오름 · 동백</span><span><b>아래</b> 밭의 빛 · 고사리 · 감귤</span></div>
+    </div>
+    <div>
+      <span class="pill" style="background:#fff;border:1px solid var(--line);color:var(--bam)">한 빛 추천</span>
+      <h2 class="serif" style="font-size:28px;color:var(--meok);margin-top:10px;line-height:1.45">햇볕을 머금은 귤밭처럼,<br>새콤달콤 환한 한 잔</h2>
+      <div class="dc">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="badge" style="width:44px;height:44px;background:rgba(242,107,29,.12)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F26B1D" stroke-width="2"><path d="M8 22h8M12 15v7M6 3h12l-1 6a5 5 0 0 1-10 0z"/></svg></div>
+          <div><b class="serif" style="font-size:18px">감귤 와인</b><p class="muted" style="font-size:12px">과실주 · 서귀포</p></div>
+          <span class="pill" style="margin-left:auto;background:var(--meok);color:var(--gold)">으뜸 추천</span>
+        </div>
+        <p style="font-size:13px;line-height:1.7;margin-top:10px;color:#3a3a3a">제주 감귤을 그대로 빚어 귤빛이 잔에 고여요. 차게 식히면 새콤한 맛이 더 또렷해요.</p>
+        <p style="font-size:12px;margin-top:10px"><span style="color:var(--gold)">곁들임 · </span>한라봉 디저트 · 치즈 · 귤 정과</p>
+        <p style="margin-top:10px"><span class="tag">새콤</span><span class="tag">달콤</span><span class="tag">11–1월 제철</span></p>
+      </div>
+      <p style="font-size:13px;margin-top:14px;color:#4b5563">💡 하나 더 눌러 보세요 — <b>바다</b>를 더하면 <b>제주 수제 맥주 · 한치 물회</b>가 나와요</p>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <span class="pill" style="background:var(--primary);color:#fff;padding:9px 18px;font-size:13px">이 빛을 볼 수 있는 곳 · 지도</span>
+        <span class="pill" style="border:1px solid var(--gold);color:var(--bam);padding:8px 18px;font-size:13px">양조장 찾아가기 →</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="serif" style="font-size:20px;color:var(--meok);margin-top:34px">한 빛만 골랐을 때</h2>
+  <p class="muted" style="font-size:13px;margin:4px 0 12px">다섯 빛 · 다섯 잔 (두 빛을 섞으면 여섯 가지 조합이 더 있어요)</p>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px">
+    <div class="mini"><i style="background:#1C7C99"></i><div><b style="font-size:14px">바다</b><p class="muted" style="font-size:12px">제주 지역 소주</p></div></div>
+    <div class="mini"><i style="background:#6E9447"></i><div><b style="font-size:14px">오름</b><p class="muted" style="font-size:12px">제주 막걸리</p></div></div>
+    <div class="mini"><i style="background:#A8242C"></i><div><b style="font-size:14px">동백</b><p class="muted" style="font-size:12px">고소리술</p></div></div>
+    <div class="mini"><i style="background:#7A7434"></i><div><b style="font-size:14px">고사리</b><p class="muted" style="font-size:12px">오메기술</p></div></div>
+    <div class="mini on"><i style="background:#F26B1D"></i><div><b style="font-size:14px">감귤</b><p class="muted" style="font-size:12px">감귤 와인</p></div></div>
+  </div>
+  <p class="muted" style="font-size:11px;margin-top:18px">※ 예시(더미) 추천입니다. 실제 적용 전에 양조장 · 전문가 확인이 필요합니다. 술은 만 19세 이상 · 운전 전에는 마시지 않아요.</p>
+</div>
+<script>drawOval(document.getElementById('o1'), ['citrus'], { w: 600, h: 470, r: 46, center: [118, 78], fs: 15, drink: '감귤 와인' });</script>
+</body></html>

@@ -1,0 +1,80 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="mockup.css">
+<!-- 앱 예시 화면(더미) — 왼쪽: 두 빛 고르기, 오른쪽: 조합 결과 -->
+<style>
+body{background:#D9D4CC;padding:24px;display:flex;gap:28px;width:920px}
+.phone{width:410px;height:860px;border-radius:44px;background:#141414;padding:10px}
+.scr{width:100%;height:100%;border-radius:36px;background:var(--sand);overflow:hidden;position:relative}
+.status{display:flex;justify-content:space-between;padding:14px 26px 0;font-size:13px;font-weight:700}
+.body{padding:12px 20px}
+.tabs{position:absolute;bottom:0;left:0;right:0;height:72px;border-top:1px solid var(--line);background:#fff;display:flex;justify-content:space-around;align-items:center;font-size:12px;color:#555}
+.tabs .on{color:var(--primary);font-weight:700}
+.sw{border-radius:12px;overflow:hidden;border:1px solid rgba(168,131,74,.3);background:#fff}
+.sw .c{height:54px;position:relative}.sw p{padding:6px 8px;font-size:12px;font-weight:700}
+.sw.on{outline:2px solid var(--meok);outline-offset:2px}
+h4{font-family:"Noto Serif KR",serif;font-size:15px;margin:16px 0 8px;color:var(--meok)}
+h4 small{font-family:Pretendard,sans-serif;font-size:11px;color:var(--muted);font-weight:400}
+.dc{background:#fff;border-radius:14px;border:1px solid rgba(168,131,74,.3);padding:14px;margin-top:10px}
+</style></head><body>
+<div class="phone"><div class="scr">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="body">
+    <div class="mark" style="margin-top:8px">柒 · 07</div>
+    <h2 class="serif" style="font-size:24px;margin-top:4px">물들기</h2>
+    <p class="muted" style="font-size:13px">두 빛을 섞어 고르는 술</p>
+    <div class="gold-line" style="margin:14px 0 4px"></div>
+    <h4>① 자연의 빛 <small>하나 고르기</small></h4>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div class="sw on"><div class="c" style="background:linear-gradient(135deg,#43B3B8,#1C7C99 55%,#0E4C6B)"></div><p>바다 쪽빛</p></div>
+      <div class="sw"><div class="c" style="background:linear-gradient(135deg,#A3C277,#6E9447 55%,#3F6430)"></div><p>오름 풀빛</p></div>
+      <div class="sw"><div class="c" style="background:linear-gradient(135deg,#C2353D,#A8242C 60%,#7E1A21)"></div><p>동백 붉은빛</p></div>
+    </div>
+    <div style="text-align:center;font-family:'Noto Serif KR',serif;color:var(--gold);font-size:22px;margin-top:8px">×</div>
+    <h4 style="margin-top:0">② 밭의 빛 <small>하나 고르기</small></h4>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+      <div class="sw"><div class="c" style="background:linear-gradient(135deg,#A5A04F,#7A7434 55%,#5A4A26)"></div><p>고사리 순빛</p></div>
+      <div class="sw on"><div class="c" style="background:linear-gradient(135deg,#F6A23A,#F26B1D 70%,#D4560F)"></div><p>감귤 귤빛</p></div>
+    </div>
+    <div style="margin-top:20px;border-radius:16px;padding:16px 18px;color:#fff;background:linear-gradient(120deg,#0E4C6B,#1C7C99 45%,#F6A23A 85%,#F26B1D)">
+      <p style="font-size:11px;opacity:.9">바다 쪽빛 × 감귤 귤빛</p>
+      <p class="serif" style="font-size:17px;line-height:1.5;margin-top:6px">파도처럼 시원한 거품에<br>귤껍질 향이 톡</p>
+      <p style="font-size:12px;margin-top:8px">↓ 어울리는 술 2가지 · 곁들임 3가지</p>
+    </div>
+  </div>
+  <div class="tabs"><span>홈</span><span>탐색</span><span>AI 플래너</span><span class="on">도감</span><span>내 여행</span></div>
+</div></div>
+
+<div class="phone"><div class="scr">
+  <div class="status" style="position:absolute;left:0;right:0;color:#fff"><span>9:41</span><span>●●● ▮</span></div>
+  <div style="padding:52px 22px 22px;color:#fff;background:linear-gradient(150deg,#0E4C6B,#1C7C99 45%,#F6A23A 88%,#F26B1D)">
+    <div class="mark" style="color:#FCE7C4">바다 × 감귤</div>
+    <p class="serif" style="font-size:20px;line-height:1.5;margin-top:8px">파도처럼 시원한 거품에<br>귤껍질 향이 톡, 여름 바닷가의 한 잔</p>
+    <p style="font-size:11px;margin-top:8px;opacity:.9">새콤 · 깔끔 · 시원</p>
+  </div>
+  <div class="body">
+    <h4 style="margin-top:6px">이 조합에 어울리는 술</h4>
+    <div class="dc">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="badge" style="width:38px;height:38px;background:rgba(28,124,153,.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1C7C99" stroke-width="2"><path d="M17 11h1a3 3 0 0 1 0 6h-1M5 8h12v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M6 8a3 3 0 0 1 4-3 3 3 0 0 1 5 0 3 3 0 0 1 2 3"/></svg></div>
+        <div><b class="serif" style="font-size:16px">제주 수제 맥주</b><p class="muted" style="font-size:11px">맥주 · 감귤 에일</p></div>
+        <span class="pill" style="margin-left:auto;background:var(--meok);color:var(--gold)">으뜸 추천</span>
+      </div>
+      <p style="font-size:12px;line-height:1.6;margin-top:8px">바다의 시원함은 거품으로, 귤빛은 감귤 껍질 향으로.</p>
+    </div>
+    <div class="dc">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="badge" style="width:38px;height:38px;background:rgba(242,107,29,.12)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F26B1D" stroke-width="2"><path d="M8 22h8M12 15v7M6 3h12l-1 6a5 5 0 0 1-10 0z"/></svg></div>
+        <div><b class="serif" style="font-size:16px">감귤 와인</b><p class="muted" style="font-size:11px">과실주 · 함께 추천</p></div>
+      </div>
+      <p style="font-size:12px;line-height:1.6;margin-top:8px">차게 식혀 새콤달콤하게, 같은 빛을 잔으로.</p>
+    </div>
+    <div class="dc" style="border-style:dashed">
+      <b class="serif" style="font-size:13px;color:var(--bam)">곁들임 한 접시</b>
+      <p style="font-size:12px;margin-top:4px">한치 물회 · 자리돔 강회 · 감귤 샐러드</p>
+    </div>
+    <div class="pill" style="display:block;text-align:center;background:var(--primary);color:#fff;padding:11px;font-size:13px;margin-top:14px">두 빛을 볼 수 있는 곳 · 지도</div>
+    <div class="pill" style="display:block;text-align:center;border:1px solid var(--gold);color:var(--bam);padding:10px;font-size:13px;margin-top:8px">다른 조합 보기 ↺</div>
+    <p class="muted" style="font-size:10px;text-align:center;margin-top:8px">※ 술은 만 19세 이상 · 운전 전에는 마시지 않아요</p>
+  </div>
+  <div class="tabs"><span>홈</span><span>탐색</span><span>AI 플래너</span><span class="on">도감</span><span>내 여행</span></div>
+</div></div>
+</body></html>

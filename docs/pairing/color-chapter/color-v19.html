@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>색으로 찾기 v13 예시</title>
+<style>
+:root{--hanji:#f4eee2;--meok:#1c1a17;--gold:#a8834a;--gl:#c9a468;--sand:#faf7f2;--hex:#A3202C}
+*{box-sizing:border-box;margin:0}
+body{background:var(--sand);font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;color:#1f2430;padding:40px 48px;width:1280px}
+.serif{font-family:"Noto Serif KR","Nanum Myeongjo",Batang,serif}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card-l{background:var(--hanji);border-radius:16px;padding:28px;box-shadow:inset 0 0 0 1px rgba(168,131,74,.3)}
+.row{display:flex;justify-content:space-between;align-items:center}
+.tabs{display:flex;gap:6px}.tab{font-size:12px;padding:6px 14px;border-radius:99px;border:1px solid rgba(168,131,74,.5);background:#fff;color:var(--meok)}
+.tab.on{background:var(--meok);color:var(--gl);border-color:var(--meok);font-weight:700}
+.ring{display:block;margin:18px auto 8px}
+.hint{text-align:center;font-size:12px;color:#6b7280}
+/* 오른쪽 먹색 카드 */
+.card-r{position:relative;background:var(--meok);color:var(--hanji);border-radius:16px;padding:32px;overflow:hidden;display:flex;flex-direction:column;gap:20px}
+.card-r:before{content:"";position:absolute;inset:0;opacity:.07;background-image:linear-gradient(var(--gold) 1px,transparent 1px),linear-gradient(90deg,var(--gold) 1px,transparent 1px);background-size:28px 28px}
+.card-r>*{position:relative}
+.kick{font-size:11px;letter-spacing:.3em;font-weight:600;color:var(--gl)}
+/* 오늘의 나의 제주술 — 오른쪽 위 인장 */
+.today{position:absolute;top:22px;right:22px;display:flex;align-items:center;gap:14px;padding:14px 20px 14px 14px;border-radius:20px;background:linear-gradient(135deg,#d6b377,#a8834a);color:var(--meok);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 4px rgba(201,164,104,.18)}
+.today .bt{width:46px;height:58px;flex:none}
+.today small{color:#3a2c14!important;font-weight:700}.today b{color:var(--meok)!important;font-size:26px!important;display:block;line-height:1.15}
+.today em{display:block;font-style:normal;font-size:11px;color:#3a2c14;margin-top:3px}
+.drinks{display:flex;gap:10px;flex-wrap:wrap}.drinks span{font-family:"Noto Serif KR",serif;font-size:15px;padding:8px 16px;border-radius:99px;border:1px solid var(--gl);color:var(--gl)}.drinks span.on{background:var(--gl);color:var(--meok);font-weight:700}
+.food.q .tiles{grid-template-columns:repeat(2,1fr)}.food.q .tile{padding:8px 12px}.food.q .ic{width:30px;height:30px}.food.q .t{font-size:14px}
+.glow{position:absolute!important;right:-60px;top:-60px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(163,32,44,.45),transparent 65%)}
+.today .seal{width:34px;height:34px;border-radius:50%;background:var(--gl);color:var(--meok);display:grid;place-items:center;font-family:"Noto Serif KR",serif;font-weight:700;font-size:13px;line-height:1;text-align:center}
+.today small{display:block;font-size:9px;letter-spacing:.25em;color:var(--gl)}
+.today b{font-family:"Noto Serif KR",serif;font-size:14px;color:var(--hanji)}
+.today b i{font-style:normal;color:var(--gl);margin:0 4px}
+.head{display:flex;align-items:center;gap:16px;margin-top:34px}
+.dot{width:56px;height:56px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--gl)}.dot img{width:100%;height:100%;object-fit:cover}
+h2{font-family:"Noto Serif KR",serif;font-size:30px}
+.line{font-family:"Noto Serif KR",serif;font-size:18px;line-height:1.7;color:rgba(244,238,226,.85);word-break:keep-all}
+.notes{display:flex;gap:6px}.notes span{background:rgba(168,131,74,.2);color:var(--gl);font-size:12px;font-weight:600;padding:4px 12px;border-radius:99px}
+/* 곁들임 */
+.food{border-top:1px solid rgba(244,238,226,.15);padding-top:18px}
+.food-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.food-h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(201,164,104,.5),transparent)}
+.food-h b{font-family:"Noto Serif KR",serif;font-size:15px;color:var(--hanji)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(244,238,226,.07);border:1px solid rgba(244,238,226,.14);position:relative;overflow:hidden}
+.tile:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--hex)}
+.tile:first-child{background:rgba(201,164,104,.16);border-color:var(--gl)}
+.ic{width:40px;height:40px;border-radius:50%;background:var(--gl);color:var(--meok);display:grid;place-items:center;flex:none}
+.tile .n{font-size:10px;letter-spacing:.2em;color:var(--gl)}
+.tile .t{font-family:"Noto Serif KR",serif;font-size:16px;font-weight:600}
+.cred{font-size:10px;color:rgba(244,238,226,.45)}
+h3.cap{font:600 12px sans-serif;color:#6b7280;margin:34px 0 10px;letter-spacing:.1em}
+
+.card-r.x{min-height:500px;justify-content:space-between;padding:30px 34px;background:#120f0d}
+.card-r.x:before{background:url(../../../web/public/mine/camellia.jpg) center/cover;opacity:1;filter:saturate(.9);background-image:linear-gradient(180deg,rgba(18,15,13,.72) 0%,rgba(18,15,13,.68) 40%,rgba(18,15,13,.96) 78%),url(../../../web/public/mine/camellia.jpg)}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.18em;color:var(--hanji);padding:7px 14px;border-radius:99px;background:rgba(244,238,226,.12);backdrop-filter:blur(10px);border:1px solid rgba(244,238,226,.25)}
+.tag i{width:6px;height:6px;border-radius:50%;background:#e24b57;box-shadow:0 0 8px #e24b57}
+.mid h2{font-size:46px;font-weight:600;letter-spacing:-.02em;text-shadow:0 2px 20px rgba(0,0,0,.4)}
+.mid em{display:block;font:italic 15px "Noto Serif KR",serif;color:var(--gl);margin:4px 0 16px;letter-spacing:.08em}
+.mid .line{font-size:15px;color:rgba(244,238,226,.88)}
+.rec{display:flex;flex-direction:column;gap:8px}
+.d{display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:18px;text-decoration:none;color:var(--hanji);background:rgba(244,238,226,.08);backdrop-filter:blur(14px);border:1px solid rgba(244,238,226,.18)}
+.d:first-child{background:rgba(244,238,226,.16);border-color:rgba(201,164,104,.7)}
+.d u{text-decoration:none;font:italic 13px "Noto Serif KR",serif;color:var(--gl)}
+.d span{flex:1}.d b{display:block;font:600 21px "Noto Serif KR",serif}.d small{font-size:12px;color:rgba(244,238,226,.65)}
+.d s{text-decoration:none;font-size:11px;letter-spacing:.2em;color:rgba(244,238,226,.7)}
+.d i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(244,238,226,.4)}
+.d:first-child i{background:var(--hanji);color:var(--meok);border-color:var(--hanji)}
+.fd{font-size:12px;color:var(--gl);letter-spacing:.12em;display:flex;gap:14px;align-items:center}.fd span{color:rgba(244,238,226,.8);letter-spacing:0}
+.fd small{margin-left:auto;font-size:10px;color:rgba(244,238,226,.4);letter-spacing:0}
+.rowt{display:flex;justify-content:space-between;align-items:center}.card-r.x .kick{color:#e6cd9a;text-shadow:0 1px 8px rgba(0,0,0,.7)}.card-r.x .mid h2,.card-r.x .mid .line,.card-r.x .mid em{text-shadow:0 2px 16px rgba(0,0,0,.65)}.card-r.x .mid em{color:#e6cd9a}.fd2{border-top:1px solid rgba(244,238,226,.22);padding-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.fd2 .kick{font-size:12px}.chips{display:flex;gap:10px}
+.chips span{display:inline-flex;align-items:center;gap:9px;font:600 17px "Noto Serif KR",serif;color:var(--hanji);padding:10px 18px;border-radius:99px;background:rgba(244,238,226,.1);border:1px solid rgba(244,238,226,.25);backdrop-filter:blur(10px)}
+.chips i{width:7px;height:7px;border-radius:50%;background:#e24b57}
+.fd2 small{margin-left:auto;font-size:10px;color:rgba(244,238,226,.45)}.fd2{border-top:1px solid rgba(244,238,226,.14);padding-top:14px}
+.fd2 .kick{font-size:11px;opacity:.85}.chips{gap:8px}
+.chips span{font:500 14px "Noto Serif KR",serif;padding:6px 14px;background:transparent;border:1px solid rgba(244,238,226,.22);color:rgba(244,238,226,.88);backdrop-filter:none}
+.chips i{display:none}</style></head><body>
+<h3 class="cap" style="margin-top:0">나의 제주술 · 색으로 찾기 — 수정 예시 (웹 적용 전)</h3>
+<div class="grid">
+  <div class="card-l">
+    <div class="row"><b class="serif" style="font-size:18px;color:var(--meok)">제주의 빛 여덟 가지</b>
+      <div class="tabs"><span class="tab">전체</span><span class="tab">봄</span><span class="tab">여름</span><span class="tab">가을</span><span class="tab on">겨울 · 지금</span></div></div>
+    <svg class="ring" width="320" height="320" viewBox="-12 -12 240 240" id="ring"></svg>
+    <p class="hint">빛 조각을 눌러 보세요 · 고른 계절의 빛이 또렷하게 보여요</p>
+  </div>
+  <article class="card-r x">
+    <div class="rowt"><p class="kick">No. 01 &nbsp;/&nbsp; 위미 동백군락</p><span class="tag"><i></i>오늘의 나의 제주술</span></div>
+    <div class="mid"><h2>동백 붉은빛</h2><em>Camellia Red</em>
+      <p class="line">눈 속에서도 지지 않는 꽃처럼,<br>속을 천천히 데우는 한 잔</p></div>
+    <div class="rec">
+      <a class="d" href="#"><u>01</u><span><b>고소리술</b><small>묵직 · 구수 · 긴 여운</small></span><s>도감</s><i>→</i></a>
+      <a class="d" href="#"><u>02</u><span><b>오메기술</b><small>부드럽고 달큰한</small></span><s>도감</s><i>→</i></a>
+    </div>
+    <div class="fd2"><span class="kick">곁들임 안주</span><div class="chips"><span><i></i>흑돼지 수육</span><span><i></i>방어회</span></div><small>사진 · 국립생태원</small></div>
+  </article>
+</div>
+<script>
+const cols=["#A3202C","#E07A2C","#D9B92C","#7E6436","#5E8C46","#2F8F9A","#5B57A0","#C97895"];
+const focus=[0,1,7];const C=108;
+const pt=(r,a)=>[C+r*Math.cos(a*Math.PI/180),C+r*Math.sin(a*Math.PI/180)];
+let h='';cols.forEach((c,i)=>{const m=-90+i*45,on=i===0,a0=m-22.5+2.2,a1=m+22.5-2.2,R=on?99:96,r=on?80:82;
+const push=on?5:0,ox=push*Math.cos(m*Math.PI/180),oy=push*Math.sin(m*Math.PI/180);
+const p=(rr,a)=>{const q=pt(rr,a);return (q[0]+ox)+' '+(q[1]+oy)};
+const op=on?1:(focus.includes(i)?.72:.25);
+h+=`<path d="M${p(R,a0)} A${R} ${R} 0 0 1 ${p(R,a1)} L${p(r,a1)} A${r} ${r} 0 0 0 ${p(r,a0)}Z" fill="${c}" opacity="${op}"/>`});
+h+=`<circle cx="${C}" cy="${C}" r="74" fill="none" stroke="rgba(201,164,104,.75)" stroke-width=".8"/><defs><clipPath id="cp"><circle cx="${C}" cy="${C}" r="68"/></clipPath></defs><circle cx="${C}" cy="${C}" r="68" fill="#A3202C"/><image href="../../../web/public/mine/camellia.jpg" x="${C-68}" y="${C-68}" width="136" height="136" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp)"/>`;
+document.getElementById('ring').innerHTML=h;
+</script>
+</body></html>
