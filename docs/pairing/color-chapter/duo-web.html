@@ -1,0 +1,87 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<!-- 예시 화면(더미) — 왼쪽: 제철의 색(계절로 고르기), 오른쪽: 제주의 빛(색고리로 고르기). 두 구역은 같은 순서로 짠다 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#12110E;--paper:#F6F1E7;--gold:#B8955A;--mute:#8B8478;--cream:#F3EDE2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);font-family:Pretendard,"Malgun Gothic",sans-serif;width:1280px}
+.serif{font-family:"Noto Serif KR",serif}.latin{font-family:"Cormorant Garamond",serif}
+nav{display:flex;align-items:center;gap:30px;padding:20px 56px;background:var(--ink);color:rgba(243,237,226,.6);font-size:13px;border-bottom:1px solid rgba(184,149,90,.2)}
+nav b{font-family:"Noto Serif KR",serif;font-weight:400;color:var(--gold);font-size:16px;letter-spacing:.12em;margin-right:auto}
+nav span.on{color:var(--cream)}
+.head{text-align:center;padding:40px 0 34px;background:var(--paper)}
+main{display:grid;grid-template-columns:1fr 1fr}
+.zone{padding:44px 52px 44px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.light{background:var(--paper);color:#2A2620;--hair:rgba(184,149,90,.32);--sub:#8B8478;--fill:var(--ink);--on:var(--cream)}
+.dark{background:var(--ink);color:var(--cream);--hair:rgba(243,237,226,.12);--sub:rgba(243,237,226,.5);--fill:var(--cream);--on:var(--ink)}
+.no{font-family:"Cormorant Garamond",serif;font-size:14px;letter-spacing:.3em;color:var(--gold)}
+.tabs{display:flex;border-bottom:1px solid var(--hair);margin-top:22px}
+.tabs span{flex:1;text-align:center;padding:11px 0;font-size:13px;color:var(--sub)}
+.tabs span.on{font-weight:600;box-shadow:inset 0 -2px 0 var(--gold);color:inherit}
+.visual{height:380px;display:flex;align-items:center;justify-content:center;margin-top:24px;position:relative}
+.row{display:flex;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--hair)}
+.row .k{width:92px;font-size:11px;letter-spacing:.22em;color:var(--sub)}
+.btn{display:block;text-align:center;padding:15px;font-size:13px;letter-spacing:.06em;background:var(--fill);color:var(--on);margin-top:22px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+</style><script src="photos/credit.js"></script><script src="lux.js"></script></head><body>
+<nav><b>濟州 · 술과 특산품 도감</b><span>01 탐라아라길</span><span>02 알기</span><span>03 찾기</span><span>04 경험하기</span><span>05 즐기기</span><span>06 취향 찾기</span><span class="on">07 물들기</span></nav>
+<div class="head">
+  <p style="font-size:11px;letter-spacing:.4em;color:var(--gold)">CHAPTER 07</p>
+  <p class="serif" style="font-size:38px;font-weight:300;letter-spacing:.06em;margin-top:8px;color:var(--ink)">물들기 · 제주의 색으로 고르는 술</p>
+  <p class="serif" style="font-size:14px;font-weight:300;color:var(--mute);margin-top:8px">계절로 고르거나, 끌리는 빛으로 고르거나</p>
+</div>
+<main>
+  <section class="zone light" id="L"></section>
+  <section class="zone dark" id="R"></section>
+</main>
+<script>
+const by = (id) => LUX.find((x) => x.id === id);
+// 결과 블록 — 두 구역이 똑같은 모양
+const result = (title, sub, accent, d1, d2, food, btn) => `
+  <div style="margin-top:22px">
+    <p class="serif" style="font-size:28px;font-weight:400">${title}</p>
+    <p class="serif" style="font-size:14px;font-weight:300;color:var(--sub);margin-top:6px">${sub}</p>
+  </div>
+  <div style="margin-top:18px;border-top:1px solid var(--hair)">
+    <div class="row"><span class="k" style="color:${accent}">으뜸의 한 잔</span><span class="serif" style="font-size:22px">${d1}</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">${KIND[d1]}</span></div>
+    <div class="row"><span class="k">함께</span><span class="serif" style="font-size:15px">${d2}</span></div>
+    <div class="row"><span class="k">곁들임</span><span class="serif" style="font-size:14px">${food}</span></div>
+  </div>
+  <span class="btn">${btn} →</span>`;
+
+// ── 왼쪽: 제철의 색
+const SEASON = { k: '겨울', m: '12–2월', ids: ['camellia', 'citrus'], drink: '고소리술', with: '감귤 와인', food: '흑돼지 수육 · 방어회 · 한라봉' };
+const s0 = by(SEASON.ids[0]);
+document.getElementById('L').innerHTML = `
+  <p class="no">01 · 제철의 색</p>
+  <p class="serif" style="font-size:22px;font-weight:300;margin-top:8px">지금 제주는 무슨 색일까</p>
+  <div class="tabs">${['봄', '여름', '가을', '겨울'].map((k) => `<span class="${k === SEASON.k ? 'on' : ''}">${k}</span>`).join('')}</div>
+  <div class="visual" style="justify-content:space-between;gap:28px">
+    <div style="width:250px;height:350px;border-radius:125px 125px 4px 4px;overflow:hidden;flex:none;background:${s0.c}"><img src="photos/${s0.id}.jpg" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+    <div style="flex:1">
+      <p class="latin" style="font-size:13px;letter-spacing:.24em;color:var(--sub)">WINTER · ${SEASON.m}</p>
+      <p class="serif" style="font-size:30px;font-weight:300;line-height:1.45;margin-top:10px">12월, 제주는<br><span style="color:${s0.c}">${s0.name}</span></p>
+      <div style="margin-top:22px;border-top:1px solid var(--hair);padding-top:14px">
+        <p style="font-size:11px;letter-spacing:.22em;color:var(--sub)">이 계절의 빛</p>
+        ${SEASON.ids.map((i) => `<p class="serif" style="font-size:15px;margin-top:10px"><span class="dot" style="background:${by(i).c}"></span>${by(i).name}</p>`).join('')}
+      </div>
+      <p style="font-size:10px;color:var(--sub);margin-top:18px">${luxCredit(s0.id)}</p>
+    </div>
+  </div>
+  ${result('겨울의 한 잔', '눈 속 동백처럼, 속을 데우는 한 잔', s0.c, SEASON.drink, SEASON.with, SEASON.food, '어디서 살 수 있나요')}`;
+
+// ── 오른쪽: 제주의 빛
+const p = by('jade');
+document.getElementById('R').innerHTML = `
+  <div style="position:absolute;left:50%;top:330px;width:620px;height:620px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle, ${p.c}33 0%, transparent 62%)"></div>
+  <div style="position:relative;display:flex;flex-direction:column;flex:1">
+    <p class="no">02 · 제주의 빛</p>
+    <p class="serif" style="font-size:22px;font-weight:300;margin-top:8px">끌리는 빛 하나로 고르기</p>
+    <div class="tabs"><span class="on" style="flex:none;padding:11px 0;text-align:left">여덟 빛</span><span style="flex:1;text-align:right;font-size:12px">빛 조각을 누르세요</span></div>
+    <div class="visual"><div id="w"></div></div>
+    ${result(p.name, p.line.replace('<br>', ' '), p.c, p.drinks[0], p.drinks[1], p.food.join(' · '), '어디서 살 수 있나요')}
+  </div>`;
+luxWheel(document.getElementById('w'), 'jade', { size: 380, R: 150, r: 112, pop: 8, inset: 8, dim: .85, num: 10, numc: 'rgba(243,237,226,.35)', hair: 'rgba(243,237,226,.08)' });
+</script>
+</body></html>

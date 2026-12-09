@@ -1,0 +1,125 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<!-- 홈 01 나의 제주술 예시본(더미) v12 — 사용자 레퍼런스 구성(아이콘 목차 + 사진 무대 + 수묵 산)을 사이트 색 · 글꼴에 맞춤.
+     ?v=a 레퍼런스형 · ?v=b 풀사진 + 세로 글 · ?v=c 아치 창 / &on=0~3 고른 갈래 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--meok:#1C1A17;--hanji:#F4EEE2;--gold:#A8834A;--gold-l:#C9A468;--sand:#FAF7F2;--muted:#6B7280}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1440px;background:var(--sand);font-family:Pretendard,sans-serif;color:var(--meok);overflow:hidden}
+.serif{font-family:"Noto Serif KR",serif}.en{font-family:"Cormorant Garamond",serif}
+section{position:relative;padding:72px 120px 110px;min-height:1000px;isolation:isolate;overflow:hidden;
+  background:radial-gradient(1200px 500px at 70% 0%,rgba(244,238,226,.9),transparent 70%),var(--sand)}
+/* 수묵 산 */
+.ink{position:absolute;z-index:-1;pointer-events:none}
+.ink.top{right:60px;top:20px;width:760px;opacity:.9}
+.ink.bottom{left:0;bottom:-10px;width:1440px}
+/* 머리 */
+.head{display:flex;align-items:flex-end;gap:40px}
+.head .t small{font-family:"Cormorant Garamond",serif;font-size:15px;letter-spacing:.32em;color:var(--gold)}
+.head .t h2{font-family:"Noto Serif KR",serif;font-weight:500;font-size:46px;letter-spacing:-.01em;margin-top:10px}
+.head .t p{font-family:"Noto Serif KR",serif;font-size:17px;color:#6f6a62;margin-top:14px}
+.head .rule{flex:1;height:1px;background:linear-gradient(90deg,rgba(168,131,74,.55),rgba(168,131,74,.15));margin-bottom:58px}
+.head .more{font-family:"Noto Serif KR",serif;font-size:15px;color:var(--gold);display:flex;align-items:center;gap:10px;margin-bottom:48px}
+.grid{display:grid;grid-template-columns:450px 1fr;gap:36px;margin-top:52px;align-items:stretch}
+/* 목차 공통 */
+.toc{display:flex;flex-direction:column}
+.it{position:relative;display:grid;grid-template-columns:52px 56px 1fr 22px;align-items:center;gap:6px;padding:0 26px 0 34px;flex:1;min-height:132px;border-bottom:1px solid rgba(168,131,74,.22);transition:.3s}
+.it:last-child{border-bottom:0}
+.it .n{font-family:"Cormorant Garamond",serif;font-size:26px;color:var(--gold);opacity:.75}
+.it .ic{color:var(--gold)}
+.it b{display:block;font-family:"Noto Serif KR",serif;font-weight:500;font-size:25px;color:var(--meok)}
+.it small{display:block;font-family:"Noto Serif KR",serif;font-size:14.5px;color:#8a847a;margin-top:8px}
+.it .ar{color:var(--gold);opacity:.7}
+/* 무대 공통 */
+.stage{position:relative;border-radius:22px;overflow:hidden;background:var(--meok);color:var(--hanji);min-height:600px;isolation:isolate;box-shadow:0 30px 60px -30px rgba(28,26,23,.45)}
+.stage .ph{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center}
+.credit{position:absolute;right:18px;bottom:12px;font-size:10px;color:rgba(244,238,226,.45)}
+.cta{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--gold-l);color:var(--gold-l);border-radius:999px;padding:15px 30px;font-family:"Noto Serif KR",serif;font-size:16px}
+.dots{display:flex;gap:10px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(244,238,226,.25)}.dots i.on{background:var(--gold-l)}
+
+/* ── A 레퍼런스형 ── */
+.A .it.on{background:linear-gradient(100deg,#F3EADA,#F8F3EA 70%,rgba(250,247,242,.6));border-radius:16px;border-bottom-color:transparent;box-shadow:0 18px 40px -24px rgba(107,81,48,.45),inset 0 0 0 1px rgba(168,131,74,.18)}
+.A .it.on:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--gold)}
+.A .it.on .n{opacity:1}
+.A .it:not(.on) b{color:#3a3631}
+.A .stage .ph{left:38%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%);mask-image:linear-gradient(90deg,transparent,#000 38%)}
+.A .stage:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(600px 400px at 20% 60%,rgba(28,26,23,.9),transparent 70%)}
+.A .txt{position:absolute;left:72px;top:84px;bottom:54px;display:flex;flex-direction:column}
+.A .lb{font-family:"Cormorant Garamond",serif;font-size:22px;letter-spacing:.14em;color:var(--gold-l)}
+.A .lb:after{content:"";display:block;width:36px;height:1px;background:var(--gold-l);margin-top:10px}
+.A h3{font-family:"Noto Serif KR",serif;font-weight:400;font-size:68px;line-height:1.22;letter-spacing:-.01em;margin-top:44px}
+.A .sb{font-family:"Noto Serif KR",serif;font-size:21px;line-height:1.75;color:rgba(232,214,180,.9);margin-top:34px}
+.A .cta{margin-top:46px;align-self:flex-start}
+.A .dots{margin-top:auto}
+
+/* ── B 풀사진 + 세로 글 ── */
+.B .it{grid-template-columns:52px 58px 1fr 22px}
+.B .it .ic{width:46px;height:46px;border-radius:50%;border:1px solid rgba(168,131,74,.45);display:flex;align-items:center;justify-content:center;transition:.3s}
+.B .it.on .ic{background:var(--meok);border-color:var(--meok);color:var(--gold-l)}
+.B .it:not(.on) b{color:#8b867d}.B .it:not(.on) .n{opacity:.4}
+.B .it.on:after{content:"";position:absolute;left:34px;right:26px;bottom:-1px;height:1px;background:var(--gold)}
+.B .stage .ph{opacity:.85}
+.B .stage:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(28,26,23,.96) 8%,rgba(28,26,23,.55) 52%,rgba(28,26,23,.15)),linear-gradient(90deg,rgba(28,26,23,.5),transparent 60%)}
+.B .vert{position:absolute;right:48px;top:56px;writing-mode:vertical-rl;font-family:"Noto Serif KR",serif;font-size:15px;letter-spacing:.5em;color:rgba(244,238,226,.8);display:flex;align-items:center;gap:18px}
+.B .vert:after{content:"";width:1px;height:70px;background:var(--gold-l)}
+.B .top{position:absolute;left:60px;top:52px;display:flex;align-items:center;gap:16px;font-family:"Cormorant Garamond",serif;font-size:19px;letter-spacing:.18em;color:var(--gold-l)}
+.B .top em{font-size:42px;letter-spacing:0;font-style:italic}
+.B .txt{position:absolute;left:60px;right:60px;bottom:56px;display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+.B h3{font-family:"Noto Serif KR",serif;font-weight:400;font-size:58px;line-height:1.25}
+.B .sb{font-family:"Noto Serif KR",serif;font-size:18px;line-height:1.7;color:rgba(244,238,226,.72);margin-top:20px}
+.B .go{width:84px;height:84px;border-radius:50%;background:var(--gold);color:var(--meok);display:flex;align-items:center;justify-content:center;flex:none}
+.B .dots{position:absolute;left:60px;bottom:26px}
+
+/* ── C 아치 창 ── */
+.C .it.on{background:#F3EADA;border-radius:14px;border-bottom-color:transparent}
+.C .it.on .ic{color:var(--meok)}
+.C .it .n{font-size:40px;font-style:italic;opacity:.35}.C .it.on .n{opacity:1}
+.C .it:not(.on) b{color:#6e695f}
+.C .stage{background:radial-gradient(700px 500px at 72% 55%,#2b2620,var(--meok) 70%)}
+.C .arch{position:absolute;right:70px;top:64px;bottom:64px;width:400px;border-radius:200px 200px 18px 18px;overflow:hidden}
+.C .arch .ph{z-index:0}
+.C .arch2{position:absolute;right:52px;top:46px;bottom:46px;width:436px;border-radius:218px 218px 26px 26px;border:1px solid rgba(201,164,104,.45)}
+.C .txt{position:absolute;left:68px;top:80px;bottom:60px;width:400px;display:flex;flex-direction:column}
+.C .lb{font-family:"Cormorant Garamond",serif;font-size:20px;letter-spacing:.2em;color:var(--gold-l);display:flex;align-items:center;gap:14px}
+.C .lb:before{content:"";width:40px;height:1px;background:var(--gold-l)}
+.C h3{font-family:"Noto Serif KR",serif;font-weight:400;font-size:62px;line-height:1.25;margin-top:40px}
+.C .sb{font-family:"Noto Serif KR",serif;font-size:19px;line-height:1.75;color:rgba(232,214,180,.85);margin-top:28px}
+.C .cta{margin-top:42px;align-self:flex-start;background:var(--gold);color:var(--meok);border-color:var(--gold)}
+.C .dots{margin-top:auto}
+.C .seal{position:absolute;right:430px;bottom:84px;width:64px;height:64px;border-radius:50%;border:1px solid rgba(201,164,104,.6);display:flex;align-items:center;justify-content:center;font-family:"Noto Serif KR",serif;font-size:20px;color:var(--gold-l);background:rgba(28,26,23,.7)}
+</style></head><body>
+<section id="s"></section>
+<script>
+const P = '../../../web/public/';
+const WAYS = [
+  { en:'COLOR', ic:'palette', k:'색으로 찾기', ask:'어떤 빛이 끌리세요?', t:'색으로<br>찾기', sb:'제주의 빛을 담은 술,<br>지금 만나보세요.', vert:'제주의 빛 여덟 가지', seal:'빛', ph:P+'mine/camellia.jpg', cr:'국립생태원 · 공공누리 제1유형' },
+  { en:'TASTE', ic:'sparkle', k:'취향으로 찾기', ask:'나의 취향은 어떤가요?', t:'취향으로<br>찾기', sb:'세 가지만 고르면,<br>내 취향의 술이 나와요.', vert:'질문 세 개 · 일 분', seal:'맛', ph:P+'enjoy/festival.jpg', cr:'jinho kim · CC0' },
+  { en:'FOOD', ic:'utensils', k:'음식으로 찾기', ask:'어떤 음식과 어울릴까요?', t:'음식으로<br>찾기', sb:'오늘의 음식에<br>어울리는 한 잔.', vert:'제철 향토음식 스무 가지', seal:'식', ph:P+'enjoy/market.jpg', cr:'Abasaa · 퍼블릭 도메인' },
+  { en:'HERITAGE', ic:'amphora', k:'전통주로 찾기', ask:'제주 전통주를 만나보세요', t:'전통주로<br>찾기', sb:'오메기술과 고소리술,<br>한 잔에 담긴 이야기.', vert:'무형문화재 두 가지 술', seal:'전', ph:P+'enjoy/onggi.jpg', cr:'14GTR · CC0' },
+];
+const q = new URLSearchParams(location.search), V = (q.get('v') || 'a').toUpperCase(), on = +(q.get('on') || 0), w = WAYS[on];
+const arrow = (s=18) => `<i data-lucide="arrow-right" style="width:${s}px;height:${s}px"></i>`;
+const dots = `<div class="dots">${WAYS.map((_, i) => `<i class="${i === on ? 'on' : ''}"></i>`).join('')}</div>`;
+// 수묵 산 — 겹겹의 능선을 금빛 · 먹빛 엷은 그라데이션으로. 맨 앞 능선은 한라산 윤곽
+const ridge = (id, d, c1, a1, blur) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}" stop-opacity="${a1}"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></linearGradient><filter id="f${id}"><feGaussianBlur stdDeviation="${blur}"/></filter></defs><path d="${d}" fill="url(#${id})" filter="url(#f${id})"/>`;
+const inkTop = `<svg class="ink top" viewBox="0 0 760 260">${ridge('t1','M0 220 C120 170 200 120 300 110 C360 104 380 60 430 50 C470 42 500 70 540 86 C610 112 680 150 760 190 L760 260 L0 260Z','#8a7556',.28,3)}${ridge('t2','M60 240 C170 200 250 170 330 160 C400 150 440 120 500 128 C570 138 640 180 760 220 L760 260 L60 260Z','#a8834a',.22,2)}</svg>`;
+const inkBottom = V === 'B'
+  ? `<svg class="ink bottom" viewBox="0 0 1440 180" fill="none"><path d="M0 150 C200 120 330 140 480 112 C560 96 620 60 700 56 C770 52 820 92 900 104 C1060 128 1240 98 1440 120" stroke="#A8834A" stroke-opacity=".55" stroke-width="1.2"/><path d="M0 168 C240 150 420 160 620 140 C820 120 1100 150 1440 140" stroke="#A8834A" stroke-opacity=".25"/></svg>`
+  : `<svg class="ink bottom" viewBox="0 0 1440 220">${ridge('b1','M0 200 C160 170 300 150 420 160 C520 168 560 120 640 110 C720 100 780 150 860 150 C960 150 1020 90 1120 84 C1220 78 1320 120 1440 130 L1440 220 L0 220Z','#8a7556',.26,4)}${ridge('b2','M0 215 C200 196 380 188 560 196 C760 204 900 170 1060 168 C1220 166 1340 186 1440 190 L1440 220 L0 220Z','#a8834a',.2,2)}<path d="M0 176 C300 186 520 120 760 96 C980 74 1160 140 1440 108" fill="none" stroke="#A8834A" stroke-opacity=".45" stroke-width="1.2"/></svg>`;
+const toc = `<div class="toc">${WAYS.map((x, i) => `<div class="it ${i === on ? 'on' : ''}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="ic"><i data-lucide="${x.ic}" style="width:${V === 'B' ? 20 : 34}px;height:${V === 'B' ? 20 : 34}px" stroke-width="1.5"></i></span><span><b>${x.k}</b><small>${x.ask}</small></span><span class="ar">${arrow(18)}</span></div>`).join('')}</div>`;
+let stage = '';
+if (V === 'A') stage = `<div class="stage"><div class="ph" style="background-image:url(${w.ph})"></div>
+  <div class="txt"><span class="lb">0${on + 1}. ${w.en}</span><h3>${w.t}</h3><p class="sb">${w.sb}</p><span class="cta">${w.k} ${arrow(16)}</span>${dots}</div><span class="credit">사진 ${w.cr}</span></div>`;
+if (V === 'B') stage = `<div class="stage"><div class="ph" style="background-image:url(${w.ph})"></div>
+  <div class="top"><em>0${on + 1}</em>${w.en}</div><div class="vert">${w.vert}</div>
+  <div class="txt"><div><h3>${w.t.replace('<br>', ' ')}</h3><p class="sb">${w.sb}</p></div><span class="go">${arrow(26)}</span></div>${dots}<span class="credit">사진 ${w.cr}</span></div>`;
+if (V === 'C') stage = `<div class="stage"><div class="arch2"></div><div class="arch"><div class="ph" style="position:absolute;inset:0;background-image:url(${w.ph})"></div></div><span class="seal">${w.seal}</span>
+  <div class="txt"><span class="lb">0${on + 1} &nbsp;${w.en}</span><h3>${w.t}</h3><p class="sb">${w.sb}</p><span class="cta">${w.k} 시작하기 ${arrow(16)}</span>${dots}</div><span class="credit">사진 ${w.cr}</span></div>`;
+document.getElementById('s').className = V;
+document.getElementById('s').innerHTML = inkTop + inkBottom + `
+  <div class="head"><div class="t"><small>MY JEJU DRINK</small><h2>오늘, 나의 제주술은?</h2><p>마음 가는 곳에서 시작하세요</p></div><div class="rule"></div><span class="more">모두 보기 ${arrow(18)}</span></div>
+  <div class="grid">${toc}${stage}</div>`;
+lucide.createIcons();
+</script></body></html>

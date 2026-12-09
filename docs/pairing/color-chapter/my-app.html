@@ -1,0 +1,67 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<!-- 앱 예시(더미) — "나의 제주술": 위쪽 탭 색 | 맛으로 전환. 아래에 두 쪽이 모아 준 나의 제주술 카드 -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#12110E;--paper:#F6F1E7;--gold:#B8955A;--cream:#F3EDE2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#CFC8BC;padding:24px;display:flex;gap:28px;width:920px;font-family:Pretendard,"Malgun Gothic",sans-serif}
+.serif{font-family:"Noto Serif KR",serif}.latin{font-family:"Cormorant Garamond",serif}
+.phone{width:410px;height:860px;border-radius:46px;background:#0B0A08;padding:10px}
+.scr{width:100%;height:100%;border-radius:38px;overflow:hidden;position:relative;padding:14px 22px}
+.dark{background:var(--ink);color:var(--cream);--hair:rgba(243,237,226,.14);--sub:rgba(243,237,226,.5);--fill:var(--cream);--on:var(--ink)}
+.light{background:var(--paper);color:#2A2620;--hair:rgba(184,149,90,.34);--sub:#8B8478;--fill:var(--ink);--on:var(--cream)}
+.status{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.seg{display:flex;margin-top:10px;border:1px solid var(--hair);padding:3px}
+.seg span{flex:1;text-align:center;padding:8px 0;font-size:12px;color:var(--sub)}
+.seg span.on{background:var(--fill);color:var(--on);font-weight:600}
+.ss{display:flex;gap:6px;margin-top:10px}
+.ss span{flex:1;text-align:center;padding:6px 0;font-size:11px;border:1px solid var(--hair);border-radius:999px;color:var(--sub)}
+.ss span.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+.row{display:flex;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--hair)}
+.row .k{width:74px;font-size:9px;letter-spacing:.2em;color:var(--sub)}
+.food{display:flex;align-items:center;gap:10px;height:52px;padding:0 10px;border-bottom:1px solid var(--hair)}
+.food.on{background:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.mine{position:absolute;left:14px;right:14px;bottom:76px;background:var(--fill);color:var(--on);padding:11px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tabbar{position:absolute;bottom:0;left:0;right:0;height:66px;border-top:1px solid var(--hair);display:flex;justify-content:space-around;align-items:center;font-size:11px;color:var(--sub)}
+.tabbar .on{font-weight:700;color:inherit}
+</style><script src="photos/credit.js"></script><script src="lux.js"></script></head><body>
+<div class="phone"><div class="scr dark" id="a"></div></div>
+<div class="phone"><div class="scr light" id="b"></div></div>
+<script>
+const by = (id) => LUX.find((x) => x.id === id);
+const header = (on) => `<div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <p class="serif" style="font-size:21px;font-weight:300;margin-top:10px">나의 제주술</p>
+  <p style="font-size:11px;color:var(--sub);margin-top:2px">색과 맛으로 찾는, 내 취향의 전통주</p>
+  <div class="seg"><span class="${on === 0 ? 'on' : ''}">색으로 고르기</span><span class="${on === 1 ? 'on' : ''}">맛으로 고르기</span></div>
+  <div class="ss">${['전체', '봄', '여름', '가을', '겨울'].map((k) => `<span class="${k === '겨울' ? 'on' : ''}">${k}</span>`).join('')}</div>`;
+const bar = '<div class="tabbar"><span>홈</span><span>탐색</span><span>AI 플래너</span><span class="on">도감</span><span>내 여행</span></div>';
+const mine = '<div class="mine"><div><p style="font-size:9px;letter-spacing:.24em;opacity:.6">오늘의 나의 제주술</p><p class="serif" style="font-size:22px;margin-top:2px">고소리술</p></div><div style="margin-left:auto;text-align:right;font-size:10px;line-height:1.6;opacity:.75">색 · 동백 붉은빛<br>맛 · 방어회</div></div>';
+
+const p = by('camellia');
+document.getElementById('a').innerHTML = `${header(0)}
+  <div style="display:flex;justify-content:center;margin-top:8px"><div id="w"></div></div>
+  <p class="serif" style="font-size:20px;margin-top:4px">${p.name} <span class="latin" style="font-size:11px;letter-spacing:.2em;color:${p.c}">No. ${p.no}</span></p>
+  <p class="serif" style="font-size:12px;font-weight:300;color:var(--sub);margin-top:2px">${p.line.replace('<br>', ' ')}</p>
+  <div style="margin-top:8px;border-top:1px solid var(--hair)">
+    <div class="row"><span class="k" style="color:${p.c};filter:brightness(1.5)">으뜸의 한 잔</span><span class="serif" style="font-size:17px">${p.drinks[0]}</span></div>
+    <div class="row"><span class="k">함께</span><span class="serif" style="font-size:13px">${p.drinks[1]}</span></div></div>
+  ${mine}${bar}`;
+luxWheel(document.getElementById('w'), 'camellia', { size: 262, R: 106, r: 80, pop: 6, inset: 6, dim: .85, num: 8, numc: 'rgba(243,237,226,.3)', hair: 'rgba(243,237,226,.07)', focus: ['camellia', 'citrus'] });
+
+const DC = { '고소리술': '#A3202C', '오메기술': '#B8955A', '감귤 와인': '#E07A2C' };
+const FOODS = [['방어회', '11–2월 · 기름진 · 깔끔', '고소리술'], ['몸국', '11–3월 · 구수 · 기름진', '고소리술'], ['빙떡', '11–2월 · 담백 · 구수', '오메기술'], ['옥돔구이', '10–2월 · 짭짤 · 새콤', '오메기술']];
+document.getElementById('b').innerHTML = `${header(1)}
+  <div style="margin-top:12px;border-top:1px solid var(--hair)">${FOODS.map((f, i) => `<div class="food ${i === 0 ? 'on' : ''}">
+    ${i === 0 ? '<img src="../../../api/static/photos/places/food_seafood.jpg" style="width:34px;height:34px;border-radius:50%;object-fit:cover">' : `<span style="width:34px;height:34px;border-radius:50%;border:1px solid var(--hair);display:flex;align-items:center;justify-content:center"><span class="dot" style="background:${DC[f[2]]}"></span></span>`}
+    <div style="flex:1"><p class="serif" style="font-size:15px;${i === 0 ? 'font-weight:600' : ''}">${f[0]}</p><p style="font-size:10px;color:var(--sub);margin-top:2px">${f[1]}</p></div>
+    <span style="font-size:11px;color:var(--sub)">${f[2]}</span></div>`).join('')}</div>
+  <p class="serif" style="font-size:20px;margin-top:14px">방어회 <span class="latin" style="font-size:11px;letter-spacing:.2em;color:#A3202C">× 고소리술</span></p>
+  <p class="serif" style="font-size:12px;font-weight:300;color:var(--sub);margin-top:2px">기름진 뱃살을, 차게 둔 고소리술이 깔끔하게 씻어 줍니다</p>
+  <div style="margin-top:8px;border-top:1px solid var(--hair)">
+    <div class="row"><span class="k" style="color:#A3202C">으뜸의 한 잔</span><span class="serif" style="font-size:17px">고소리술</span></div>
+    <div class="row"><span class="k">함께</span><span class="serif" style="font-size:13px">감귤 와인</span></div></div>
+  ${mine}${bar}`;
+</script>
+</body></html>

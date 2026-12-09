@@ -259,6 +259,15 @@ class SupabaseRepo:
         )
         return result.count or 0
 
+    def count_server_plans_since(self, since: str) -> int:
+        """since 뒤에 서버 키(key_source=server)로 일정을 짠 횟수. (일정 AI 의 하루 전체 한도를 지키는 데 씁니다)"""
+        result = (
+            self.db.table("ai_usage").select("id", count="exact")
+            .in_("mode", ["ai", "rule"]).eq("key_source", "server").gte("created_at", since)
+            .limit(1).execute()
+        )
+        return result.count or 0
+
     def profile_emails(self, user_ids: list[str]) -> dict[str, str]:
         """사용자 번호 → 이메일. (사용량 표에 이름을 붙이는 데 씁니다)"""
         if not user_ids:

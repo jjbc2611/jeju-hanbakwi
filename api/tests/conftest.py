@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import main  # noqa: E402
 from auth import get_current_user  # noqa: E402
-from services import consent  # noqa: E402
+from services import chat_limit, consent  # noqa: E402
 from config import settings  # noqa: E402
 from repo import get_repo  # noqa: E402
 from schemas import User  # noqa: E402
@@ -36,6 +36,7 @@ def repo():
 
 @pytest.fixture
 def client(repo):
+    chat_limit.reset()   # 사람마다 1분 10번 제한이 테스트끼리 섞이지 않게
     main.app.dependency_overrides[get_repo] = lambda: repo
     main.app.dependency_overrides[main.get_weather_service] = lambda: make_weather(first_day_rainy=False)
     yield TestClient(main.app)

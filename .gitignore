@@ -19,3 +19,9 @@ Thumbs.db
 .omc/
 .claude/
 tmp_video/
+
+# start.ps1 이 띄운 창 번호
+.run/
+
+# 안드로이드 빌드 산출물
+app/android/build/

@@ -19,7 +19,12 @@ from deps import get_weather_service  # noqa: F401  (테스트에서 main.get_we
 from routers import admin, admin_local, agent, chat, me, spots, system, topics, weather
 from services.photos import PHOTO_DIR
 
-app = FastAPI(title="제주 한 바퀴 API", version="1.2.0")
+app = FastAPI(
+    title="제주 한 바퀴 API", version="1.2.0",
+    docs_url="/docs" if settings.docs_enabled else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if settings.docs_enabled else None,
+)
 
 # 다른 주소의 화면(웹·앱)이 이 서버를 부를 수 있게 허락합니다.
 app.add_middleware(

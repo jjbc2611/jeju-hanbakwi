@@ -18,7 +18,7 @@ from auth import get_optional_user
 from deps import get_ai_asker, get_key_checker, get_weather_service
 from repo import get_repo
 from schemas import KeyCheck, PlanRequest, PlanResponse, User
-from services import consent, planner
+from services import chat_limit, consent, planner
 from services.photos import with_photo_addresses
 
 router = APIRouter(tags=["AI 일정"])
@@ -41,12 +41,21 @@ def plan(
     ask_ai=Depends(get_ai_asker),
     user: User | None = Depends(get_optional_user),
 ):
-    started = time.monotonic()
-    result = planner.plan_trip(body, repo, get_weather_fn, ask_ai=ask_ai, user_key=user_key)
-    record_usage(repo, user, body, result, int((time.monotonic() - started) * 1000))
-    result["sources"] = with_photo_addresses(result["sources"], request)
-    result["saved_trip"] = save_for(user, body, result, repo)
-    return result
+    # 로그인 없이 부를 수 있고 서버 AI 키(내 돈)를 쓰므로 두 겹으로 지킵니다. (챗봇과 같은 장치)
+    #  1) 사람마다 1분 10번 · 동시에 한 번  2) 서버 키로 짜는 하루 전체 한도 — 넘으면 오류 대신 규칙으로 짭니다
+    who = chat_limit.who_is(user, request)
+    guard_key = f"plan:{who.key}"   # 챗봇과 횟수를 따로 셉니다
+    chat_limit.enter(guard_key)
+    try:
+        server_ai = user_key is not None or not chat_limit.plan_cap_reached(repo)
+        started = time.monotonic()
+        result = planner.plan_trip(body, repo, get_weather_fn, ask_ai=ask_ai, user_key=user_key, server_ai=server_ai)
+        record_usage(repo, user, body, result, int((time.monotonic() - started) * 1000))
+        result["sources"] = with_photo_addresses(result["sources"], request)
+        result["saved_trip"] = save_for(user, body, result, repo)
+        return result
+    finally:
+        chat_limit.leave(guard_key)
 
 
 def record_usage(repo, user: User | None, body: PlanRequest, result: dict, duration_ms: int) -> None:

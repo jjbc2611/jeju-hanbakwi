@@ -24,6 +24,7 @@ from services.plan_common import KOREA, korea_today
 FREE_CHATS = 3             # 서버 키로 공짜로 물을 수 있는 횟수(사람마다)
 RATE_PER_MINUTE = 10       # 사람마다 1분에 물을 수 있는 횟수(내 키로 쓸 때도 같음)
 ANON_DAILY_CAP = 300       # 로그인하지 않은 사람들이 서버 키로 쓰는 하루 전체 횟수
+PLAN_DAILY_CAP = 300       # 서버 키로 일정을 짜는 하루 전체 횟수(로그인 여부와 무관). 넘으면 규칙으로 짭니다
 
 _lock = threading.Lock()
 _recent: dict[str, list[float]] = {}   # 사람 → 최근 질문 시각들
@@ -64,6 +65,14 @@ def anonymous_cap_reached(repo, now=None) -> bool:
 
     start = datetime.combine(korea_today(now), dtime.min, tzinfo=KOREA).astimezone(timezone.utc).isoformat()
     return repo.count_anonymous_chats_since(start) >= ANON_DAILY_CAP
+
+
+def plan_cap_reached(repo, now=None) -> bool:
+    """오늘(한국 시간) 서버 키로 짠 일정이 하루 전체 한도를 넘었는지. 넘으면 서버 키 AI 는 쉬고 규칙으로 짭니다."""
+    from datetime import datetime, time as dtime, timezone
+
+    start = datetime.combine(korea_today(now), dtime.min, tzinfo=KOREA).astimezone(timezone.utc).isoformat()
+    return repo.count_server_plans_since(start) >= PLAN_DAILY_CAP
 
 
 def enter(key: str, now: float | None = None) -> None:

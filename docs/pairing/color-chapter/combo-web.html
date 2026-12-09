@@ -1,0 +1,108 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="mockup.css">
+<!-- 예시 화면(더미) — 자연의 빛 × 밭의 빛 두 가지를 골라 술 조합을 추천 -->
+<style>
+.wrap{width:1280px;margin:0 auto;padding:40px 64px 56px}
+nav{display:flex;align-items:center;gap:28px;padding:16px 64px;background:var(--meok);color:var(--hanji);font-size:14px}
+nav b{font-family:"Noto Serif KR",serif;color:var(--gold);font-size:18px;margin-right:auto}
+nav span.on{color:var(--gold);border-bottom:1px solid var(--gold);padding-bottom:2px}
+.pick{display:grid;grid-template-columns:3fr 56px 2fr;align-items:stretch;gap:0}
+.group h3{font-family:"Noto Serif KR",serif;font-size:16px;color:var(--meok);margin-bottom:10px}
+.group h3 small{font-family:Pretendard,"Malgun Gothic",sans-serif;font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.row{display:grid;gap:14px}
+.chip{height:104px}
+.x{display:flex;align-items:center;justify-content:center;font-family:"Noto Serif KR",serif;font-size:30px;color:var(--gold);padding-top:26px}
+.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;background:#fff;border:1px solid var(--line);color:#4b5563;margin-right:4px}
+.mini{border-radius:14px;border:1px solid rgba(168,131,74,.3);background:var(--hanji);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.mini.on{background:#fff;outline:2px solid var(--meok);outline-offset:2px}
+.dots{display:flex}.dots i{width:26px;height:26px;border-radius:999px;border:2px solid #fff;display:block}.dots i+i{margin-left:-8px}
+</style></head><body>
+<nav><b>제주 술 · 특산품 도감</b><span>01 탐라아라길</span><span>02 알기</span><span>03 찾기</span><span>04 경험하기</span><span>05 즐기기</span><span>06 취향 찾기</span><span class="on">07 물들기</span></nav>
+<div class="wrap">
+  <div class="mark">柒 · 07</div>
+  <h1 class="serif" style="font-size:40px;color:var(--meok);margin-top:6px">물들기 · 두 빛을 섞어 고르는 술</h1>
+  <p class="muted" style="margin-top:8px;font-size:16px">제주 자연의 빛 하나, 제주 밭의 빛 하나. 두 빛깔이 섞이면 어울리는 한 잔과 한 접시가 나와요</p>
+  <div class="gold-line" style="margin:26px 0"></div>
+
+  <!-- 두 무리에서 하나씩 고르기 -->
+  <div class="pick">
+    <div class="group"><h3>① 자연의 빛 <small>바다 · 오름 · 동백 중 하나</small></h3>
+      <div class="row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="swatch on"><div class="chip" style="background:linear-gradient(135deg,#43B3B8,#1C7C99 55%,#0E4C6B)"><span class="pill" style="position:absolute;left:10px;top:10px;background:rgba(255,255,255,.9);color:#0E4C6B">고름</span></div>
+          <div style="padding:12px 14px"><b class="serif" style="font-size:16px">바다 쪽빛</b><p class="muted" style="font-size:12px;margin-top:3px">협재 · 김녕 바다</p></div></div>
+        <div class="swatch"><div class="chip" style="background:linear-gradient(135deg,#A3C277,#6E9447 55%,#3F6430)"></div>
+          <div style="padding:12px 14px"><b class="serif" style="font-size:16px">오름 풀빛</b><p class="muted" style="font-size:12px;margin-top:3px">새별오름 · 용눈이오름</p></div></div>
+        <div class="swatch"><div class="chip" style="background:linear-gradient(135deg,#C2353D,#A8242C 60%,#7E1A21)"></div>
+          <div style="padding:12px 14px"><b class="serif" style="font-size:16px">동백 붉은빛</b><p class="muted" style="font-size:12px;margin-top:3px">위미 동백군락</p></div></div>
+      </div>
+    </div>
+    <div class="x">×</div>
+    <div class="group"><h3>② 밭의 빛 <small>고사리 · 감귤 중 하나</small></h3>
+      <div class="row" style="grid-template-columns:repeat(2,1fr)">
+        <div class="swatch"><div class="chip" style="background:linear-gradient(135deg,#A5A04F,#7A7434 55%,#5A4A26)"></div>
+          <div style="padding:12px 14px"><b class="serif" style="font-size:16px">고사리 순빛</b><p class="muted" style="font-size:12px;margin-top:3px">한라산 들녘 · 4–5월</p></div></div>
+        <div class="swatch on"><div class="chip" style="background:linear-gradient(135deg,#F6A23A,#F26B1D 70%,#D4560F)"><span class="pill" style="position:absolute;left:10px;top:10px;background:rgba(255,255,255,.9);color:#D4560F">고름</span></div>
+          <div style="padding:12px 14px"><b class="serif" style="font-size:16px">감귤 귤빛</b><p class="muted" style="font-size:12px;margin-top:3px">서귀포 귤밭 · 11–1월</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 조합 결과 -->
+  <section style="margin-top:28px;display:grid;grid-template-columns:420px 1fr;border-radius:16px;overflow:hidden;border:1px solid rgba(168,131,74,.3)">
+    <div style="background:linear-gradient(150deg,#0E4C6B 0%,#1C7C99 38%,#F6A23A 78%,#F26B1D 100%);color:#fff;padding:34px 32px;position:relative;min-height:330px">
+      <div class="mark" style="color:#FCE7C4">바다 쪽빛 × 감귤 귤빛</div>
+      <p class="serif" style="font-size:26px;line-height:1.5;margin-top:18px;text-shadow:0 1px 8px rgba(0,0,0,.2)">파도처럼 시원한 거품에<br>귤껍질 향이 톡,<br>여름 바닷가의 한 잔</p>
+      <!-- 잔 그림: 두 빛이 아래위로 섞인 잔 -->
+      <svg width="110" height="140" viewBox="0 0 110 140" style="position:absolute;right:28px;bottom:22px">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6A23A"/><stop offset="1" stop-color="#1C7C99"/></linearGradient></defs>
+        <path d="M18 14h74l-8 108a8 8 0 0 1-8 7H34a8 8 0 0 1-8-7z" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="2"/>
+        <path d="M23 40h64l-6 80a6 6 0 0 1-6 5H35a6 6 0 0 1-6-5z" fill="url(#g)"/>
+        <circle cx="45" cy="60" r="3" fill="#fff" opacity=".7"/><circle cx="62" cy="80" r="2" fill="#fff" opacity=".7"/><circle cx="52" cy="100" r="2.5" fill="#fff" opacity=".6"/>
+      </svg>
+      <p style="font-size:12px;opacity:.9;position:absolute;left:32px;bottom:26px">맛 꼬리표 · 새콤 · 깔끔 · 시원</p>
+    </div>
+    <div style="background:var(--hanji);padding:26px 30px">
+      <h3 class="serif" style="font-size:18px;color:var(--meok)">이 조합에 어울리는 술</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px">
+        <div style="background:#fff;border-radius:16px;border:1px solid rgba(168,131,74,.3);padding:18px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="badge" style="width:44px;height:44px;background:rgba(28,124,153,.12)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1C7C99" stroke-width="2"><path d="M17 11h1a3 3 0 0 1 0 6h-1M5 8h12v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M6 8a3 3 0 0 1 4-3 3 3 0 0 1 5 0 3 3 0 0 1 2 3"/></svg></div>
+            <div><b class="serif" style="font-size:17px">제주 수제 맥주</b><p class="muted" style="font-size:12px">맥주 · 감귤 에일</p></div>
+            <span class="pill" style="margin-left:auto;background:var(--meok);color:var(--gold)">으뜸 추천</span>
+          </div>
+          <p style="font-size:13px;line-height:1.7;margin-top:12px;color:#3a3a3a">바다의 시원함은 거품으로, 귤빛은 감귤 껍질을 넣은 에일의 상큼한 향으로 담았어요.</p>
+        </div>
+        <div style="background:#fff;border-radius:16px;border:1px solid rgba(168,131,74,.3);padding:18px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="badge" style="width:44px;height:44px;background:rgba(242,107,29,.12)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F26B1D" stroke-width="2"><path d="M8 22h8M12 15v7M6 3h12l-1 6a5 5 0 0 1-10 0z"/></svg></div>
+            <div><b class="serif" style="font-size:17px">감귤 와인</b><p class="muted" style="font-size:12px">과실주 · 함께 추천</p></div>
+          </div>
+          <p style="font-size:13px;line-height:1.7;margin-top:12px;color:#3a3a3a">맥주가 부담스럽다면, 차게 식힌 감귤 와인의 새콤달콤함으로 같은 빛을 즐겨요.</p>
+        </div>
+      </div>
+      <div style="margin-top:14px;background:#fff;border-radius:14px;border:1px dashed rgba(168,131,74,.5);padding:12px 16px;display:flex;align-items:center;gap:14px">
+        <b class="serif" style="font-size:14px;color:var(--bam);white-space:nowrap">곁들임 한 접시</b>
+        <span style="font-size:13px">한치 물회 · 자리돔 강회 · 감귤 샐러드</span>
+        <span style="margin-left:auto"><span class="tag">해산물</span><span class="tag">6–8월 제철</span></span>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;align-items:center">
+        <span class="pill" style="background:var(--primary);color:#fff;padding:9px 18px;font-size:13px">두 빛을 볼 수 있는 곳 · 지도</span>
+        <span class="pill" style="border:1px solid var(--gold);color:var(--bam);padding:8px 18px;font-size:13px">양조장 찾아가기 →</span>
+        <span class="muted" style="font-size:12px;margin-left:auto">※ 술은 만 19세 이상 · 운전 전에는 마시지 않아요</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 여섯 조합 한눈에 -->
+  <h2 class="serif" style="font-size:20px;color:var(--meok);margin-top:36px">여섯 가지 조합 한눈에</h2>
+  <p class="muted" style="font-size:13px;margin:4px 0 14px">누르면 위 결과가 바뀌어요</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+    <div class="mini"><div class="dots"><i style="background:#1C7C99"></i><i style="background:#7A7434"></i></div><div><b style="font-size:14px">바다 × 고사리</b><p class="muted" style="font-size:12px">고소리술 · 고사리 육개장</p></div></div>
+    <div class="mini on"><div class="dots"><i style="background:#1C7C99"></i><i style="background:#F26B1D"></i></div><div><b style="font-size:14px">바다 × 감귤</b><p class="muted" style="font-size:12px">제주 수제 맥주 · 한치 물회</p></div></div>
+    <div class="mini"><div class="dots"><i style="background:#6E9447"></i><i style="background:#7A7434"></i></div><div><b style="font-size:14px">오름 × 고사리</b><p class="muted" style="font-size:12px">제주 막걸리 · 고사리 전</p></div></div>
+    <div class="mini"><div class="dots"><i style="background:#6E9447"></i><i style="background:#F26B1D"></i></div><div><b style="font-size:14px">오름 × 감귤</b><p class="muted" style="font-size:12px">오메기술 · 오메기떡 · 귤 정과</p></div></div>
+    <div class="mini"><div class="dots"><i style="background:#A8242C"></i><i style="background:#7A7434"></i></div><div><b style="font-size:14px">동백 × 고사리</b><p class="muted" style="font-size:12px">고소리술 · 고사리 흑돼지 두루치기</p></div></div>
+    <div class="mini"><div class="dots"><i style="background:#A8242C"></i><i style="background:#F26B1D"></i></div><div><b style="font-size:14px">동백 × 감귤</b><p class="muted" style="font-size:12px">감귤 와인 · 한라봉 디저트</p></div></div>
+  </div>
+  <p class="muted" style="font-size:11px;margin-top:18px">※ 예시(더미) 조합입니다. 실제 적용 전에 양조장 · 전문가 확인이 필요합니다.</p>
+</div>
+</body></html>

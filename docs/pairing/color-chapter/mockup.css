@@ -1,0 +1,16 @@
+/* 예시 화면 전용 — 실제 값은 globals.css 의 토큰과 같게 맞춤 */
+:root{--meok:#1C1A17;--hanji:#F4EEE2;--gold:#A8834A;--sand:#FAF7F2;--muted:#6B7280;--line:#E7E2DA;--primary:#F26B1D;--secondary:#0F766E;--bam:#6B5130}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sand);color:#1F2430;font-family:Pretendard,"Malgun Gothic",sans-serif}
+.serif{font-family:"Noto Serif KR","HANBatang",serif}
+.mark{color:var(--gold);font-family:"Noto Serif KR",serif;font-size:13px;letter-spacing:.3em}
+.gold-line{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5}
+.stamp{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:999px;border:1px solid rgba(168,131,74,.4);background:var(--hanji);font-family:"Noto Serif KR",serif;color:var(--meok)}
+.stamp.on{background:var(--meok);color:var(--gold);border-color:var(--meok)}
+.swatch{border-radius:16px;overflow:hidden;border:1px solid rgba(168,131,74,.3);background:#fff}
+.swatch .chip{position:relative}
+.swatch.on{outline:2px solid var(--meok);outline-offset:3px}
+.pill{display:inline-block;white-space:nowrap;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600}
+.badge{display:flex;align-items:center;justify-content:center;border-radius:999px}
+.card{border-radius:16px;border:1px solid rgba(168,131,74,.3);background:var(--hanji)}
+.muted{color:var(--muted)}

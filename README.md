@@ -5,9 +5,9 @@
 ## 목차
 
 1. [소개](#1-소개)  2. [화면](#2-화면)  3. [주소(웹 · 서버 · 영상 · 포트폴리오)](#3-주소)
-4. [구조 그림](#4-구조-그림)  5. [내가 바꾼 것](#5-내가-바꾼-것)  6. [배운 점](#6-배운-점)  7. [출처](#7-출처)
+4. [구조 그림](#4-구조-그림)  5. [내가 바꾼 것](#5-내가-바꾼-것)  6. [막혔던 것과 해결](#6-막혔던-것과-해결)  7. [배운 점](#7-배운-점)  8. [출처](#8-출처)
 
-부록: [처음 실행하기](#처음-실행하기-튜토리얼) · [매일 켜는 순서](#다시-열었을-때--매일-켜는-순서) · [검사 · 테스트](#검사--테스트) · [배포](#배포) · [문서](#문서) · [지키는 규칙](#지키는-규칙) · [쓰는 외부 서비스](#쓰는-외부-서비스)
+부록: [처음 실행하기](#처음-실행하기-튜토리얼) · [매일 켜는 순서](#다시-열었을-때--매일-켜는-순서) · [VS Code](#vs-code-에서-작업하기) · [실측 점검](#실측-점검--서버와-db-가-정말-연결됐는지) · [데이터 가져오기](#데이터-가져오기) · [내 주제로 바꾸기](#내-주제로-바꾸기--세-가지만) · [일차별 브랜치](#일차별-브랜치) · [검사 · 테스트](#검사--테스트) · [배포](#배포) · [문서](#문서) · [지키는 규칙](#지키는-규칙) · [쓰는 외부 서비스](#쓰는-외부-서비스)
 
 ## 1. 소개
 
@@ -39,9 +39,9 @@
 | 무엇 | 어디 |
 |---|---|
 | 웹 (Vercel) | <https://jeju-sool-dogam.vercel.app/dogam> |
-| 서버 (Vercel) | <https://jeju-hanbakwi-api-ten.vercel.app/docs> |
-| 기능 소개 영상 (1분 59초, 합성 음성 해설 · 자막) | [portfolio/tamra-aragil-intro.mp4](portfolio/tamra-aragil-intro.mp4) — 파일을 누른 뒤 "View raw" 로 내려받아 봅니다 |
-| 포트폴리오 (pptx 21장 · 같은 내용 pdf) | [portfolio/tamra-aragil.pptx](portfolio/tamra-aragil.pptx) · [portfolio/tamra-aragil.pdf](portfolio/tamra-aragil.pdf) |
+| 서버 (Vercel) | <https://jeju-hanbakwi-api-ten.vercel.app/health> (운영의 `/docs` 는 보안상 닫힘 — 필요하면 `ENABLE_DOCS=1`) |
+| 기능 소개 영상 (1분 59초, 합성 음성 해설 · 자막) | [portfolio/제주술도감_탐라아라길.mp4](portfolio/%EC%A0%9C%EC%A3%BC%EC%88%A0%EB%8F%84%EA%B0%90_%ED%83%90%EB%9D%BC%EC%95%84%EB%9D%BC%EA%B8%B8.mp4) — 파일을 누른 뒤 "View raw" 로 내려받아 봅니다 |
+| 포트폴리오 (pptx 21장 · 같은 내용 pdf) | [portfolio/제주술도감_탐라아라길.pptx](portfolio/%EC%A0%9C%EC%A3%BC%EC%88%A0%EB%8F%84%EA%B0%90_%ED%83%90%EB%9D%BC%EC%95%84%EB%9D%BC%EA%B8%B8.pptx) · 발표용 7장 [portfolio/제주술도감_발표7장.pptx](portfolio/%EC%A0%9C%EC%A3%BC%EC%88%A0%EB%8F%84%EA%B0%90_%EB%B0%9C%ED%91%9C7%EC%9E%A5.pptx) · [portfolio/tamra-aragil.pdf](portfolio/tamra-aragil.pdf) |
 | 배포 주소 QR 코드 | [docs/qr-vercel.png](docs/qr-vercel.png) — 휴대폰 카메라로 찍으면 도감 홈이 열립니다 |
 | GitHub 코드 | <https://github.com/jjbc2611/jeju-hanbakwi> (`my-jeju` 브랜치에서 작업 → `main` 에 합쳐 배포) |
 
@@ -68,6 +68,8 @@
 
 화면(web, app)은 데이터를 **반드시 서버(api)를 거쳐** 받습니다. 자세한 것은 [구조와 설계](docs/architecture.md).
 
+**쓴 기술**: Next.js 16 · React · Tailwind (웹) / Flutter (앱) / FastAPI · Python (서버) / Supabase PostgreSQL (DB · 구글 로그인) / Vercel (배포) / Google Gemini (AI 일정) / pytest · Jest · flutter test (테스트)
+
 ## 5. 내가 바꾼 것
 
 수업 샘플 「제주 한 바퀴」(관광지 · AI 일정) 위에 커밋 59개로 제주 술 도감을 세웠습니다.
@@ -78,14 +80,23 @@
 - **개인정보 동의**: 처음 로그인(회원 가입) 전에 [필수] 수집 · 이용 동의 · 만 19세 이상 · 처리방침 확인을 받고, 서버가 사용자별로 동의서 판을 기록(동의 전에는 찜 · 일정 저장을 막음). 처리방침은 웹 [`/privacy`](https://jeju-sool-dogam.vercel.app/privacy)
 - 디자인은 바꾸기 전에 예시본을 먼저 만들어 확인받고, 화면 변경은 웹과 앱에 함께 반영
 
-## 6. 배운 점
+## 6. 막혔던 것과 해결
+
+| 막힌 것 | 해결 |
+|---|---|
+| `main` 과 작업 브랜치를 한꺼번에 푸시했더니 운영 주소에 새 서버가 올라가지 않음 | `main` 만 따로 푸시 |
+| 여행지 사진이 같은 것을 반복(83묶음 · 318곳) | 관리자 화면에서 사진 · 출처를 바꾸게 하고 248곳 교체 |
+| 휴대폰 폭에서 "판타지" 단추 글자가 두 줄로 꺾임 | 단추 안쪽 여백 · 아이콘을 줄임 |
+| 로그인 뒤 흐름 · 실제 폰은 확인 못 함 | 확인 못 한 것은 ⏳ 로 남기고 ✅ 로 적지 않음 ([체크리스트](docs/CHECKLIST.md)) |
+
+## 7. 배운 점
 
 - **층을 나누면 바꾸기 쉽다** — 자료를 파일에서 DB 표로 옮길 때도 화면 코드는 그대로였습니다.
 - **예시본이 시간을 아낀다** — 시안 이미지를 먼저 보고 고르니 다시 만드는 일이 줄었습니다.
 - **확인한 것만 확인했다고 적는다** — 테스트 통과와 "배포 주소에서 실제로 보임"은 다릅니다. 배포 뒤 다시 열어 봅니다.
 - **사실과 예시를 나눈다** — 실제 행사와 지은 예시를 자료(`dummy`)와 화면(안내문)에서 구분해야 믿을 수 있는 도감이 됩니다.
 
-## 7. 출처
+## 8. 출처
 
 - 수업 샘플: 「제주 한 바퀴」 <https://github.com/lsy3709/jeju-hanbakwi>
 - 기업 과제: 탐라아라길 양조장의 과제 소개 영상(2026년 11월) — 회사 소개에 나온 것만 사용
@@ -185,6 +196,53 @@ Google Cloud 에서 OAuth 클라이언트를 만들어 Supabase > Authentication
 4. (앱) 터미널 3: `cd app` → `flutter run -d chrome --dart-define-from-file=env.json`
 
 끌 때는 각 터미널에서 `Ctrl+C`. 더 자세한 상황별 순서는 [시작하는 방법](docs/start.md).
+
+## VS Code 에서 작업하기
+
+1. 저장소 폴더를 VS Code 로 열고, 오른쪽 아래 "권장 확장 설치" 를 누릅니다.
+2. `Ctrl+Shift+P` → `Tasks: Run Task` 에서 아래 작업을 고릅니다. (설정은 [.vscode/tasks.json](.vscode/tasks.json))
+
+| 작업 | 하는 일 |
+|---|---|
+| 서버 + 웹 함께 실행 | 서버(8000)와 웹(3000)을 켬 |
+| 앱 실행 — 크롬 · 에뮬레이터 | Flutter 앱 켜기 (서버를 먼저 켜 둠) |
+| 검사: pytest · 웹 · 앱 | 아래 "검사 · 테스트"의 명령을 한 번에 |
+| 검사: 실측 점검 | 켜져 있는 서버 + DB 연결 확인 |
+| 데이터: 샘플 관광지 넣기 | `sync_spots --sample` |
+
+## 실측 점검 — 서버와 DB 가 정말 연결됐는지
+
+단위 테스트(`pytest`)는 가짜 DB 로 논리를 보고, 이 도구는 **진짜 서버 · 진짜 DB** 로 연결을 봅니다. 서버를 먼저 켠 뒤 `api/` 에서 실행합니다.
+
+```powershell
+python -m tools.check_live                                   # 로그인 없이 볼 수 있는 것만
+python -m tools.check_live --api https://jeju-hanbakwi-api-ten.vercel.app   # 배포한 서버 점검
+python -m tools.check_live --skip-ai                         # AI 일정은 건너뛰기 (호출 한도 아낌)
+```
+
+## 데이터 가져오기
+
+`api/` 에서 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.
+
+```powershell
+python -m tools.sync_local --dry-run   # 제주 술 · 특산품 도감 자료 — DB 에 넣지 않고 줄 수만 보기
+python -m tools.sync_local             # api/data/topic_local.json 을 DB 의 local_* 표에 넣기
+python -m tools.sync_spots --sample    # 샘플 관광지 68건 (수업 샘플의 기능용)
+```
+
+> 도감 자료는 `api/data/topic_local.json` 이 원본입니다. 사진 출처는 [사진 출처](docs/photo-credits.md). 분류가 틀린 곳은 규칙을 늘리지 말고 `api/transform.py` 의 `CORRECTIONS` 표에 한 줄 더합니다.
+
+## 내 주제로 바꾸기 — 세 가지만
+
+| 바꿀 것 | 어디를 | 이 프로젝트에서는 |
+|---|---|---|
+| 데이터 | `api/data/topic_local.json` → `tools.sync_local` | 제주의 술 · 꽃 · 특산품 · 양조장 · 음식 짝 |
+| 브랜드 | `web/src/lib/brand.ts` · `app/lib/brand.dart` | 이름 · 문구 (웹 도감 화면은 `web/src/app/dogam/`) |
+| 디자인 | `web/src/app/globals.css` · `app/lib/theme.dart` | 토큰은 [화면 · 디자인 기준](docs/design.md) |
+
+## 일차별 브랜치
+
+수업은 강사 저장소 <https://github.com/lsy3709/jeju-hanbakwi> 의 `step-1` ~ `step-7` 브랜치를 따라 진행했고, 내 작업은 `my-jeju` 브랜치에 쌓았습니다. 막히면 해당 일차 브랜치와 비교해 봅니다.
 
 ## 검사 · 테스트
 
